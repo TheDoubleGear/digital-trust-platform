@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, CircleAlert, Eye, EyeOff, Info, LogOut, Shiel
 import { demoAuth, takeFlashOnce, useDemoSession } from '@/lib/demo-auth';
 
 const DESTINATION: Record<string, string> = {
-  lr: 'Primo setup (PS-01, PS-02), poi catalogo H',
+  lr: 'Homepage H',
   amm: 'Catalogo e acquisti · H',
   op: 'Catalogo e richieste · H',
   tec: 'Developer portal · D0',
@@ -14,7 +14,7 @@ const DESTINATION: Record<string, string> = {
 
 export default function Login() {
   const auth = demoAuth();
-  const [{ role, setup }, refresh] = useDemoSession();
+  const [{ role }, refresh] = useDemoSession();
   const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
   const [reveal, setReveal] = useState(false);
@@ -55,13 +55,12 @@ export default function Login() {
       return;
     }
     setPassword('');
-    window.location.assign(auth.urls.page(auth.destinationAfterLogin(account.role, auth.getSetup(), next)));
+    window.location.assign(auth.urls.page(auth.destinationAfterLogin(account.role, next)));
   };
 
   const fill = (u: string, p: string) => { setUser(u); setPassword(p); setError(null); userRef.current?.focus(); };
   const logout = () => { auth.logout({ navigate: false }); auth.takeFlash(); refresh(); setNotice('Sei uscito dalla sessione demo.'); setUser(''); setPassword(''); };
   const resetDemoData = () => { auth.resetDemoData(); setNotice('Dati demo ripristinati: richieste di modifica, codici di configurazione e cambio del legale rappresentante sono tornati allo stato iniziale.'); };
-  const resetSetup = () => { auth.resetSetup(); refresh(); setNotice('Primo accesso del legale rappresentante ripristinato: al prossimo login con LR riparte il setup.'); };
 
   return (
     <div className="hub login">
@@ -90,7 +89,7 @@ export default function Login() {
               <h2>Sessione demo attiva</h2>
               <p className="login-sub">Sei dentro come <strong data-testid="text-current-role">{auth.ROLES[role].label}</strong> · {auth.ROLES[role].area}.</p>
               <div className="login-session-actions">
-                <a className="login-submit" href={auth.urls.page(auth.destinationAfterLogin(role, setup, next))} data-testid="link-continue">Continua nella tua area <ArrowRight size={16} aria-hidden="true" /></a>
+                <a className="login-submit" href={auth.urls.page(auth.destinationAfterLogin(role, next))} data-testid="link-continue">Continua nella tua area <ArrowRight size={16} aria-hidden="true" /></a>
                 <a className="login-secondary" href={auth.urls.workspace()} data-testid="link-workspace">Workspace <ArrowUpRight size={15} aria-hidden="true" /></a>
                 <button className="login-secondary" type="button" onClick={logout} data-testid="button-logout"><LogOut size={15} aria-hidden="true" /> Esci</button>
               </div>
@@ -132,16 +131,12 @@ export default function Login() {
                     <tr key={a.user}>
                       <td className="mono">{a.user}</td>
                       <td className="mono">{a.password}</td>
-                      <td><b>{auth.ROLES[a.role].label}</b><small>{a.role === 'lr' && setup.done ? 'Catalogo e acquisti · H (setup concluso)' : DESTINATION[a.role]}</small></td>
+                      <td><b>{auth.ROLES[a.role].label}</b><small>{DESTINATION[a.role]}</small></td>
                       <td>{!role && <button type="button" onClick={() => fill(a.user, a.password)} aria-label={`Compila con ${a.user}, ${auth.ROLES[a.role].label}`} data-testid={`button-fill-${a.user.toLowerCase()}`}>Usa</button>}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <div className="login-reset">
-                <span>Primo setup del legale rappresentante: <b data-testid="text-setup-state">{setup.done ? 'concluso' : setup.delegates ? 'in corso (PS-02)' : 'da fare'}</b></span>
-                <button type="button" onClick={resetSetup} disabled={!setup.done && !setup.delegates} data-testid="button-reset-setup">Ripristina il primo accesso</button>
-              </div>
               <div className="login-reset">
                 <span>Richieste di modifica e codici di configurazione</span>
                 <button type="button" onClick={resetDemoData} data-testid="button-reset-demo-data">Ripristina dati demo</button>

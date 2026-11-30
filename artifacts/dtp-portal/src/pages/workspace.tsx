@@ -32,15 +32,15 @@ import { type DemoSession, demoAuth, useDemoSession } from '@/lib/demo-auth';
 
 type Group = 'all' | 'storefront' | 'client' | 'technical' | 'postel';
 
-const SessionContext = createContext<DemoSession>({ role: null, setup: { delegates: false, done: false, deferred: [] } });
+const SessionContext = createContext<DemoSession>({ role: null });
 
 /* Collegamento a una schermata: se il ruolo della sessione non può aprirla diventa un'etichetta non attivabile,
    con il motivo leggibile anche dagli screen reader. Le pagine applicano comunque la stessa regola all'ingresso. */
 /* "query" apre la schermata su un esempio (es. la scheda V-04 di un servizio); i permessi dipendono solo dal file. */
 function GuardedLink({ file, query, className, children, ...rest }: { file: string; query?: string } & Omit<ComponentPropsWithoutRef<'a'>, 'href'>) {
   const auth = demoAuth();
-  const { role, setup } = useContext(SessionContext);
-  const decision = auth.decide(file, role, setup);
+  const { role } = useContext(SessionContext);
+  const decision = auth.decide(file, role);
   if (decision.allow) return <a className={className} href={auth.urls.page(file) + (query ?? '')} {...rest}>{children}</a>;
   const reason = auth.reasonText(decision.reason, role);
   return (
@@ -54,7 +54,7 @@ function GuardedLink({ file, query, className, children, ...rest }: { file: stri
 export default function Workspace() {
   const auth = demoAuth();
   const [session] = useDemoSession();
-  const { role, setup } = session;
+  const { role } = session;
   const [onlyMine, setOnlyMine] = useState(false);
   useEffect(() => { document.title = 'Workspace – Digital Trust Platform'; }, []);
   /* Senza sessione demo il Workspace non si apre: si torna al login (vale anche per il tasto Indietro). */
@@ -90,8 +90,6 @@ export default function Workspace() {
     { code: 'M5', name: 'Contratto', detail: 'Rinnovo, modifiche dell’offerta, recesso e documenti', group: 'client', file: 'cliente-M5-contratto.html', icon: FileSignature, tag: 'Contratto' },
     { code: 'A', name: 'Assistenza', detail: 'Guide, stato dei servizi e richieste', group: 'client', file: 'cliente-A-assistenza.html', icon: LifeBuoy, tag: 'Supporto' },
     { code: 'N', name: 'Notifiche', detail: 'Centro notifiche, canali ed esiti di consegna', group: 'client', file: 'cliente-N-notifiche.html', icon: Bell, tag: 'Avvisi' },
-    { code: 'PS-01', name: 'Delegati', detail: 'Primo setup · persone e responsabilità', group: 'client', file: 'cliente-PS01-delegati.html', icon: UsersRound, tag: 'Setup' },
-    { code: 'PS-02', name: 'Soglie e notifiche', detail: 'Primo setup · avvisi e preferenze', group: 'client', file: 'cliente-PS02-soglie.html', icon: SlidersHorizontal, tag: 'Setup' },
     { code: 'D0', name: 'Home tecnica e catalogo API', detail: 'Developer portal · sandbox, collaudi e credenziali', group: 'technical', file: 'tecnico-D0-developer-portal.html', icon: Code, tag: 'Developer' },
     { code: 'O1', name: 'Executive overview', detail: 'KPI, ricavi e saturazione per servizio e settore', group: 'postel', file: 'postel-O1-executive.html', icon: Gauge, tag: 'Direzione' },
     { code: 'O2', name: 'Portafoglio e contratti', detail: 'Segmenti, rinnovi e lista di lavoro', group: 'postel', file: 'postel-O2-portafoglio.html', icon: BriefcaseBusiness, tag: 'Clienti' },
@@ -107,14 +105,13 @@ export default function Workspace() {
     { id: 'postel', label: 'Postel', count: '05' },
   ];
   const visibleCatalog = useMemo(() => catalog.filter((item) => {
-    const matchesGroup = (activeGroup === 'all' || item.group === activeGroup) && (!onlyMine || auth.decide(item.file, role, setup).allow);
+    const matchesGroup = (activeGroup === 'all' || item.group === activeGroup) && (!onlyMine || auth.decide(item.file, role).allow);
     const needle = query.trim().toLocaleLowerCase('it');
     return matchesGroup && (!needle || `${item.code} ${item.name} ${item.detail} ${item.tag}`.toLocaleLowerCase('it').includes(needle));
-  }), [activeGroup, query, onlyMine, role, setup, auth]);
+  }), [activeGroup, query, onlyMine, role, auth]);
 
   if (!role) return null;
   const me = auth.ROLES[role];
-  const inSetup = role === 'lr' && !setup.done;
   const logout = () => { auth.logout({ navigate: false }); window.location.replace(auth.urls.login()); };
 
   return (
@@ -138,10 +135,10 @@ export default function Workspace() {
           <div className="intro-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> Workspace / 2026</div>
             <h1 id="page-title">Una piattaforma.<br /><em>Ogni ruolo, il suo ingresso.</em></h1>
-            <p className="intro-role" data-testid="text-session-summary">Sei dentro come <strong>{me.label}</strong>. {inSetup ? 'Fino alla conclusione del primo setup restano aperti solo PS-01, PS-02 e la vetrina.' : 'Le schermate riservate ad altri ruoli sono indicate con un lucchetto.'}</p>
+            <p className="intro-role" data-testid="text-session-summary">Sei dentro come <strong>{me.label}</strong>. Le schermate riservate ad altri ruoli sono indicate con un lucchetto.</p>
             <p className="intro-lead">Un accesso ordinato alle esperienze Digital Trust: dalla vetrina e dall’acquisto al portale self-service del cliente, dal developer portal del delegato tecnico agli strumenti quotidiani del team Postel.</p>
             <div className="intro-actions">
-              <a className="button button-primary" href={auth.urls.page(auth.homeFor(role, setup))} data-testid="link-my-area">{inSetup ? 'Completa il primo setup' : `Apri la tua area · ${me.area}`} <ArrowRight size={16} /></a>
+              <a className="button button-primary" href={auth.urls.page(auth.homeFor(role))} data-testid="link-my-area">{`Apri la tua area · ${me.area}`} <ArrowRight size={16} /></a>
               <GuardedLink className="button button-quiet" file="vetrina-V01-catalogo.html">Vetrina pubblica <ArrowUpRight size={15} /></GuardedLink>
             </div>
           </div>
@@ -159,7 +156,7 @@ export default function Workspace() {
         <section className="flow-section section-wrap" aria-labelledby="flows-heading">
           <div className="section-heading">
             <div><div className="eyebrow">Mappa del prodotto</div><h2 id="flows-heading">Segui il percorso, non solo la pagina.</h2></div>
-            <p>Le viste si tengono insieme: dalla vetrina all’acquisto, dal setup del cliente fino alla lettura operativa e alla vista completa in Postel.</p>
+            <p>Le viste si tengono insieme: dalla vetrina all’acquisto, dall’attivazione del cliente fino alla lettura operativa e alla vista completa in Postel.</p>
           </div>
           <div className="flow-grid">
             <article className="flow-card flow-setup">
@@ -167,9 +164,8 @@ export default function Workspace() {
               <h3>Consulta, scegli e richiedi l’attivazione.</h3>
               <p>Esplora la vetrina senza acquistare. In V-02 inserisci i dati, scegli i servizi e alleghi il contratto firmato. Verifica dell’identità e accesso avvengono solo dopo l’invio e la conferma via email.</p>
               <div className="setup-track">
-                <div className="setup-sequence"><GuardedLink file="vetrina-V01-catalogo.html"><b>V-01</b><span>Vetrina</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="vetrina-V02-contratto.html"><b>V-02</b><span>Dati e acquisto</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><div><b>Verifica</b><span>Attesa email</span></div></div>
-                <p>Dopo l’attivazione, al primo login del Rappresentante Legale:</p>
-                <div className="setup-sequence" aria-label="Setup al primo accesso del Rappresentante Legale"><GuardedLink file="cliente-PS01-delegati.html"><b>PS-01</b><span>Delegati</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="cliente-PS02-soglie.html"><b>PS-02</b><span>Soglie e notifiche</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="cliente-H-catalogo.html"><b>H</b><span>Home cliente</span></GuardedLink></div>
+                <div className="setup-sequence"><GuardedLink file="vetrina-V01-catalogo.html"><b>V-01</b><span>Vetrina</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="vetrina-V02-contratto.html"><b>V-02</b><span>Dati e acquisto</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><div><b>Verifica</b><span>Attesa email</span></div><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="cliente-H-catalogo.html"><b>H</b><span>Home cliente</span></GuardedLink></div>
+                <p>Dopo l’attivazione, al primo accesso il Rappresentante Legale entra direttamente nella homepage H.</p>
               </div>
               <GuardedLink className="flow-cta" file="vetrina-V01-catalogo.html">Apri il percorso di acquisto <ChevronRight size={16} /></GuardedLink>
             </article>
@@ -223,7 +219,7 @@ export default function Workspace() {
               <div className="screen-grid">
                 {visibleCatalog.map((item) => {
                   const Icon = item.icon;
-                  const open = auth.decide(item.file, role, setup).allow;
+                  const open = auth.decide(item.file, role).allow;
                   return (
                     <GuardedLink className={`screen-card ${item.group === 'postel' ? 'postel-card' : item.group === 'storefront' ? 'store-card' : item.group === 'technical' ? 'tech-card' : ''}`} file={item.file} query={'query' in item ? item.query : undefined} key={item.code} data-testid={`link-screen-${item.code.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
                       <div className="screen-card-top"><span className="screen-code">{item.code}</span><span className="screen-tag">{item.tag}</span></div>

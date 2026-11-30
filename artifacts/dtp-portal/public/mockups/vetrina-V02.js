@@ -470,7 +470,7 @@
       li(2, false, 'E-mail con esito e prima fattura', 'Arriverà a ' + e(S.data.email) + ' con l’esito della verifica, la prima fattura e il collegamento per il pagamento.') +
       li(3, false, 'Pagamento della fattura, fuori dalla piattaforma', 'Il pagamento avviene fuori dalla piattaforma. Nessun addebito automatico.') +
       li(4, false, 'E-mail di conferma con contratto e attivazione dell’area clienti', 'Ricevuto il pagamento, ti confermiamo il pagamento, ti inviamo il contratto e attiviamo l’area clienti con i servizi. L’e-mail contiene il nome utente (la tua e-mail) e le istruzioni per il primo accesso; userai la password scelta, che non sarà inclusa nell’e-mail. La durata di 12 mesi decorre dall’attivazione.') +
-      li(5, false, 'Primo accesso', 'Al primo accesso completerai PS-01 (Delegati) e poi PS-02 (Soglie e notifiche). Solo dopo il setup accederai alla homepage cliente.') +
+      li(5, false, 'Primo accesso', 'Al primo accesso entri direttamente nella homepage dell’area clienti.') +
       '</ol>';
   }
   function renderDone() {

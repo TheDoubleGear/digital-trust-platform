@@ -474,7 +474,7 @@ class Component extends DCLogic {
       ['FT-2026-03182', '1 mar 2026', 'Componente variabile · 1° trimestre (mar–mag)', DTP.eur(DTP.esempio.trimestre()), '31 mar 2026', 'paid', true],
       ['FT-2026-03181', '1 mar 2026', 'Canone periodico · contratto 2026/27 · periodicità ' + DTP.periodicita, DTP.eur(DTP.esempio.contratto().canone), '31 mar 2026', 'paid', true]
     ].map(function (r) { var s = IS[r[5]]; return { num: r[0], date: r[1], desc: r[2], amount: r[3], due: r[4], state: s[0], bg: s[1], fg: s[2], hasDocs: r[6] }; });
-    return { navFull: P !== 'tec', navTec: P === 'tec',
+    return { navFull: P !== 'tec', navTec: P === 'tec' || P === 'lr',
       who: WHO[P], f: f, subtabs: subtabs,
       contractLine: money ? 'Contratto DTP-2026-0418 · valore annuo ' + DTP.eur(DTP.esempio.contratto().totale) : 'Contratto DTP-2026-0418',
       exportLabel: money ? 'Dati Excel' : 'Dati Excel (quantità)',

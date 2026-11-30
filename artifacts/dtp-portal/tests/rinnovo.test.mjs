@@ -12,7 +12,6 @@ function openPage(file, role) {
   const w = dom.window;
   w.scrollTo = () => {};
   w.sessionStorage.setItem('dtp-demo-role', role);
-  w.localStorage.setItem('dtp-demo-lr-setup', JSON.stringify({ delegates: true, done: true }));
   for (const s of w.document.querySelectorAll('head > script[src]')) w.eval(src(s.getAttribute('src')));
   const nav = [];
   w.DTPAuth._navigate = url => { nav.push(url); };
@@ -81,8 +80,6 @@ test('testate, notifiche e console usano scadenza e conservazione', () => {
   np.click('Preferenze di canale');
   const n = np.text();
   for (const e of ['Scadenza del contratto (preavviso)', 'Servizio disabilitato per mancato rinnovo', 'Cancellazione dei dati imminente']) assert.ok(n.includes(e), e);
-  const ps = src('cliente-PS02-soglie.html');
-  for (const e of ['Scadenza del contratto (preavviso)', 'Servizio disabilitato per mancato rinnovo', 'Cancellazione dei dati imminente']) assert.ok(ps.includes(e), 'PS-02 ' + e);
   for (const role of ['com', 'ops']) {
     const o2 = openPage('postel-O2-portafoglio.html', role).text();
     assert.match(o2, /In scadenza/, role);

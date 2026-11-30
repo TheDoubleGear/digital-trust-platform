@@ -28,8 +28,6 @@ const screens = [
   { code: "M2", name: "Dettaglio servizio", detail: "Ritmo, proiezioni e copertura", group: "client", href: "/mockups/cliente-M2-dettaglio.html", icon: FileChartColumnIncreasing, tag: "Contratto" },
   { code: "M3", name: "Qualità dei processi", detail: "Funnel, firma, SDI e disponibilità", group: "client", href: "/mockups/cliente-M3-qualita.html", icon: Check, tag: "Contratto" },
   { code: "M4", name: "Fatture", detail: "Fatture emesse e dettaglio overage", group: "client", href: "/mockups/cliente-M4-fatture.html", icon: FileText, tag: "Contratto" },
-  { code: "PS-01", name: "Delegati", detail: "Primo setup · persone e responsabilità", group: "client", href: "/mockups/cliente-PS01-delegati.html", icon: UsersRound, tag: "Setup" },
-  { code: "PS-02", name: "Soglie e notifiche", detail: "Primo setup · avvisi e preferenze", group: "client", href: "/mockups/cliente-PS02-soglie.html", icon: SlidersHorizontal, tag: "Setup" },
   { code: "O1", name: "Executive overview", detail: "KPI, ricavi e saturazione bundle", group: "postel", href: "/mockups/postel-O1-executive.html", icon: Gauge, tag: "Direzione" },
   { code: "O2", name: "Portafoglio e contratti", detail: "Segmenti, rinnovi e lista di lavoro", group: "postel", href: "/mockups/postel-O2-portafoglio.html", icon: BriefcaseBusiness, tag: "Clienti" },
   { code: "O3", name: "Operations e SLA", detail: "Volumi, qualità servizio e ticket", group: "postel", href: "/mockups/postel-O3-operations.html", icon: SlidersHorizontal, tag: "Operations" },
@@ -96,10 +94,10 @@ function TrustAtlas() {
             </article>
             <article className="ta-flow-card ta-setup">
               <div className="ta-flow-heading"><span className="ta-flow-no">02</span><span>ACCESSI E AVVIO</span><SlidersHorizontal size={17} /></div>
-              <h3>Prima le persone.<br />Poi le regole.</h3><p>Il legale rappresentante definisce le deleghe e le notifiche prima di arrivare alla home.</p>
+              <h3>Subito nella home.<br />Poi le persone.</h3><p>Al primo accesso il legale rappresentante entra direttamente nella home; i delegati si nominano da U.</p>
               <a className="ta-setup-side" href="/mockups/cliente-U-utenze.html"><UsersRound size={15} /><span><b>U</b> Gestione accessi</span></a>
-              <div className="ta-sequence"><a href="/mockups/cliente-PS01-delegati.html"><b>PS-01</b><span>Delegati</span></a><ArrowRight size={14} /><a href="/mockups/cliente-PS02-soglie.html"><b>PS-02</b><span>Soglie</span></a><ArrowRight size={14} /><a href="/mockups/cliente-H-catalogo.html"><b>H</b><span>Home</span></a></div>
-              <a className="ta-flow-link" href="/mockups/cliente-PS01-delegati.html">Apri il setup iniziale <ChevronRight size={15} /></a>
+              <div className="ta-sequence"><a href="/mockups/cliente-H-catalogo.html"><b>H</b><span>Home</span></a><ArrowRight size={14} /><a href="/mockups/cliente-U-utenze.html"><b>U</b><span>Delegati</span></a></div>
+              <a className="ta-flow-link" href="/mockups/cliente-H-catalogo.html">Apri la home cliente <ChevronRight size={15} /></a>
             </article>
             <article className="ta-flow-card ta-postel">
               <div className="ta-flow-heading"><span className="ta-flow-no">03</span><span>STRUMENTI POSTEL</span><BriefcaseBusiness size={17} /></div>

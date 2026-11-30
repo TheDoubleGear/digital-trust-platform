@@ -25,7 +25,7 @@ labels: analisi
 
 ## Regole da preservare
 
-<!-- Ruoli e permessi, PS-01/PS-02 nell'onboarding, stile, segnaposto [DA DEFINIRE], nomi dei file. -->
+<!-- Ruoli e permessi, nessun primo setup (LR direttamente in H), stile, segnaposto [DA DEFINIRE], nomi dei file. -->
 
 ## Fuori ambito
 

@@ -44,6 +44,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <a class="dtp-navlink" href="cliente-U-utenze.html" style="padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; color: #33383D">Utenze e deleghe</a>
 <a class="dtp-navlink" href="cliente-M1-panoramica.html" aria-current="page" style="padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; color: #FFFFFF; background: #0047BB">Contratto e consumi</a>
 <a class="dtp-navlink" href="cliente-A-assistenza.html" style="padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; color: #33383D">Assistenza</a>
+<sc-if class="dtp-navlink" value="{{navTec}}" hint-placeholder-val="{{ false }}"><a href="tecnico-D0-developer-portal.html" style="padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; color: #33383D">Developer portal</a></sc-if>
 </nav>
 <a class="dtp-iconbtn" href="cliente-N-notifiche.html" aria-label="Notifiche, 3 non lette" style="position: relative; width: 44px; height: 44px; border-radius: 999px; border: 1px solid #FFFFFF; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1C1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
@@ -348,7 +349,7 @@ class Component extends DCLogic {
     var overage = E.overage().slice().sort(function (a, b) { return b.fineEur - a.fineEur; }).map(function (o) {
       return { name: o.name, price: '€ ' + o.unit.toLocaleString('it-IT', { minimumFractionDigits: 2 }), now: n(o.ora), nowEur: o.oraEur ? D.eur(o.oraEur) : '—', fc: n(o.fine), fcEur: o.fineEur ? D.eur(o.fineEur) : '—', fcColor: o.fineEur >= 1000 ? '#B03A0B' : '#1A1C1E' };
     });
-    return { reminder: paid ? 'Nessun sollecito: tutte le fatture emesse risultano pagate.' : 'Nessun sollecito aperto. La fattura FT-2026-11012 scade il 30 nov 2026.', receipts: (paid ? [{ label: 'Ricevuta FT-2026-11012 · oggi' }] : []).concat([{ label: 'Ricevuta FT-2026-09044 · 28 set 2026' }, { label: 'Ricevuta FT-2026-06071 · 27 giu 2026' }, { label: 'Ricevuta FT-2026-03182 · 29 mar 2026' }, { label: 'Ricevuta FT-2026-03181 · 29 mar 2026' }]), who: WHO[P], subtabs: subtabs, money: money, noMoney: !money, tiles: tiles, invoices: invoices, overage: overage, ovNow: D.eur(ovNow), ovEnd: D.eur(E.overageTotale()) };
+    return { navTec: P === 'lr', reminder: paid ? 'Nessun sollecito: tutte le fatture emesse risultano pagate.' : 'Nessun sollecito aperto. La fattura FT-2026-11012 scade il 30 nov 2026.', receipts: (paid ? [{ label: 'Ricevuta FT-2026-11012 · oggi' }] : []).concat([{ label: 'Ricevuta FT-2026-09044 · 28 set 2026' }, { label: 'Ricevuta FT-2026-06071 · 27 giu 2026' }, { label: 'Ricevuta FT-2026-03182 · 29 mar 2026' }, { label: 'Ricevuta FT-2026-03181 · 29 mar 2026' }]), who: WHO[P], subtabs: subtabs, money: money, noMoney: !money, tiles: tiles, invoices: invoices, overage: overage, ovNow: D.eur(ovNow), ovEnd: D.eur(E.overageTotale()) };
   }
 }
 

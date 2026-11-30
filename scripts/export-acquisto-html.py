@@ -13,8 +13,6 @@ target.mkdir(parents=True, exist_ok=True)
 pages = [
     "vetrina-V01-catalogo.html",
     "vetrina-V02-contratto.html",
-    "cliente-PS01-delegati.html",
-    "cliente-PS02-soglie.html",
     "cliente-H-catalogo.html",
 ]
 
@@ -62,10 +60,9 @@ for page in pages:
     "ACQUISTO E AVVIO — Digital Trust Platform\n\n"
     "Estrai tutti i file nella stessa cartella e apri vetrina-V01-catalogo.html.\n"
     "Ogni HTML include stili, font e JavaScript, anche il generatore PDF di V-02.\n"
-    "Percorso: vetrina → richiesta → attesa verifica. Dopo attivazione e primo login\n"
-    "del Rappresentante Legale: PS-01 → PS-02 → homepage cliente.\n"
+    "Percorso: vetrina → richiesta → attesa verifica. Dopo l'attivazione, al primo\n"
+    "accesso il Rappresentante Legale entra direttamente nella homepage cliente.\n"
     "Login, invio, verifica ed email sono dimostrativi, non servizi reali.\n"
-    "Le pagine PS-01 e PS-02 si aprono direttamente per esplorare il setup.\n"
     "I link della homepage verso dashboard fuori da questa sezione non sono inclusi.\n"
 )
 archive = target.parent / "acquisto-e-avvio.zip"
