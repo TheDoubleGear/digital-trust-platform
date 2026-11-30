@@ -42,6 +42,7 @@ test('visita guidata: parte una sola volta alla prima apertura di H del legale r
     if (i < 4) p.$('[data-tour="next"]').click();
   }
   assert.deepEqual(titles, ['Benvenuto nell’area clienti', 'Le decisioni che spettano a te', 'Avvisi sui servizi', 'Catalogo e modifiche dell’offerta', 'Menu']);
+  assert.match(p.tour().querySelector('p').textContent, /La visita si può rivedere dalla homepage, con «Rivedi la visita guidata»\./);
   assert.ok(p.$('nav[aria-label="Pagine del portale"]').classList.contains('tour-spot'), 'ultimo passo sul menu');
   p.$('[data-tour="end"]').click();
   assert.equal(p.tour(), null);
@@ -80,7 +81,9 @@ test('«Rivedi la visita guidata» nel profilo la riapre; «Ripristina la visita
   assert.equal(p.tour(), null);
   const review = p.$('[data-testid="button-rivedi-visita"]');
   assert.equal(review.textContent, 'Rivedi la visita guidata');
-  assert.ok(p.$('.dtp-client-account').contains(review), 'nel gruppo del profilo');
+  assert.ok(p.$('.dtp-hero').contains(review), 'nel banner blu di H');
+  assert.equal(review.previousElementSibling.textContent, 'Buongiorno, Paolo', 'sulla riga del saluto');
+  assert.equal(p.$('.dtp-header').querySelector('#tour-review'), null, 'non più nella testata');
   review.click();
   assert.ok(p.tour());
   assert.match(p.tour().querySelector('h2').textContent, /Benvenuto/, 'riparte dal primo passo');

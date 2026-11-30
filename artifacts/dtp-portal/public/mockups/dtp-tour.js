@@ -1,7 +1,7 @@
 /* Visita guidata della homepage H per il legale rappresentante (grafica di design/H-visita-guidata.html).
    Parte alla prima apertura di H da parte del legale rappresentante; al termine o al salto lo stato si salva in
-   localStorage "dtp-demo-lr-tour" e la visita non riparte. «Rivedi la visita guidata», nel gruppo del profilo in testata,
-   la riapre; nell'accesso demo «Ripristina la visita guidata» e «Ripristina dati demo» la azzerano.
+   localStorage "dtp-demo-lr-tour" e la visita non riparte. «Rivedi la visita guidata», nel banner blu di H sulla riga
+   del saluto (pulsante della pagina, che chiama DTPTour.open), la riapre; nell'accesso demo «Ripristina la visita guidata» e «Ripristina dati demo» la azzerano.
    Accessibilità: riquadro con role="dialog", focus trattenuto nel riquadro, Esc chiude, movimenti ridotti rispettati. */
 (function (root) {
   'use strict';
@@ -12,7 +12,7 @@
     { sel: 'section[aria-labelledby="titolo-decidere"]', title: 'Le decisioni che spettano a te', text: 'Quando un delegato chiede un’approvazione o una scadenza si avvicina, la trovi qui con l’azione da compiere. Ti avvisiamo anche via e-mail.' },
     { sel: 'section[aria-label="Avvisi"]', title: 'Avvisi sui servizi', text: 'Esaurimenti, soglie superate, proposte di upgrade e avvisi sui pagamenti compaiono qui.' },
     { sel: '#catalogo', title: 'Catalogo e modifiche dell’offerta', text: 'Aggiungi servizi o quantità: ogni variazione è un upgrade o una modifica dell’offerta e del contratto.' },
-    { sel: 'nav[aria-label="Pagine del portale"]', title: 'Menu', text: 'Da qui raggiungi Utenze e deleghe, Contratto e consumi, Assistenza e le Notifiche. La visita si può rivedere dal profilo, con «Rivedi la visita guidata».' }
+    { sel: 'nav[aria-label="Pagine del portale"]', title: 'Menu', text: 'Da qui raggiungi Utenze e deleghe, Contratto e consumi, Assistenza e le Notifiche. La visita si può rivedere dalla homepage, con «Rivedi la visita guidata».' }
   ];
 
   function store() { try { var s = root.localStorage; if (s && typeof s.getItem === 'function') return s; } catch (e) {} return null; }
@@ -112,22 +112,10 @@
     if (to && to.focus) to.focus();
   }
 
-  /* «Rivedi la visita guidata» nel gruppo del profilo (identità ed Esci) della testata, solo per il legale rappresentante. */
-  function addReview() {
-    var app = doc.getElementById('app');
-    if (!app || app.querySelector('#tour-review')) return;
-    var acc = app.querySelector('.dtp-client-account'), logout = acc && acc.querySelector('[data-dtp-logout]');
-    if (!acc || !logout) return;
-    var b = el('button', { type: 'button', id: 'tour-review', 'class': 'dtp-tour-review', 'data-testid': 'button-rivedi-visita' }, 'Rivedi la visita guidata');
-    b.addEventListener('click', function () { open(); });
-    acc.insertBefore(b, logout);
-  }
-
   function isLr() { try { return !!(root.DTPAuth && root.DTPAuth.getRole() === 'lr'); } catch (e) { return false; } }
   /* Chiamata da H dopo ogni render. */
   function afterRender() {
     if (!isLr()) return;
-    addReview();
     if (!state && !isDone() && !afterRender.started) { afterRender.started = true; open(); }
   }
 

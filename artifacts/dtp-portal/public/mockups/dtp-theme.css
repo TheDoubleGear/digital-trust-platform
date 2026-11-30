@@ -169,6 +169,5 @@ body{font-family:'Inter',system-ui,sans-serif;color:var(--dtp-ink);-webkit-font-
 .tour-dots{display:flex;gap:6px}.tour-dots i{width:8px;height:8px;border-radius:4px;background:#D9E1EC}.tour-dots i.on{background:#0047BB;width:20px}
 .tour-btn{min-height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #B8C2CF;background:#FFFFFF;color:#1A1C1E}
 .tour-btn.p{background:#0047BB;border-color:#0047BB;color:#FFFFFF}
-.tour-btn:focus-visible,.dtp-tour-review:focus-visible{outline:3px solid #0047BB;outline-offset:2px}
-.dtp-tour-review{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #B8C2CF;background:#FFFFFF;color:#0047BB;font:inherit;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0}
+.tour-btn:focus-visible{outline:3px solid #0047BB;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.tour-scrim,.tour-tip{animation:none!important;transition:none!important}}

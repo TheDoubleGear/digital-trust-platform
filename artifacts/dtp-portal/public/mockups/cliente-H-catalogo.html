@@ -66,9 +66,10 @@ a{color:#0047BB}a:hover{color:#003A99}
 <main class="dtp-main" style="max-width: 1360px; margin: 0 auto; padding: 0 32px 48px; display: flex; flex-direction: column; gap: 24px">
 
 <section class="dtp-hero dtp-hero-bleed" aria-label="Benvenuto" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
-<div>
+<div style="flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Buongiorno, {{who.first}}</h1>
-<p style="margin: 6px 0 0; font-size: 14px; color: #4D5762">Assicurazioni Aurora S.p.A. · {{svcCount}} servizi configurati · contratto attivo fino al 28 feb 2027 · scadenza tra 124 giorni · dati al 27 ott 2026</p>
+<sc-if value="{{f.lr}}" hint-placeholder-val="{{ true }}"><button class="dtp-btn dtp-btn-o" type="button" id="tour-review" onClick="{{reviewTour}}" data-testid="button-rivedi-visita" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Rivedi la visita guidata</button></sc-if>
+<p style="grid-column: 1 / -1; margin: 6px 0 0; font-size: 14px; color: #4D5762">Assicurazioni Aurora S.p.A. · {{svcCount}} servizi configurati · contratto attivo fino al 28 feb 2027 · scadenza tra 124 giorni · dati al 27 ott 2026</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <a class="dtp-linkcard" href="cliente-M1-panoramica.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600">6 di 9</span><span style="font-size: 12px; color: #4D5762">servizi in soglia</span></a>
@@ -514,7 +515,7 @@ class Component extends DCLogic {
       { kind: 'Rinnovo', what: 'Decidi sul rinnovo del contratto entro il 30 nov 2026', meta: 'scadenza 28 feb 2027 · overage previsto con le quantità attuali ' + eur(ovTot), btn: 'Vedi le proposte di upgrade', act: function () { set({ tab: 'on', fam: 'all' }); var c = document.getElementById('catalogo'); if (c) c.scrollIntoView({ behavior: 'smooth' }); } },
       { kind: 'Condizioni', what: 'Nuove condizioni generali in vigore dal 1 dic 2026', meta: 'da accettare prima della prossima modifica dell’offerta', btn: 'Leggi e accetta', act: function () {} }
     ]);
-    return { pay: (function () {
+    return { reviewTour: function () { if (window.DTPTour) window.DTPTour.open(); }, pay: (function () {
       /* H-02: avvisi di pagamento (dtp-pagamenti.js). Chi non vede importi (delegato operativo) vede solo la sospensione, senza importi né pagamento. */
       var PG = window.DTPPagamenti, INV = PG.INVOICE, money = P !== 'op', st0 = PG.effectiveState(), amount = DTP.eur(DTP.esempio.overageOra());
       var shown = money || st0 === 'sospeso' ? PG.notice(st0, { amount: money ? amount : null, money: money && !PG.isPaid(INV.num) }) : null;

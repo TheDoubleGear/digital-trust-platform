@@ -85,7 +85,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     Gli avvisi `.notice`, il blocco `.iban` e le pastiglie `.sol` del design sono anche in `dtp-theme.css`.
     `dtp-tour.js` gestisce la visita guidata della homepage H per il legale rappresentante (cinque passi, `design/H-visita-guidata.html`):
     parte alla prima apertura di H, si salta o si conclude salvando `localStorage` `dtp-demo-lr-tour`, si riapre con
-    «Rivedi la visita guidata» nel gruppo del profilo; nell'accesso demo «Ripristina la visita guidata» la azzera.
+    «Rivedi la visita guidata» nel banner blu di H, sulla riga del saluto; nell'accesso demo «Ripristina la visita guidata» la azzera.
     Il pulsante "Ripristina dati demo" del login azzera queste richieste, il subentro, i delegati nominati, i codici di configurazione (`dtp-demo-config-codes`)
     e sconto, la bozza di V-02, l'account simulato, lo stato dimostrativo dei pagamenti, il pagamento di una fattura e la visita guidata
     e toglie la chiave `dtp-demo-lr-setup` del primo setup eliminato, se rimasta nel browser.
