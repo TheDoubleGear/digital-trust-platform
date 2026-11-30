@@ -308,7 +308,7 @@ test('signed contract accepts PDF and P7M, requires the legal representative dec
     assert.equal($('#submit').disabled, false);
     $('#submit').click();
     const done = $('#done').textContent;
-    for (const step of ['Verifica della firma e dei dati', 'E-mail con esito e prima fattura', 'Pagamento della fattura, fuori dalla piattaforma', 'E-mail di conferma con contratto e attivazione dell’area clienti', 'Primo accesso', 'PS-01', 'I servizi non sono ancora attivi']) {
+    for (const step of ['Verifica della firma e dei dati', 'E-mail con esito e prima fattura', 'Pagamento della fattura, fuori dalla piattaforma', 'E-mail di conferma con contratto e attivazione dell’area clienti', 'Primo accesso', 'entri direttamente nella homepage', 'I servizi non sono ancora attivi']) {
       assert.ok(done.includes(step), step);
     }
     assert.doesNotMatch(done, /controfirm/i);

@@ -286,7 +286,7 @@ dialog.detail dd{margin:2px 0 0}
 .notice.off-n{border-left-color:#5B6573;background:#F4F6F9}.notice.off-n .ic{background:#5B6573;color:#fff}
 .sol{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .sol.s1{background:var(--warn-l);color:var(--warn)}.sol.s2{background:#FDE7D3;color:#8A3B00}.sol.s3{background:var(--err-l);color:var(--err)}.sol.sx{background:#5B6573;color:#fff}
-/* Visita guidata della homepage dopo il primo setup */
+/* Visita guidata della homepage al primo accesso */
 .tour-scrim{position:fixed;inset:0;background:rgba(11,31,77,.55);z-index:60}
 .tour-spot{position:relative;z-index:61;border-radius:8px;box-shadow:0 0 0 4px var(--yellow-b),0 0 0 9999px rgba(11,31,77,.55)}
 .tour-tip{position:absolute;z-index:62;width:340px;max-width:calc(100vw - 32px);background:var(--card);border-radius:8px;border-top:5px solid var(--yellow-b);box-shadow:0 18px 44px rgba(11,31,77,.32);padding:18px;display:flex;flex-direction:column;gap:10px}

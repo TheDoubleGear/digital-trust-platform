@@ -1,7 +1,7 @@
 # Digital Trust Platform · Postel — istruzioni per Claude
 
 Prototipo navigabile in italiano della Digital Trust Platform (DTP) dell'ipotetica compagnia Postel:
-vetrina pubblica, attivazione, primo setup, portale cliente, developer portal e console operativa Postel.
+vetrina pubblica, attivazione, portale cliente, developer portal e console operativa Postel.
 Tutti i dati mostrati sono di esempio; nessuna integrazione è reale.
 
 Per avvio, comandi, stack e note tecniche dettagliate vedi anche `README.md` e `replit.md`
@@ -16,7 +16,7 @@ Per avvio, comandi, stack e note tecniche dettagliate vedi anche `README.md` e `
 - I segnaposto come `[DA DEFINIRE]`, `[IBAN POSTEL]` o `[TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL]`
   indicano decisioni ancora aperte: non sostituirli con valori inventati. Fanno eccezione i giorni che l'analisi
   ha fissato come «valore d'esempio» (60 giorni per pagare la prima fattura, solleciti a 7, 15 e 30 giorni, sospensione
-  a 45 giorni, conservazione dei dati per 90 giorni, promemoria delle deleghe rinviate a 7 giorni): vanno mostrati
+  a 45 giorni, conservazione dei dati per 90 giorni): vanno mostrati
   sempre con la dicitura «valore d'esempio».
 - Mantieni ben visibile la dicitura "Prototipo dimostrativo" e non presentare mai il login come un sistema di sicurezza.
 
@@ -61,7 +61,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `src/App.tsx`: la radice `/` apre la vetrina V-01, pagina iniziale del sito.
   - `src/pages/login.tsx`: accesso demo su `/accesso`.
   - `src/pages/workspace.tsx`: indice delle schermate su `/workspace`, richiede una sessione demo.
-  - `public/mockups/`: le 22 schermate come pagine HTML indipendenti, più i moduli condivisi
+  - `public/mockups/`: le 20 schermate come pagine HTML indipendenti, più i moduli condivisi
     (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-theme.css`, `dtp-acquisto.css`,
     `dtp-vetrina.css` e `dtp-vetrina.js` per testata, banner, card e modulo di contatto dell'area pubblica).
     Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per servizio).
@@ -72,7 +72,8 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     legale rappresentante, firma, verifica automatica della firma) in `localStorage` `dtp-demo-modifiche`, condivise da H, M5, U, N, O2 e O5.
     `dtp-subentro.js` tiene il cambio del legale rappresentante del cliente di esempio (invito da U-02, richiesta in V-03,
     esiti e approvazione in O2-07) in `localStorage` `dtp-demo-subentro`.
-    Il pulsante "Ripristina dati demo" del login azzera queste richieste, il subentro e i codici di configurazione (`dtp-demo-config-codes`).
+    Il pulsante "Ripristina dati demo" del login azzera queste richieste, il subentro e i codici di configurazione (`dtp-demo-config-codes`)
+    e toglie la chiave `dtp-demo-lr-setup` del primo setup eliminato, se rimasta nel browser.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     scheda del servizio V-04, card di V-01 e «Seleziona tutto» di V-02.
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
@@ -85,7 +86,6 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
 |---|---|---|
 | Vetrina (pubblica) | V-01 vetrina (pagina iniziale), V-02 attivazione, V-03 subentro del legale rappresentante, V-04 scheda del servizio, V-05 contatta un consulente | `vetrina-V01-catalogo.html`, `vetrina-V02-contratto.html`, `vetrina-V03-subentro.html`, `vetrina-V04-servizio.html`, `vetrina-V05-consulente.html` |
 | Cliente | H, U, M1–M5, A, N | `cliente-*.html` |
-| Primo setup | PS-01 delegati, PS-02 soglie e notifiche | `cliente-PS01-delegati.html`, `cliente-PS02-soglie.html` |
 | Tecnico | D0 developer portal | `tecnico-D0-developer-portal.html` |
 | Console Postel | O1–O5 | `postel-O*.html` |
 
@@ -98,7 +98,7 @@ I nomi dei file non vanno cambiati: le pagine si collegano tra loro con questi n
 
 | Utente / password | Ruolo | Destinazione |
 |---|---|---|
-| LR / LR1 | Legale rappresentante | PS-01 → PS-02 → H al primo accesso, poi H |
+| LR / LR1 | Legale rappresentante | H (accede anche alle aree degli altri ruoli del cliente, D0 compreso) |
 | DA / DA1 | Delegato amministrativo | H |
 | DO / DO1 | Delegato operativo | H |
 | DT / DT1 | Delegato tecnico | D0 |
@@ -171,12 +171,10 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
 - Cambio del legale rappresentante: percorso pubblico V-03, avviato da U-02 (legale rappresentante o delegato
   amministrativo) o dall'area pubblica; l'utenza precedente è revocata solo dopo verifica della firma digitale,
   visura camerale e approvazione di Postel.
-- PS-01 e PS-02 fanno parte dell'onboarding e non vanno rimossi: valgono al primo login del legale rappresentante,
-  dopo l'attivazione. Solo "Concludi" in PS-02 completa il setup. In PS-01 ogni delega ha tre scelte: «Nomina un delegato»,
-  «La gestisco io», «Configura in un secondo momento». Con l'ultima funzioni e notifiche restano al legale rappresentante,
-  in PS-02 quella delega non ha un delegato tra i destinatari e in U-02 compare «Da configurare» con l'azione di nomina
-  (secondo le deleghe gerarchiche). Le deleghe rinviate sono salvate con lo stato del primo setup (`dtp-demo-lr-setup`,
-  campo `deferred`) e «Ripristina il primo accesso» le azzera.
+- Nessun primo setup: al primo accesso, dopo l'attivazione, il legale rappresentante entra direttamente nella homepage H.
+  Il legale rappresentante, unico, ricopre sempre tutte le deleghe (amministrativa, operativa e tecnica) e accede alle
+  aree di tutti gli altri ruoli del cliente, developer portal compreso. I delegati si nominano solo da U, secondo le
+  deleghe gerarchiche, anche più di uno per tipo di delega. Le soglie si modificano solo in M1-07.
 - Stile ispirato a Poste Italiane su tutte le pagine: testata gialla, blu `#0047BB`, sfondi chiari, font Inter,
   mantenendo l'identità Postel.
 

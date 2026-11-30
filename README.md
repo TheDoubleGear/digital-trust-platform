@@ -1,7 +1,7 @@
 # Digital Trust Platform — Postel
 
 Prototipo navigabile in italiano con login dimostrativo per ruolo, vetrina servizi,
-attivazione, primo setup cliente e dashboard cliente e operative.
+attivazione e dashboard cliente e operative.
 
 ## Avvio locale
 
@@ -42,7 +42,8 @@ dell'applicazione. Il comando di avvio prepara automaticamente la libreria PDF.
 Il login simula i ruoli nel browser: **non è un sistema di autenticazione sicuro**.
 Gli account di esempio sono mostrati nella pagina di login. Non inserire dati reali
 o password personali. Invio contratti, verifiche d'identità, pagamenti ed email
-non sono servizi reali. PS-01 e PS-02 seguono il primo login del Legale Rappresentante.
+non sono servizi reali. Al primo accesso il Legale Rappresentante entra direttamente
+nella homepage H.
 
 Questa esportazione contiene il codice corrente, senza la cronologia dei checkpoint
 Replit, gli allegati di lavoro, i segreti o gli output generati.

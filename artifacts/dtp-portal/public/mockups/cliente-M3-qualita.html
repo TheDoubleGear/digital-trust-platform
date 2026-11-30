@@ -382,7 +382,7 @@ class Component extends DCLogic {
       { name: 'Firma elettronica', v: '99,96%' },
       { name: 'Fatturazione', v: '99,99%' }
     ];
-    return { navFull: P !== 'tec', navTec: P === 'tec', kpis: kpis, funnel: funnel, ko: ko, t: t, uptime: uptime, who: WHO[P], subtabs: subtabs };
+    return { navFull: P !== 'tec', navTec: P === 'tec' || P === 'lr', kpis: kpis, funnel: funnel, ko: ko, t: t, uptime: uptime, who: WHO[P], subtabs: subtabs };
   }
 }
 

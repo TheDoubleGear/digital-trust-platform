@@ -49,10 +49,10 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span style="position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; border-radius: 9px; background: #C7322A; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 4px">2</span>
 </button>
 <div style="display: flex; align-items: center; gap: 10px">
-<div aria-hidden="true" style="width: 36px; height: 36px; border-radius: 18px; background: #0047BB; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">AC</div>
+<div aria-hidden="true" style="width: 36px; height: 36px; border-radius: 18px; background: #0047BB; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{who.ini}}</div>
 <div style="line-height: 1.25">
-<div style="font-size: 14px; font-weight: 600">Andrea Colombo</div>
-<div style="font-size: 12px; color: #33383D">Delegato tecnico · Assicurazioni Aurora S.p.A.</div>
+<div style="font-size: 14px; font-weight: 600">{{who.name}}</div>
+<div style="font-size: 12px; color: #33383D">{{who.role}} · Assicurazioni Aurora S.p.A.</div>
 </div>
 </div>
 </div>
@@ -334,6 +334,10 @@ class Component extends DCLogic {
     var self = this;
     var st = this.state || {};
     var E = st.env || this.props.ambiente || 'sandbox';
+    /* Il legale rappresentante accede anche al developer portal: l'identità mostrata segue la sessione demo. */
+    var who = window.DTPAuth && window.DTPAuth.getRole() === 'lr'
+      ? { name: 'Paolo Ferretti', role: 'Legale rappresentante', ini: 'PF' }
+      : { name: 'Andrea Colombo', role: 'Delegato tecnico', ini: 'AC' };
     var F = st.fam || 'all';
     var sb = E === 'sandbox';
     var envs = [['sandbox', 'Sandbox', '#E0A100'], ['produzione', 'Produzione', '#2E8B62']].map(function (x) {
@@ -426,7 +430,7 @@ class Component extends DCLogic {
       { name: 'App mobile', state: 'Collaudo non concluso', bg: '#EAEFF5', fg: '#3A424C', cid: '—', secret: '—', scopes: 'Credenziali disponibili dopo il collaudo', exp: '—', expColor: '#4D5762', expWeight: 400 }
     ];
     return {
-      envs: envs, isSandbox: sb, envName: sb ? 'sandbox' : 'produzione', envNote: sb ? 'stai lavorando in sandbox' : 'stai consultando la produzione',
+      who: who, envs: envs, isSandbox: sb, envName: sb ? 'sandbox' : 'produzione', envNote: sb ? 'stai lavorando in sandbox' : 'stai consultando la produzione',
       nav: nav, kpis: kpis, alerts: alerts, tests: tests, fams: fams, apis: apis, catCount: catCount,
       baseUrl: baseUrl, snippet: snippet, apps: apps
     };

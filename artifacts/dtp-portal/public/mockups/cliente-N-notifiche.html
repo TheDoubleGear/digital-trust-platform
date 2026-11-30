@@ -354,7 +354,7 @@ class Component extends DCLogic {
     ];
     var log = LOG.filter(function (l) { return l[5].indexOf(P) >= 0; }).map(function (l) { var s = LS[l[4]]; return { when: l[0], event: l[1], to: l[2], ch: l[3], state: s[0], bg: s[1], fg: s[2] }; });
     return {
-      who: WHO[P], navFull: P !== 'tec', navTec: P === 'tec',
+      who: WHO[P], navFull: P !== 'tec', navTec: P === 'tec' || P === 'lr',
       tabs: tabs, is: { inbox: tab === 'inbox', prefs: tab === 'prefs', log: tab === 'log' },
       unread: unreadCount, readAll: function () { set({ readAll: true }); },
       filters: filters, items: items, prefs: prefs, log: log,

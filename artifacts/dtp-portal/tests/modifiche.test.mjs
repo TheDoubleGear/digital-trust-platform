@@ -26,7 +26,6 @@ function openPage(file, role, stored) {
   const w = dom.window;
   w.scrollTo = () => {};
   w.sessionStorage.setItem('dtp-demo-role', role);
-  w.localStorage.setItem('dtp-demo-lr-setup', JSON.stringify({ delegates: true, done: true }));
   if (stored) w.localStorage.setItem(KEY, stored);
   for (const s of w.document.querySelectorAll('head > script[src]')) w.eval(src(s.getAttribute('src')));
   w.DTPAuth._navigate = () => {};
