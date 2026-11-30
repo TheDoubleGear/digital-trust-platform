@@ -202,7 +202,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <sc-if value="{{noMoney}}" hint-placeholder-val="{{ false }}">
 <section class="dtp-card" aria-labelledby="titolo-segnala" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
 <h2 id="titolo-segnala" style="margin: 0; font-size: 16px; font-weight: 600">Serve più copertura?</h2>
-<p style="margin: 0; font-size: 14px; line-height: 1.5">Al ritmo attuale serviranno circa <strong style="font-weight: 600">2.500 identificazioni</strong> in più prima del rinnovo. Gli upgrade li gestisce il delegato amministrativo.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">Al ritmo attuale serviranno circa <strong style="font-weight: 600">2.500 identificazioni</strong> in più prima del rinnovo. Gli upgrade li gestiscono i delegati amministrativi.</p>
 <button class="dtp-btn dtp-btn-p" type="button" onClick="{{signal}}" style="min-height: 44px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{signalLabel}}</button>
 </section>
 </sc-if>
@@ -459,7 +459,7 @@ class Component extends DCLogic {
       ovVal: money ? DTP.eur(fpOvEur) : '2.505 unità',
       ovSub: money ? '2.505 unità oltre soglia a fine periodo' : 'oltre la quantità inclusa a fine periodo',
       signal: function () { self.setState({ signaled: true }); },
-      signalLabel: st.signaled ? 'Segnalazione inviata' : 'Segnala all’amministrativo'
+      signalLabel: st.signaled ? 'Segnalazione inviata' : 'Segnala agli amministrativi'
     };
   }
 }

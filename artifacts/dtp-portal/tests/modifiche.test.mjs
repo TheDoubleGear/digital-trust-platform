@@ -206,29 +206,30 @@ test('M5: la variazione del referente amministrativo compare tra le azioni del L
 test('U: deleghe gerarchiche per nomina e modifica dei poteri; sostituzione e revoca solo con il LR', () => {
   const types = p => [...p.w.document.querySelectorAll('input[name="delega"]')].map(i => i.value);
   const expect = { lr: ['amm', 'op', 'tec'], amm: ['op', 'tec'], op: ['tec'] };
-  const editable = { lr: 3, amm: 2, op: 1 };
+  /* Delegati attivi di esempio: 1 amministrativo, 2 operativi, 1 tecnico (più un amministrativo con invito in attesa). */
+  const editable = { lr: 4, amm: 3, op: 1 };
   for (const role of ['lr', 'amm', 'op']) {
     const u = openPage('cliente-U-utenze.html', role);
     assert.equal(u.buttons('Modifica poteri').length, editable[role], role + ' modifica poteri');
-    assert.equal(u.buttons('Revoca').length, role === 'lr' ? 3 : 0, role + ' revoca');
-    assert.equal(u.buttons('Sostituisci').length, role === 'lr' ? 3 : 0, role + ' sostituisci');
+    assert.equal(u.buttons('Revoca').length, role === 'lr' ? 4 : 0, role + ' revoca');
+    assert.equal(u.buttons('Sostituisci').length, role === 'lr' ? 4 : 0, role + ' sostituisci');
     u.click('Nomina delegato');
     assert.deepEqual(types(u), expect[role], role + ' tipi di delega');
-    assert.match(u.text(), /Chi firma l'atto quando nomina un delegato: \[DA DEFINIRE\]/);
+    assert.match(u.text(), /Firmatario dell’atto: \[DA DEFINIRE\]/);
   }
   const t = openPage('cliente-U-utenze.html', 'lr').text();
-  assert.match(t, /Nominare e modificare i poteri dei delegati tutti operativo e tecnico tecnico —/);
+  assert.match(t, /Nominare e modificare i poteri dei delegati tutti operativi e tecnici tecnici —/);
   assert.match(t, /Sostituire e revocare i delegati ✓ — — —/);
 });
 
-test('U: la nomina e la modifica dei poteri registrano chi le ha fatte, che firma l\'atto', () => {
+test('U: la nomina e la modifica dei poteri registrano chi le ha fatte', () => {
   const amm = openPage('cliente-U-utenze.html', 'amm');
   amm.click('Nomina delegato');
-  amm.w.document.getElementById('nomina-nome').value = 'Sara';
-  amm.w.document.getElementById('nomina-cognome').value = 'Neri';
-  amm.w.document.querySelector('input[name="delega"][value="tec"]').checked = true;
-  amm.click('Genera l\'atto e firma');
-  assert.match(amm.text(), /Giulia Marchetti ha nominato Sara Neri delegato tecnico e firmato l’atto di delega/);
+  const d = amm.w.document;
+  d.querySelector('input[name="delega"][value="tec"]').click();
+  for (const [id, v] of [['nome', 'Sara'], ['cognome', 'Neri'], ['email', 's.neri@aurora.example'], ['cf', 'NRESRA90A41F205Z']]) d.getElementById('nomina-' + id).value = v;
+  amm.click('Nomina e invia l’invito');
+  assert.match(amm.text(), /Giulia Marchetti ha nominato Sara Neri delegato tecnico e inviato l’invito/);
   const op = openPage('cliente-U-utenze.html', 'op');
   op.click('Modifica poteri');
   assert.match(op.text(), /Firmatario dell'atto di modifica: Davide Sala/);

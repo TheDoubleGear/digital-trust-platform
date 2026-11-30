@@ -358,15 +358,13 @@ test('area pubblica: stessa testata a due livelli, V-01 con «Acquista» e «Con
   assert.match(w.document.body.textContent, /Prototipo dimostrativo\./);
 });
 
-test('U-02: niente più deleghe rinviate, i delegati di esempio restano attivi', () => {
-  const card = (p, type) => [...p.app.querySelectorAll('#app span')].find(s => s.textContent.trim() === type).closest('div[style*="border: 1px solid #D9E1EC"]');
+test('U-02: niente più deleghe rinviate, i delegati di esempio sono nei loro gruppi', () => {
   const lr = openPage(U, { role: 'lr' });
-  for (const [type, name] of [['Delegato amministrativo', 'Giulia Marchetti'], ['Delegato operativo', 'Davide Sala'], ['Delegato tecnico', 'Andrea Colombo']]) {
-    const c = card(lr, type);
-    assert.match(c.textContent, new RegExp(name), type);
-    assert.match(c.textContent, /Attivo/, type);
+  const group = k => lr.app.querySelector('[data-testid="group-' + k + '"]').textContent;
+  for (const [k, name] of [['amm', 'Giulia Marchetti'], ['op', 'Davide Sala'], ['tec', 'Andrea Colombo']]) {
+    assert.match(group(k), new RegExp(name), k);
+    assert.match(group(k), /Attivo/, k);
   }
   assert.doesNotMatch(lr.text, /Da configurare|rinviata|primo setup/);
-  assert.match(lr.text.replace(/\s+/g, ' '), /Deleghe attive ?3 di 3/);
   assert.doesNotMatch(html[U], /getSetup|deferred/);
 });

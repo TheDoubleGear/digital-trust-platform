@@ -72,7 +72,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <sc-if value="{{noMoney}}" hint-placeholder-val="{{ false }}">
 <section class="dtp-card" role="note" aria-labelledby="titolo-nonvisibile" style="background: #FFFFFF; border: 1px dashed #9AA6B8; border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
 <h1 id="titolo-nonvisibile" style="margin: 0; font-size: 20px; font-weight: 600">Il contratto non è visibile per il delegato operativo</h1>
-<p style="margin: 0; font-size: 14px; color: #4D5762; line-height: 1.5; max-width: 640px">La scheda «Contratto» è riservata al legale rappresentante e al delegato amministrativo: rinnovo, modifiche dell'offerta e recesso restano a loro.</p>
+<p style="margin: 0; font-size: 14px; color: #4D5762; line-height: 1.5; max-width: 640px">La scheda «Contratto» è riservata al legale rappresentante e ai delegati amministrativi: rinnovo, modifiche dell'offerta e recesso restano a loro.</p>
 <a href="cliente-M1-panoramica.html" style="font-size: 14px; font-weight: 600; text-decoration: none; padding: 10px 0">Torna alla panoramica →</a>
 </section>
 </sc-if>
@@ -174,7 +174,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h2 id="titolo-richieste" style="margin: 0; font-size: 18px; font-weight: 600">Richieste di modifica</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Il primo contratto lo firma solo il legale rappresentante. Ogni modifica dell'offerta avviata dal delegato amministrativo richiede l'approvazione del legale rappresentante, conservata come evidenza in piattaforma; poi il delegato firma l'atto di modifica, la piattaforma verifica la firma in automatico e la modifica si attiva, senza controfirma di Postel. Il legale rappresentante può avviare e firmare direttamente.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Il primo contratto lo firma solo il legale rappresentante. Ogni modifica dell'offerta avviata da un delegato amministrativo richiede l'approvazione del legale rappresentante, conservata come evidenza in piattaforma; poi il delegato firma l'atto di modifica, la piattaforma verifica la firma in automatico e la modifica si attiva, senza controfirma di Postel. Il legale rappresentante può avviare e firmare direttamente.</p>
 </div>
 </div>
 <ol aria-label="Percorso di una modifica" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px">
@@ -204,7 +204,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div role="cell" style="display: flex; flex-direction: column; gap: 8px; max-width: 640px">
 <label for="motivo-{{r.id}}" style="font-size: 13px; font-weight: 600">Motivazione del rifiuto di {{r.id}} (obbligatoria)</label>
 <textarea id="motivo-{{r.id}}" rows="3" aria-describedby="motivo-nota-{{r.id}}" style="padding: 10px 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px; resize: vertical">{{r.reason}}</textarea>
-<span id="motivo-nota-{{r.id}}" style="font-size: 12px; color: #4D5762">La motivazione arriva al delegato amministrativo e resta conservata con l'evidenza del rifiuto.</span>
+<span id="motivo-nota-{{r.id}}" style="font-size: 12px; color: #4D5762">La motivazione arriva al delegato amministrativo che ha avviato la richiesta e resta conservata con l'evidenza del rifiuto.</span>
 <sc-if value="{{r.reasonErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; color: #A3201A; font-weight: 500">Indica la motivazione del rifiuto.</p></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <button class="dtp-btn" type="button" onClick="{{r.confirmReject}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #A3201A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Conferma il rifiuto</button>
@@ -399,7 +399,7 @@ class Component extends DCLogic {
         ['Data di cancellazione', '[DA DEFINIRE]', '28 feb 2027 più il periodo di conservazione', '#1A1C1E']
       ] : [
         ['Giorni alla scadenza', '124 giorni', 'scadenza 28 feb 2027', '#1A1C1E'],
-        ['Finestre di preavviso', '[DA DEFINIRE]', 'avvisi via e-mail, PEC e in-app al legale rappresentante e al delegato amministrativo', '#1A1C1E'],
+        ['Finestre di preavviso', '[DA DEFINIRE]', 'avvisi via e-mail, PEC e in-app al legale rappresentante e ai delegati amministrativi', '#1A1C1E'],
         ['Decisione sul rinnovo', 'entro 30 nov 2026', 'senza rinnovo, alla scadenza il servizio viene disabilitato', '#B03A0B']
       ]).map(function (x) { return { k: x[0], v: x[1], sub: x[2], color: x[3] }; }),
       btn: renewDone ? 'Richiesta di rinnovo creata' : 'Rinnova',

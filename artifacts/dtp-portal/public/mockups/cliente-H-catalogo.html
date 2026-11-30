@@ -183,7 +183,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <sc-if value="{{f.noBuy}}" hint-placeholder-val="{{ false }}">
 <section class="dtp-card" aria-labelledby="titolo-richieste" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
 <h2 id="titolo-richieste" style="margin: 0; font-size: 18px; font-weight: 600">Le tue segnalazioni</h2>
-<p style="margin: 0; font-size: 13px; color: #4D5762; line-height: 1.45">Upgrade e modifiche dell'offerta li avvia il delegato amministrativo o il legale rappresentante. Le segnalazioni che invii arrivano a entrambi.</p>
+<p style="margin: 0; font-size: 13px; color: #4D5762; line-height: 1.45">Upgrade e modifiche dell'offerta li avviano i delegati amministrativi o il legale rappresentante. Le segnalazioni che invii arrivano a tutti loro.</p>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{requests}}" as="r" hint-placeholder-count="1">
 <li style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 8px 0; border-bottom: 1px solid #EAEFF5"><span>{{r.name}}</span><span style="font-size: 12px; font-weight: 600; color: #855800">Inviata</span></li>
@@ -478,14 +478,14 @@ class Component extends DCLogic {
         title: 'Nuovi Certificati FEA esaurito dal 17 ott.',
         text: money ? 'L’overage è attivo a € 3,00 per certificato; un upgrade di 500 certificati è già in attivazione.' : 'Oltre la quantità configurata i certificati sono conteggiati a consumo; un upgrade è già in attivazione.',
         bg: '#FBE3E1', border: '#F2BDB8', fg: '#A3201A', btnBg: '#A3201A',
-        btn: buy ? 'Aggiungi upgrade +' + n(up.cert.add) : 'Segnala all’amministrativo',
+        btn: buy ? 'Aggiungi upgrade +' + n(up.cert.add) : 'Segnala agli amministrativi',
         act: function () { if (buy) add('cert'); else addReq(upName('cert')); }
       },
       {
         title: 'Identificazioni Full Prospect si esaurirà il 13 nov,',
         text: money ? '107 giorni prima del rinnovo: al ritmo attuale l’overage previsto è ' + eur(up.fp.overage) + '.' : '107 giorni prima del rinnovo: al ritmo attuale serviranno circa 2.500 identificazioni in più.',
         bg: '#FDE7DC', border: '#F3C2A8', fg: '#B03A0B', btnBg: '#B03A0B',
-        btn: buy ? 'Aggiungi upgrade +' + n(up.fp.add) : 'Segnala all’amministrativo',
+        btn: buy ? 'Aggiungi upgrade +' + n(up.fp.add) : 'Segnala agli amministrativi',
         act: function () { if (buy) add('fp'); else addReq(upName('fp')); }
       }
     ];
@@ -516,7 +516,7 @@ class Component extends DCLogic {
       noSvcText: tab === 'off' ? 'Tutti i servizi del catalogo sono già configurati nella tua offerta.' : 'Nessun servizio corrisponde ai filtri.',
       advice: money
         ? 'Per il tuo consumo previsto conviene un upgrade dei servizi in esaurimento: con le quantità attuali l’overage previsto a fine periodo è ' + eur(ovTot) + '. Le proposte indicano quantità consigliata, prezzo ricalcolato e overage evitato.'
-        : 'Per il consumo previsto conviene un upgrade dei servizi in esaurimento. Le segnalazioni che invii arrivano al delegato amministrativo e al legale rappresentante.'
+        : 'Per il consumo previsto conviene un upgrade dei servizi in esaurimento. Le segnalazioni che invii arrivano ai delegati amministrativi e al legale rappresentante.'
     };
   }
 }

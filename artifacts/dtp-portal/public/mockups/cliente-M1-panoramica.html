@@ -16,6 +16,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <link rel="stylesheet" href="dtp-auth.css">
 <script src="dtp-auth.js"></script>
 <script src="dtp-catalogo.js"></script>
+<script src="dtp-deleghe.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -270,14 +271,17 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-size: 13px; font-weight: 600">Destinatari</span>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
-<sc-for list="{{recipients}}" as="r" hint-placeholder-count="3">
-<li style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #D9E1EC; border-radius: 6px">
+<sc-for list="{{recipientGroups}}" as="rg" hint-placeholder-count="3">
+<span style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #4D5762; font-weight: 700">{{rg.label}}</span>
+<ul aria-label="Destinatari: {{rg.label}}" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{rg.people}}" as="r" hint-placeholder-count="2">
+<li data-testid="recipient" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #D9E1EC; border-radius: 6px">
 <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600">{{r.name}}</strong><span style="font-size: 12px; color: #4D5762">{{r.what}}</span></span>
 <sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}"><a href="#modifica" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 8px 0">Modifica</a></sc-if>
 </li>
 </sc-for>
 </ul>
+</sc-for>
 <sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}"><button class="dtp-btn dtp-btn-o" type="button" style="min-height: 44px; border-radius: 999px; border: 1px dashed #9AA6B8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #0047BB; cursor: pointer">Aggiungi destinatario</button></sc-if>
 </div>
 </div>
@@ -460,11 +464,13 @@ class Component extends DCLogic {
       { text: 'Verifiche Contatti ha superato il 70%', date: '4 ott 2026', weight: 400, fg: ST.warn.fg, bg: ST.warn.bg, icon: ICON.warn }
     ];
     var thresholds = raw.map(function (r) { return { name: r[1], warn: 70, crit: 90 }; });
-    var recipients = [
-      { name: 'Giulia Marchetti', what: 'tutte le soglie, ordini, fatture' },
-      { name: 'Paolo Ferretti', what: 'soglie critiche, esaurimento, scadenze' },
-      { name: 'Davide Sala', what: 'soglie critiche ed esaurimento, in unità' }
-    ];
+    /* Destinatari degli avvisi: le singole persone, raggruppate per tipo di delega, compresi i delegati attivi
+       nominati in U (dtp-deleghe.js). Ai delegati operativi vanno solo gli avvisi sui consumi. */
+    var DLG = window.DTPDeleghe, actives = DLG.active();
+    var WHAT = { amm: 'tutte le soglie, ordini, fatture', op: 'solo avvisi sui consumi: soglie critiche ed esaurimento, in unità' };
+    var recipientGroups = [{ label: 'Legale rappresentante', people: [{ name: 'Paolo Ferretti', what: 'soglie critiche, esaurimento, scadenze' }] }].concat(['amm', 'op'].map(function (k) {
+      return { label: DLG.TYPES[k].group, people: actives.filter(function (d) { return d.key === k; }).map(function (d) { return { name: DLG.nameOf(d), what: WHAT[k] }; }) };
+    }).filter(function (g) { return g.people.length; }));
     var IS = { paid: ['Pagata', '#E3F3EA', '#1A6B4A'], soon: ['In emissione', '#FDF1D6', '#855800'] };
     var invoices = [
       ['—', '31 ott 2026', 'Overage ottobre: Nuovi Certificati FEA, 140 unità', DTP.eur(DTP.esempio.overageOra()), '30 nov 2026', 'soon', false],
@@ -479,12 +485,12 @@ class Component extends DCLogic {
       contractLine: money ? 'Contratto DTP-2026-0418 · valore annuo ' + DTP.eur(DTP.esempio.contratto().totale) : 'Contratto DTP-2026-0418',
       exportLabel: money ? 'Dati Excel' : 'Dati Excel (quantità)',
       kpis: kpis,
-      bannerText: money ? 'Valuta un upgrade delle quantità dei servizi più usati.' : 'Puoi segnalarlo al delegato amministrativo, che gestisce upgrade e modifiche dell’offerta.',
+      bannerText: money ? 'Valuta un upgrade delle quantità dei servizi più usati.' : 'Puoi segnalarlo ai delegati amministrativi, che gestiscono upgrade e modifiche dell’offerta.',
       signal: function () { set({ signaled: true }); },
-      signalLabel: st.signaled ? 'Segnalazione inviata' : 'Segnala all’amministrativo',
+      signalLabel: st.signaled ? 'Segnalazione inviata' : 'Segnala agli amministrativi',
       services: services, families: fam, months: months, alerts: alerts,
-      sogliaSub: money ? 'Puoi cambiare le soglie per singolo servizio: valgono dal giorno successivo.' : 'Le soglie le imposta il delegato amministrativo; qui puoi consultarle.',
-      thresholds: thresholds, recipients: recipients, invoices: invoices
+      sogliaSub: money ? 'Puoi cambiare le soglie per singolo servizio: valgono dal giorno successivo.' : 'Le soglie le impostano i delegati amministrativi; qui puoi consultarle.',
+      thresholds: thresholds, recipientGroups: recipientGroups, invoices: invoices
     };
   }
 }

@@ -62,7 +62,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `src/pages/login.tsx`: accesso demo su `/accesso`.
   - `src/pages/workspace.tsx`: indice delle schermate su `/workspace`, richiede una sessione demo.
   - `public/mockups/`: le 20 schermate come pagine HTML indipendenti, più i moduli condivisi
-    (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-theme.css`, `dtp-acquisto.css`,
+    (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-deleghe.js`, `dtp-theme.css`, `dtp-acquisto.css`,
     `dtp-vetrina.css` e `dtp-vetrina.js` per testata, banner, card e modulo di contatto dell'area pubblica).
     Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per servizio).
     `dtp-postel-ext.css` dà l'aspetto ai sistemi esterni di Postel simulati (accesso e registrazione, pagamento).
@@ -72,10 +72,12 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     legale rappresentante, firma, verifica automatica della firma) in `localStorage` `dtp-demo-modifiche`, condivise da H, M5, U, N, O2 e O5.
     `dtp-subentro.js` tiene il cambio del legale rappresentante del cliente di esempio (invito da U-02, richiesta in V-03,
     esiti e approvazione in O2-07) in `localStorage` `dtp-demo-subentro`.
-    Il pulsante "Ripristina dati demo" del login azzera queste richieste, il subentro e i codici di configurazione (`dtp-demo-config-codes`)
+    `dtp-deleghe.js` tiene i delegati del cliente di esempio, più di uno per tipo (nomine, inviti in attesa, reinvio e annullamento
+    da U-02, destinatari degli avvisi in M1-07) in `localStorage` `dtp-demo-deleghe`.
+    Il pulsante "Ripristina dati demo" del login azzera queste richieste, il subentro, i delegati nominati e i codici di configurazione (`dtp-demo-config-codes`)
     e toglie la chiave `dtp-demo-lr-setup` del primo setup eliminato, se rimasta nel browser.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
-    scheda del servizio V-04, card di V-01 e «Seleziona tutto» di V-02.
+    delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01 e «Seleziona tutto» di V-02.
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
 - `.github/workflows/pages.yml` — pubblicazione su GitHub Pages.
