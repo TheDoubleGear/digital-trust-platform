@@ -60,7 +60,7 @@ export default function Login() {
 
   const fill = (u: string, p: string) => { setUser(u); setPassword(p); setError(null); userRef.current?.focus(); };
   const logout = () => { auth.logout({ navigate: false }); auth.takeFlash(); refresh(); setNotice('Sei uscito dalla sessione demo.'); setUser(''); setPassword(''); };
-  const resetDemoData = () => { auth.resetDemoData(); setNotice('Dati demo ripristinati: richieste di modifica, codici di configurazione, cambio del legale rappresentante e delegati sono tornati allo stato iniziale.'); };
+  const resetDemoData = () => { auth.resetDemoData(); setNotice('Dati demo ripristinati: richieste di modifica, codici di configurazione e sconto, bozza dell’attivazione con l’account simulato, cambio del legale rappresentante e delegati sono tornati allo stato iniziale.'); };
 
   return (
     <div className="hub login">
@@ -138,7 +138,7 @@ export default function Login() {
                 </tbody>
               </table>
               <div className="login-reset">
-                <span>Richieste di modifica, codici di configurazione, subentro e delegati</span>
+                <span>Richieste di modifica, codici, bozza dell’attivazione, subentro e delegati</span>
                 <button type="button" onClick={resetDemoData} data-testid="button-reset-demo-data">Ripristina dati demo</button>
               </div>
             </div>

@@ -3,16 +3,18 @@
    i controlli avvengono solo nel browser e servono a far vivere il prototipo "come se" ci fosse un login.
    - sessionStorage  "dtp-demo-role"      -> solo il ruolo della sessione demo (mai la password)
    - sessionStorage  "dtp-demo-flash"     -> messaggio di cortesia mostrato una sola volta dopo un reindirizzamento
-   Il file è usato dalle 20 pagine HTML, dall'app React (login e Workspace) e dai test node. */
+   Il file è usato dalle pagine HTML, dall'app React (login e Workspace) e dai test node. */
 (function (root) {
   'use strict';
 
   var ROLE_KEY = 'dtp-demo-role';
   /* Chiave del primo setup, eliminato: «Ripristina dati demo» la rimuove se è rimasta nel browser da versioni precedenti. */
   var LEGACY_LOCAL_KEYS = ['dtp-demo-lr-setup'];
-  /* Dati dimostrativi condivisi tra le pagine: richieste di modifica (dtp-modifiche.js), codici di configurazione (V-02),
-     cambio del legale rappresentante (dtp-subentro.js) e delegati nominati in U (dtp-deleghe.js). */
-  var DEMO_DATA_KEYS = ['dtp-demo-modifiche', 'dtp-demo-config-codes', 'dtp-demo-subentro', 'dtp-demo-deleghe'];
+  /* Dati dimostrativi condivisi tra le pagine: richieste di modifica (dtp-modifiche.js), codici di configurazione
+     e codici sconto (V-02), cambio del legale rappresentante (dtp-subentro.js) e delegati nominati in U (dtp-deleghe.js). */
+  var DEMO_DATA_KEYS = ['dtp-demo-modifiche', 'dtp-demo-config-codes', 'dtp-demo-discount-codes', 'dtp-demo-subentro', 'dtp-demo-deleghe'];
+  /* Bozza del percorso di attivazione V-02 e account simulato del sistema di accesso di Postel (V-06), in sessionStorage. */
+  var DEMO_SESSION_KEYS = ['dtp-demo-v02-bozza', 'dtp-demo-account'];
   var FLASH_KEY = 'dtp-demo-flash';
   var LEGACY_KEYS = ['dtp-persona-cliente', 'dtp-persona-postel'];
   var LOGIN = 'login';
@@ -53,6 +55,9 @@
     'vetrina-V03-subentro.html': { code: 'V-03', open: true },
     'vetrina-V04-servizio.html': { code: 'V-04', open: true },
     'vetrina-V05-consulente.html': { code: 'V-05', open: true },
+    /* Sistemi esterni di Postel simulati, raggiunti dal percorso V-02: accesso e registrazione, pagamento. */
+    'vetrina-V06-accesso-postel.html': { code: 'V-06', open: true },
+    'vetrina-V07-pagamento-postel.html': { code: 'V-07', open: true },
     'cliente-H-catalogo.html': { code: 'H', roles: CLIENT },
     'cliente-U-utenze.html': { code: 'U', roles: CLIENT },
     'cliente-M1-panoramica.html': { code: 'M1', roles: CLIENT_TEC },
@@ -142,8 +147,12 @@
     clearLegacy();
   }
 
-  /* "Ripristina dati demo": riporta modifiche, codici, subentro e delegati allo stato iniziale e toglie lo stato del vecchio primo setup. */
-  function resetDemoData() { DEMO_DATA_KEYS.concat(LEGACY_LOCAL_KEYS).forEach(function (k) { drop('localStorage', k); }); }
+  /* "Ripristina dati demo": riporta modifiche, codici di configurazione e sconto, subentro e delegati allo stato iniziale,
+     azzera bozza di V-02 e account simulato e toglie lo stato del vecchio primo setup. */
+  function resetDemoData() {
+    DEMO_DATA_KEYS.concat(LEGACY_LOCAL_KEYS).forEach(function (k) { drop('localStorage', k); });
+    DEMO_SESSION_KEYS.forEach(function (k) { drop('sessionStorage', k); });
+  }
 
   function homeFor(role) {
     if (!isRole(role)) return LOGIN;
@@ -175,7 +184,7 @@
 
   var api = {
     ROLES: ROLES, ACCOUNTS: ACCOUNTS, PAGES: PAGES, LOGIN: LOGIN, LEGACY_KEYS: LEGACY_KEYS, LEGACY_LOCAL_KEYS: LEGACY_LOCAL_KEYS,
-    KEYS: { role: ROLE_KEY, flash: FLASH_KEY }, DEMO_DATA_KEYS: DEMO_DATA_KEYS,
+    KEYS: { role: ROLE_KEY, flash: FLASH_KEY }, DEMO_DATA_KEYS: DEMO_DATA_KEYS, DEMO_SESSION_KEYS: DEMO_SESSION_KEYS,
     authenticate: authenticate, login: login, clearSession: clearSession, getRole: getRole,
     resetDemoData: resetDemoData,
     homeFor: homeFor, decide: decide, destinationAfterLogin: destinationAfterLogin, reasonText: reasonText,

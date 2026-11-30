@@ -77,10 +77,12 @@ export default function Workspace() {
 
   const catalog = [
     { code: 'V-01', name: 'Vetrina pubblica dei servizi', detail: 'Pagina iniziale · consulta i servizi, poi acquista o contatta un consulente', group: 'storefront', file: 'vetrina-V01-catalogo.html', icon: Store, tag: 'Vetrina' },
-    { code: 'V-02', name: 'Richiesta di attivazione', detail: 'Dati, catalogo e carrello, contratto firmato e attesa verifica', group: 'storefront', file: 'vetrina-V02-contratto.html', icon: FileSignature, tag: 'Attivazione' },
+    { code: 'V-02', name: 'Richiesta di attivazione', detail: 'Servizi e codici, accesso con l’account Postel, dati e verifiche, contratto firmato, pagamento della prima fattura', group: 'storefront', file: 'vetrina-V02-contratto.html', icon: FileSignature, tag: 'Attivazione' },
     { code: 'V-03', name: 'Subentro del legale rappresentante', detail: 'Il nuovo legale rappresentante subentra con invito o dall’area pubblica, firma e verifiche', group: 'storefront', file: 'vetrina-V03-subentro.html', icon: UserCheck, tag: 'Subentro' },
     { code: 'V-04', name: 'Scheda del servizio', detail: 'Caratteristiche, prezzi, video, domande frequenti e documentazione; «Acquista» con il servizio nel carrello', group: 'storefront', file: 'vetrina-V04-servizio.html', query: '?servizio=cert', icon: BookOpen, tag: 'Servizio' },
     { code: 'V-05', name: 'Contatta un consulente', detail: 'Richiesta di contatto con i servizi di interesse, informativa e conferma', group: 'storefront', file: 'vetrina-V05-consulente.html', icon: Headset, tag: 'Contatto' },
+    { code: 'V-06', name: 'Accesso a Postel (simulato)', detail: 'Sistema di accesso e registrazione di Postel, esterno e simulato, raggiunto dal passo Accesso di V-02', group: 'storefront', file: 'vetrina-V06-accesso-postel.html', icon: Fingerprint, tag: 'Esterno' },
+    { code: 'V-07', name: 'Pagamento Postel (simulato)', detail: 'Sistema di pagamento di Postel, esterno e simulato, per «Paga ora» della prima fattura', group: 'storefront', file: 'vetrina-V07-pagamento-postel.html', icon: FileText, tag: 'Esterno' },
     { code: 'H', name: 'Catalogo e acquisti', detail: 'Home cliente · offerte, ordini e consumi', group: 'client', file: 'cliente-H-catalogo.html', icon: Layers3, tag: 'Ingresso' },
     { code: 'U', name: 'Utenze e deleghe', detail: 'Accessi, poteri e registro attività', group: 'client', file: 'cliente-U-utenze.html', icon: UsersRound, tag: 'Accessi' },
     { code: 'M1', name: 'Contratto e consumi', detail: 'Panoramica · servizi, soglie e trend', group: 'client', file: 'cliente-M1-panoramica.html', icon: Gauge, tag: 'Contratto' },
@@ -162,9 +164,9 @@ export default function Workspace() {
             <article className="flow-card flow-setup">
               <div className="flow-card-head"><span className="flow-number">01</span><span className="flow-type">Acquisto e avvio</span><span className="flow-icon"><SlidersHorizontal size={17} /></span></div>
               <h3>Consulta, scegli e richiedi l’attivazione.</h3>
-              <p>Esplora la vetrina senza acquistare. In V-02 inserisci i dati, scegli i servizi e alleghi il contratto firmato. Verifica dell’identità e accesso avvengono solo dopo l’invio e la conferma via email.</p>
+              <p>Esplora la vetrina senza acquistare. In V-02 scegli i servizi, accedi con l’account Postel, completi i dati e alleghi il contratto firmato; dopo le verifiche automatiche paghi la prima fattura e l’area clienti si attiva al pagamento.</p>
               <div className="setup-track">
-                <div className="setup-sequence"><GuardedLink file="vetrina-V01-catalogo.html"><b>V-01</b><span>Vetrina</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="vetrina-V02-contratto.html"><b>V-02</b><span>Dati e acquisto</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><div><b>Verifica</b><span>Attesa email</span></div><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="cliente-H-catalogo.html"><b>H</b><span>Home cliente</span></GuardedLink></div>
+                <div className="setup-sequence"><GuardedLink file="vetrina-V01-catalogo.html"><b>V-01</b><span>Vetrina</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="vetrina-V02-contratto.html"><b>V-02</b><span>Dati e acquisto</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><div><b>Verifica</b><span>Firma e dati</span></div><span className="sequence-arrow"><ArrowRight size={14} /></span><div><b>Pagamento</b><span>Prima fattura</span></div><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="cliente-H-catalogo.html"><b>H</b><span>Home cliente</span></GuardedLink></div>
                 <p>Dopo l’attivazione, al primo accesso il Rappresentante Legale entra direttamente nella homepage H.</p>
               </div>
               <GuardedLink className="flow-cta" file="vetrina-V01-catalogo.html">Apri il percorso di acquisto <ChevronRight size={16} /></GuardedLink>
