@@ -18,6 +18,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <script src="dtp-catalogo.js"></script>
 <script src="dtp-modifiche.js"></script>
 <script src="dtp-pagamenti.js"></script>
+<script src="dtp-tour.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -345,6 +346,8 @@ a{color:#0047BB}a:hover{color:#003A99}
         renderChildren(tpl, frag, c.renderVals());
         root.replaceChildren(frag);
         auth.decorate(root);
+        /* Visita guidata della homepage per il legale rappresentante (dtp-tour.js). */
+        if (window.DTPTour) window.DTPTour.afterRender();
       };
       c.__render();
     }
