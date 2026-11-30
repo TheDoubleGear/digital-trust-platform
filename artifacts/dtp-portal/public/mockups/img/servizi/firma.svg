@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-labelledby="t">
+<title id="t">Firma elettronica qualificata o avanzata di un documento</title>
+<defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0B2A5B" flood-opacity=".16"/></filter></defs>
+<rect width="240" height="140" fill="#F2F7FF"/>
+<circle cx="120" cy="74" r="58" fill="#E1ECFF"/>
+<g fill="#9DBDF2" opacity=".45"><circle cx="26" cy="24" r="2"/><circle cx="38" cy="24" r="2"/><circle cx="50" cy="24" r="2"/><circle cx="26" cy="36" r="2"/><circle cx="38" cy="36" r="2"/><circle cx="50" cy="36" r="2"/><circle cx="190" cy="108" r="2"/><circle cx="202" cy="108" r="2"/><circle cx="214" cy="108" r="2"/><circle cx="190" cy="120" r="2"/><circle cx="202" cy="120" r="2"/><circle cx="214" cy="120" r="2"/></g>
+<g filter="url(#s)"><rect x="56" y="20" width="84" height="106" rx="8" fill="#FFFFFF"/><rect x="68" y="32" width="60" height="5" rx="2.5" fill="#C9D6EC"/><rect x="68" y="43" width="52" height="5" rx="2.5" fill="#C9D6EC"/><rect x="68" y="54" width="56" height="5" rx="2.5" fill="#C9D6EC"/><rect x="68" y="65" width="40" height="5" rx="2.5" fill="#C9D6EC"/><path d="M68 100c6-10 10-12 13-6s4 9 9 1 8-9 11-2 7 6 15-2" fill="none" stroke="#0047BB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="66" y="108" width="62" height="2.5" rx="1.25" fill="#9DBDF2"/></g>
+<g filter="url(#s)"><circle cx="160" cy="88" r="26" fill="#EEDC00"/><circle cx="160" cy="88" r="18" fill="none" stroke="#0B2A5B" stroke-width="2" stroke-dasharray="3 3"/><path d="M151 88l6 6 12-13" fill="none" stroke="#0B2A5B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 110l-6 18 10-5 6 9 4-18z" fill="#0047BB"/><path d="M172 110l6 18-10-5-6 9-4-18z" fill="#0047BB"/></g>
+</svg>
