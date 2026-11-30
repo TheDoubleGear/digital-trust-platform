@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-labelledby="t">
-<title id="t">Contratto digitale firmato e archiviato</title>
-<defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0B2A5B" flood-opacity=".16"/></filter></defs>
-<rect width="240" height="140" fill="#F2F7FF"/>
-<circle cx="120" cy="74" r="58" fill="#E1ECFF"/>
-<g fill="#9DBDF2" opacity=".45"><circle cx="26" cy="24" r="2"/><circle cx="38" cy="24" r="2"/><circle cx="50" cy="24" r="2"/><circle cx="26" cy="36" r="2"/><circle cx="38" cy="36" r="2"/><circle cx="50" cy="36" r="2"/><circle cx="190" cy="108" r="2"/><circle cx="202" cy="108" r="2"/><circle cx="214" cy="108" r="2"/><circle cx="190" cy="120" r="2"/><circle cx="202" cy="120" r="2"/><circle cx="214" cy="120" r="2"/></g>
-<g filter="url(#s)" transform="rotate(-5 100 72)"><rect x="56" y="24" width="88" height="100" rx="8" fill="#FFFFFF"/><rect x="68" y="36" width="44" height="7" rx="3.5" fill="#0047BB"/><rect x="68" y="52" width="64" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="68" y="61" width="58" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="68" y="70" width="64" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="68" y="79" width="40" height="4.5" rx="2.25" fill="#C9D6EC"/><path d="M68 106c5-8 9-9 10-5s-2 7 2 4 6-7 9-4" fill="none" stroke="#0B2A5B" stroke-width="2.2" stroke-linecap="round"/><path d="M104 106c5-8 9-9 10-5s-2 7 2 4 6-7 9-4" fill="none" stroke="#0047BB" stroke-width="2.2" stroke-linecap="round"/></g>
-<g filter="url(#s)"><rect x="146" y="70" width="52" height="46" rx="6" fill="#0B2A5B"/><rect x="142" y="62" width="60" height="14" rx="4" fill="#163C7A"/><rect x="162" y="84" width="20" height="6" rx="3" fill="#EEDC00"/></g>
-</svg>

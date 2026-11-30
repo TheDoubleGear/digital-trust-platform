@@ -72,7 +72,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <p style="grid-column: 1 / -1; margin: 6px 0 0; font-size: 14px; color: #4D5762">Assicurazioni Aurora S.p.A. · {{svcCount}} servizi configurati · contratto attivo fino al 28 feb 2027 · scadenza tra 124 giorni · dati al 27 ott 2026</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
-<a class="dtp-linkcard" href="cliente-M1-panoramica.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600">6 di 9</span><span style="font-size: 12px; color: #4D5762">servizi in soglia</span></a>
+<a class="dtp-linkcard" href="cliente-M1-panoramica.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600">3 di 6</span><span style="font-size: 12px; color: #4D5762">servizi in soglia</span></a>
 <a class="dtp-linkcard" href="cliente-M1-panoramica.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600; color: #A3201A">1</span><span style="font-size: 12px; color: #4D5762">servizio esaurito</span></a>
 <a class="dtp-linkcard" href="#ordini" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600">{{orderCount}}</span><span style="font-size: 12px; color: #4D5762">modifiche in corso</span></a>
 </div>
@@ -479,26 +479,26 @@ class Component extends DCLogic {
       return { what: r.what, meta: r.id + ' · ' + MOD.when(r.created) + ' · avviata da ' + MOD.PEOPLE[r.by].name + (r.state === 'rejected' && r.approval.reason ? ' · motivazione: ' + r.approval.reason : ''),
         state: s.label, bg: s.bg, fg: s.fg, amount: money && r.amount != null ? eur(r.amount) : '' };
     }).concat([
-      { what: 'Upgrade Nuovi Certificati FEA · +500 unità', meta: 'ORD-2026-1187 · 24 ott 2026 · avviato da Giulia Marchetti', state: 'In attivazione', bg: '#FDF1D6', fg: '#855800', amount: money ? eur(E.upgradeInCorsoPrezzo()) : '' },
-      { what: 'Offerta componibile · durata annuale · 9 servizi', meta: 'ORD-2026-0311 · 1 mar 2026 · firmato da Paolo Ferretti', state: 'Attivo', bg: '#E3F3EA', fg: '#1A6B4A', amount: money ? eur(E.contratto().totale) : '' }
+      { what: 'Upgrade Firma FEQ / FEA · +5.000 unità', meta: 'ORD-2026-1187 · 24 ott 2026 · avviato da Giulia Marchetti', state: 'In attivazione', bg: '#FDF1D6', fg: '#855800', amount: money ? eur(E.upgradeInCorsoPrezzo()) : '' },
+      { what: 'Offerta componibile · durata annuale · 6 servizi', meta: 'ORD-2026-0311 · 1 mar 2026 · firmato da Paolo Ferretti', state: 'Attivo', bg: '#E3F3EA', fg: '#1A6B4A', amount: money ? eur(E.contratto().totale) : '' }
     ]);
     if (P === 'op') {
       orders = reqs.map(function (r) { return { what: r, meta: 'segnalazione inviata oggi a G. Marchetti e P. Ferretti', state: 'Segnalazione', bg: '#E5EFFF', fg: '#0047BB', amount: '' }; }).concat(orders);
     }
     var alerts = [
       {
-        title: 'Nuovi Certificati FEA esaurito dal 17 ott.',
-        text: money ? 'L’overage è attivo a € 3,00 per certificato; un upgrade di 500 certificati è già in attivazione.' : 'Oltre la quantità configurata i certificati sono conteggiati a consumo; un upgrade è già in attivazione.',
+        title: 'Firma FEQ / FEA esaurito dal 17 ott.',
+        text: money ? 'L’overage è attivo a € 0,30 per firma; un upgrade di 5.000 firme è già in attivazione.' : 'Oltre la quantità configurata le firme sono conteggiate a consumo; un upgrade è già in attivazione.',
         bg: '#FBE3E1', border: '#F2BDB8', fg: '#A3201A', btnBg: '#A3201A',
-        btn: buy ? 'Aggiungi upgrade +' + n(up.cert.add) : 'Segnala agli amministrativi',
-        act: function () { if (buy) add('cert'); else addReq(upName('cert')); }
+        btn: buy ? 'Aggiungi upgrade +' + n(up.firma.add) : 'Segnala agli amministrativi',
+        act: function () { if (buy) add('firma'); else addReq(upName('firma')); }
       },
       {
-        title: 'Identificazioni Full Prospect si esaurirà il 13 nov,',
-        text: money ? '107 giorni prima del rinnovo: al ritmo attuale l’overage previsto è ' + eur(up.fp.overage) + '.' : '107 giorni prima del rinnovo: al ritmo attuale serviranno circa 2.500 identificazioni in più.',
+        title: 'Document Composition (contratti e atti) si esaurirà il 13 nov,',
+        text: money ? '107 giorni prima del rinnovo: al ritmo attuale l’overage previsto è ' + eur(up.doc.overage) + '.' : '107 giorni prima del rinnovo: al ritmo attuale serviranno circa 5.010 documenti in più.',
         bg: '#FDE7DC', border: '#F3C2A8', fg: '#B03A0B', btnBg: '#B03A0B',
-        btn: buy ? 'Aggiungi upgrade +' + n(up.fp.add) : 'Segnala agli amministrativi',
-        act: function () { if (buy) add('fp'); else addReq(upName('fp')); }
+        btn: buy ? 'Aggiungi upgrade +' + n(up.doc.add) : 'Segnala agli amministrativi',
+        act: function () { if (buy) add('doc'); else addReq(upName('doc')); }
       }
     ];
     var tabs = [['all', 'Tutti'], ['on', 'Attivi'], ['off', 'Non attivi']].map(function (t) {
@@ -511,7 +511,7 @@ class Component extends DCLogic {
       return { kind: 'Modifica da approvare', what: r.what, meta: r.id + ' · avviata da ' + MOD.PEOPLE[r.by].name + ' ' + MOD.when(r.created) + (money && r.amount != null ? ' · ' + eur(r.amount) + ' IVA esclusa' : ''),
         btn: 'Apri la richiesta', act: function () { location.href = 'cliente-M5-contratto.html#richiesta-' + r.id; } };
     }).concat([
-      { kind: 'Segnalazione', what: 'Davide Sala segnala la necessità di un upgrade di ' + n(up.fp.add) + ' Identificazioni Full Prospect', meta: 'oggi · delegato operativo · al ritmo attuale il servizio si esaurisce il 13 nov', btn: 'Aggiungi al riepilogo', act: function () { add('fp'); } },
+      { kind: 'Segnalazione', what: 'Davide Sala segnala la necessità di un upgrade di ' + n(up.doc.add) + ' documenti di Document Composition (contratti e atti)', meta: 'oggi · delegato operativo · al ritmo attuale il servizio si esaurisce il 13 nov', btn: 'Aggiungi al riepilogo', act: function () { add('doc'); } },
       { kind: 'Rinnovo', what: 'Decidi sul rinnovo del contratto entro il 30 nov 2026', meta: 'scadenza 28 feb 2027 · overage previsto con le quantità attuali ' + eur(ovTot), btn: 'Vedi le proposte di upgrade', act: function () { set({ tab: 'on', fam: 'all' }); var c = document.getElementById('catalogo'); if (c) c.scrollIntoView({ behavior: 'smooth' }); } },
       { kind: 'Condizioni', what: 'Nuove condizioni generali in vigore dal 1 dic 2026', meta: 'da accettare prima della prossima modifica dell’offerta', btn: 'Leggi e accetta', act: function () {} }
     ]);

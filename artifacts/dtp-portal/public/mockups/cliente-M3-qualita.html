@@ -89,8 +89,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; gap: 16px">
 <section class="dtp-card" aria-labelledby="titolo-funnel" style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
 <div>
-<h2 id="titolo-funnel" style="margin: 0; font-size: 18px; font-weight: 600">Il 52% delle identificazioni avviate arriva a un contratto firmato</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Funnel di onboarding · la perdita maggiore è tra avvio e completamento dell'identificazione</p>
+<h2 id="titolo-funnel" style="margin: 0; font-size: 18px; font-weight: 600">Il 52% dei documenti richiesti arriva a un atto firmato</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Funnel del processo documentale · la perdita maggiore è tra la richiesta e la generazione del documento</p>
 </div>
 <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
 <sc-for list="{{funnel}}" as="s" hint-placeholder-count="4">
@@ -114,8 +114,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <section class="dtp-card" aria-labelledby="titolo-ko" style="flex: 1 1 380px; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div>
-<h2 id="titolo-ko" style="margin: 0; font-size: 18px; font-weight: 600">Motivi di KO delle identificazioni</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">1.050 esiti negativi · il 51% dipende dal documento</p>
+<h2 id="titolo-ko" style="margin: 0; font-size: 18px; font-weight: 600">Motivi di KO dei documenti</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">2.100 esiti negativi · il 49% dipende dai dati in ingresso</p>
 </div>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
 <sc-for list="{{ko}}" as="k" hint-placeholder-count="5">
@@ -125,7 +125,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </li>
 </sc-for>
 </ul>
-<p style="margin: 0; padding: 12px; border-radius: 6px; background: #E5EFFF; font-size: 13px; line-height: 1.45; color: #1A1C1E">Suggerimento: una guida all'inquadratura del documento lato app riduce tipicamente i KO per documento non leggibile.</p>
+<p style="margin: 0; padding: 12px; border-radius: 6px; background: #E5EFFF; font-size: 13px; line-height: 1.45; color: #1A1C1E">Suggerimento: un controllo dei dati obbligatori prima dell'invio riduce tipicamente i KO per dati mancanti.</p>
 </section>
 </div>
 
@@ -133,7 +133,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-firma" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div>
 <h2 id="titolo-firma" style="margin: 0; font-size: 18px; font-weight: 600">Firma dei contratti</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">3.480 contratti inviati in firma con FEA</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">3.480 contratti inviati in firma con FEQ / FEA</p>
 </div>
 <div role="img" aria-label="Firmati 89,2%, in attesa 3,9%, scaduti 4,1%, rifiutati 2,8%" style="display: flex; height: 18px; border-radius: 6px; overflow: hidden">
 <div style="width: 89.2%; background: #0047BB"></div>
@@ -157,8 +157,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <section class="dtp-card" aria-labelledby="titolo-trend-successo" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
 <div>
-<h2 id="titolo-trend-successo" style="margin: 0; font-size: 18px; font-weight: 600">Il tasso di successo delle identificazioni cresce da marzo</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Esiti positivi su identificazioni concluse, per mese · da 73,1% a 79,5%</p>
+<h2 id="titolo-trend-successo" style="margin: 0; font-size: 18px; font-weight: 600">Il tasso di successo della generazione dei documenti cresce da marzo</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Esiti positivi su documenti elaborati, per mese · da 73,1% a 79,5%</p>
 </div>
 <svg viewBox="0 0 480 200" width="100%" role="img" aria-label="Tasso di successo mensile: 73,1% a marzo, 75,1% ad agosto, 79,5% a ottobre" style="display: block; font-family: inherit">
 <line x1="40" x2="470" y1="{{t.y80}}" y2="{{t.y80}}" stroke="#EAEFF5"></line>
@@ -335,33 +335,33 @@ class Component extends DCLogic {
       return { label: t[0], href: t[1], current: on ? 'page' : 'false', weight: on ? 600 : 500, color: on ? '#0047BB' : '#4D5762', line: on ? '#0047BB' : 'transparent' };
     });
     var kpis = [
-      { label: 'Conversione onboarding', value: '72,0%', sub: '3.320 identificazioni completate su 4.610 avviate' },
-      { label: 'Successo identificazioni', value: '76,0%', sub: 'esiti positivi su identificazioni concluse' },
+      { label: 'Conversione del processo', value: '72,0%', sub: '6.640 documenti generati su 9.220 richiesti' },
+      { label: 'Successo della generazione', value: '76,0%', sub: 'documenti generati senza scarti su quelli elaborati' },
       { label: 'Tasso di firma', value: '89,2%', sub: '3.105 contratti firmati su 3.480 inviati' },
-      { label: 'Tempo medio identificazione', value: '6 min 40 s', sub: '95° percentile 14 min' },
+      { label: 'Tempo medio di firma', value: '6 min 40 s', sub: 'dall’invio alla firma · 95° percentile 14 min' },
       { label: 'Scarto SDI', value: '1,7%', sub: '41 fatture scartate su 2.380' },
       { label: 'Disponibilità servizio', value: '99,96%', sub: 'ultimi 30 giorni · obiettivo 99,90%' }
     ];
     var steps = [
-      ['Identificazioni avviate', 4610, '#0047BB'],
-      ['Identificazioni completate', 3320, '#0047BB'],
-      ['Certificato FEA emesso', 2640, '#13877E'],
-      ['Contratto firmato', 2410, '#13877E']
+      ['Documenti richiesti', 9220, '#0047BB'],
+      ['Documenti generati', 6640, '#0047BB'],
+      ['Inviati in firma (FEQ / FEA)', 5280, '#13877E'],
+      ['Firmati', 4820, '#13877E']
     ];
     var funnel = steps.map(function (s, i) {
       var prev = i ? steps[i - 1][1] : null;
       return {
         name: s[0], count: s[1].toLocaleString('it-IT'), color: s[2],
-        w: (s[1] / 4610 * 100).toFixed(1) + '%',
-        share: (s[1] / 4610 * 100).toFixed(1).replace('.', ',') + '% delle avviate',
+        w: (s[1] / 9220 * 100).toFixed(1) + '%',
+        share: (s[1] / 9220 * 100).toFixed(1).replace('.', ',') + '% dei richiesti',
         hasDrop: i > 0,
         conv: prev ? (s[1] / prev * 100).toFixed(1).replace('.', ',') + '%' : '',
         drop: prev ? (prev - s[1]).toLocaleString('it-IT') : ''
       };
     });
-    var koRaw = [['Documento non leggibile', 357], ['Selfie o liveness non superato', 252], ['Documento scaduto', 179], ['Dati non corrispondenti', 158], ['Timeout della sessione', 104]];
+    var koRaw = [['Dati obbligatori mancanti', 714], ['Modello non compatibile', 504], ['Allegato non leggibile', 358], ['Dati non corrispondenti', 316], ['Timeout dell’elaborazione', 208]];
     var ko = koRaw.map(function (k) {
-      return { name: k[0], n: k[1].toLocaleString('it-IT'), p: Math.round(k[1] / 1050 * 100) + '%', w: (k[1] / 357 * 100).toFixed(1) + '%' };
+      return { name: k[0], n: k[1].toLocaleString('it-IT'), p: Math.round(k[1] / 2100 * 100) + '%', w: (k[1] / 714 * 100).toFixed(1) + '%' };
     });
     var rates = [73.1, 74.0, 74.8, 75.2, 76.4, 75.1, 78.4, 79.5];
     var X = function (i) { return 60 + i * (400 / 7); };
@@ -377,10 +377,11 @@ class Component extends DCLogic {
       x4: X(4).toFixed(1), x5: X(5).toFixed(1), x6: X(6).toFixed(1), x7: X(7).toFixed(1)
     };
     var uptime = [
-      { name: 'Identità e verifica', v: '99,94%' },
       { name: 'Contratti e documenti', v: '99,97%' },
       { name: 'Firma elettronica', v: '99,96%' },
-      { name: 'Fatturazione', v: '99,99%' }
+      { name: 'Fatturazione', v: '99,99%' },
+      { name: 'Comunicazioni', v: '99,94%' },
+      { name: 'Assistenza', v: '99,98%' }
     ];
     return { navFull: P !== 'tec', navTec: P === 'tec' || P === 'lr', kpis: kpis, funnel: funnel, ko: ko, t: t, uptime: uptime, who: WHO[P], subtabs: subtabs };
   }

@@ -308,10 +308,10 @@ class Component extends DCLogic {
         pn.text + ' Ne abbiamo informato anche il commerciale e il controllo di gestione di Postel.', pst.date, 'e-mail, PEC, in-app', 'cliente-M4-fatture.html', 'Paga la fattura', true, ['lr', 'amm']]);
     }
     var N = modN.concat([
-      ['soglia', 'Identificazioni Full Prospect in soglia critica', 'Consumato il 92,2% della quantità inclusa; esaurimento previsto il 13 nov.', 'oggi 08:00', 'e-mail, in-app', 'cliente-M1-panoramica.html', 'Vedi i consumi', true, ['lr', 'amm', 'op', 'tec']],
+      ['soglia', 'Document Composition (contratti e atti) in soglia critica', 'Consumato il 92,2% della quantità inclusa; esaurimento previsto il 13 nov.', 'oggi 08:00', 'e-mail, in-app', 'cliente-M1-panoramica.html', 'Vedi i consumi', true, ['lr', 'amm', 'op', 'tec']],
       ['ticket', 'Aggiornamento sulla richiesta TCK-20418', 'La richiesta è passata agli specialisti Postel.', 'oggi 11:20', 'e-mail, in-app', 'cliente-A-assistenza.html', 'Apri la richiesta', false, ['lr', 'op']],
       ['tec', 'Credenziale di produzione in scadenza', 'Il segreto dell\'applicazione «Portale web» scade il 30 nov 2026.', 'ieri 09:00', 'e-mail, in-app', 'tecnico-D0-developer-portal.html', 'Apri il developer portal', true, ['tec', 'lr']],
-      ['fattura', 'Nuova fattura disponibile', 'Overage di ottobre, € 420, scadenza 30 nov 2026. Accettata dal Sistema di Interscambio.', '2 nov', 'e-mail, PEC, in-app', 'cliente-M4-fatture.html', 'Vedi e paga', false, ['lr', 'amm']],
+      ['fattura', 'Nuova fattura disponibile', 'Overage di ottobre, € 336, scadenza 30 nov 2026. Accettata dal Sistema di Interscambio.', '2 nov', 'e-mail, PEC, in-app', 'cliente-M4-fatture.html', 'Vedi e paga', false, ['lr', 'amm']],
       ['contratto', 'Scadenza del contratto (preavviso)', 'Il contratto scade il 28 feb 2027 e non si rinnova da solo: decidi sul rinnovo entro il 30 nov.', '1 nov', 'e-mail, PEC, in-app', 'cliente-M5-contratto.html#scadenza', 'Vai al contratto', false, ['lr', 'amm']],
       ['delega', 'Delega tecnica attiva', 'Andrea Colombo ha firmato l\'accettazione della delega tecnica.', '28 ott', 'e-mail, in-app', 'cliente-U-utenze.html', 'Vai alle deleghe', false, ['lr', 'tec']]
     ]);
@@ -357,9 +357,9 @@ class Component extends DCLogic {
     var LS = { ok: ['Consegnato', '#E3F3EA', '#1A6B4A'], read: ['Letto', '#E3F3EA', '#1A6B4A'], ko: ['Non consegnato · casella piena', '#FBE3E1', '#A3201A'], wait: ['In consegna', '#FDF1D6', '#855800'] };
     var LOG = [
       ['oggi 09:14', 'Modifica dell’offerta da approvare · RM-014', 'Paolo Ferretti · p.ferretti@aurora.example', 'E-mail', 'read', ['lr']],
-      ['oggi 08:00', 'Soglia critica · Full Prospect', 'Giulia Marchetti · g.marchetti@aurora.example', 'E-mail', 'ok', ['lr', 'amm']],
-      ['oggi 08:00', 'Soglia critica · Full Prospect', 'Giulia Marchetti · +39 3•• ••• ••18', 'SMS', 'ok', ['lr', 'amm']],
-      ['oggi 08:00', 'Soglia critica · Full Prospect', 'Davide Sala · d.sala@aurora.example', 'E-mail', 'ko', ['lr', 'op']],
+      ['oggi 08:00', 'Soglia critica · Document Composition', 'Giulia Marchetti · g.marchetti@aurora.example', 'E-mail', 'ok', ['lr', 'amm']],
+      ['oggi 08:00', 'Soglia critica · Document Composition', 'Giulia Marchetti · +39 3•• ••• ••18', 'SMS', 'ok', ['lr', 'amm']],
+      ['oggi 08:00', 'Soglia critica · Document Composition', 'Davide Sala · d.sala@aurora.example', 'E-mail', 'ko', ['lr', 'op']],
       ['ieri 09:00', 'Credenziale di produzione in scadenza', 'Andrea Colombo · a.colombo@aurora.example', 'E-mail', 'read', ['lr', 'tec']],
       ['2 nov 10:02', 'Nuova fattura disponibile', 'amministrazione@pec.aurora.example', 'PEC', 'ok', ['lr', 'amm']],
       ['oggi 15:30', 'Aggiornamento richiesta TCK-20418', 'Davide Sala · in-app', 'In-app', 'wait', ['lr', 'op']]

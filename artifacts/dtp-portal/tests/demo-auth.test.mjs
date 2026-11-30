@@ -313,7 +313,7 @@ test('dati del cliente di esempio coerenti tra le pagine (valore, upgrade in cor
   for (const name of ['H', 'M4', 'O5']) assert.ok(pages[name].text.includes(upgrade), name + ' upgrade in corso');
   for (const name of ['H', 'M4', 'O5']) assert.ok(pages[name].text.includes(overage), name + ' overage previsto');
   for (const [name, p] of Object.entries(pages)) {
-    assert.ok(!/\b(Base|Medium|Pro|Enterprise)\b/.test(p.text.replace(/Identificazioni Proprietarie/g, '')), name + ' senza livelli di offerta');
+    assert.ok(!/\b(Base|Medium|Pro|Enterprise)\b/.test(p.text), name + ' senza livelli di offerta');
   }
 });
 
