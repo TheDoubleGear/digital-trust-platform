@@ -17,6 +17,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <script src="dtp-auth.js"></script>
 <script src="dtp-catalogo.js"></script>
 <script src="dtp-modifiche.js"></script>
+<script src="dtp-pagamenti.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -333,7 +334,7 @@ class Component extends DCLogic {
     var VT = {
       m2: ['Dettaglio servizio', 'Consumo cumulato, proiezione a fine periodo, consumo giornaliero ed esiti di un servizio del cliente.' + (money ? '' : ' Senza importi né simulatore di upgrade.'), 'cliente-M2-dettaglio.html'],
       m3: ['Qualità processi', 'Funnel di onboarding, motivi di KO, firma dei contratti, esiti SDI e disponibilità, come li vede il cliente.', 'cliente-M3-qualita.html'],
-      m4: ['Fatture', 'Fatture di fee di attivazione, canone periodico, componente variabile e overage emesse al cliente, con il dettaglio dell’overage per servizio.', 'cliente-M4-fatture.html']
+      m4: ['Fatture', 'Fatture di fee di attivazione, canone mensile del tenant, componente variabile e overage emesse al cliente, con il dettaglio dell’overage per servizio.', 'cliente-M4-fatture.html']
     };
     var view = vtab === 'm1' ? { m1: true, other: false, title: '', text: '', href: '' } : { m1: false, other: true, title: VT[vtab][0], text: VT[vtab][1], href: VT[vtab][2] };
     var m1kpi = [
@@ -384,13 +385,25 @@ class Component extends DCLogic {
       { what: 'Doc Composition Contratti oltre il 70%', when: '21 ott' },
       { what: 'Nuovi Certificati FEA esaurito', when: '17 ott' }
     ];
+    /* O5-05: stato dei pagamenti con solleciti e sospensione (dtp-pagamenti.js, stato dimostrativo dei pagamenti). */
+    var PG = window.DTPPagamenti, ps = PG.effectiveState(), INV = PG.INVOICE, pst = PG.STATES.filter(function (x) { return x.key === ps; })[0];
+    var amt = money ? ' da ' + DTP.eur(DTP.esempio.overageOra()) : '';
+    var PAY = {
+      regola: ['In regola', 'nessuna fattura scaduta' + (PG.isPaid(INV.num) ? ' · ' + INV.num + ' pagata con «Paga ora»' : ''), '#1A6B4A'],
+      scadenza: ['In regola', INV.num + amt + ' in scadenza il ' + INV.dueShort + ' · nessun sollecito', '#1A6B4A'],
+      s1: ['1° sollecito', INV.num + amt + ' scaduta da 7 giorni (valore d’esempio) · sollecito inviato al cliente, avviso a commerciale e controllo di gestione', '#855800'],
+      s2: ['2° sollecito', INV.num + amt + ' scaduta da 15 giorni (valore d’esempio) · avviso a commerciale e controllo di gestione', '#8A3B00'],
+      s3: ['3° sollecito', INV.num + amt + ' scaduta da 30 giorni (valore d’esempio) · sospensione dal ' + PG.SUSPEND_DATE + ' senza pagamento', '#B42318'],
+      sospeso: ['Tenant sospeso', INV.num + amt + ' non pagata a 45 giorni (valore d’esempio) · sospeso fino al pagamento', '#B42318']
+    }[ps];
+    var pagamenti = { label: 'Pagamenti', value: PAY[0], sub: PAY[1], color: PAY[2] };
     return { adminNote: money ? 'Stato dei pagamenti e delle modifiche contrattuali richieste dal portale cliente.' : 'Per Operations lo stato dei pagamenti è indicato senza importi.',
       admin: [
         inCorso ? { label: 'Richiesta in corso', value: inCorso.what, sub: inCorso.id + " · " + MOD.STATES[inCorso.state].postel + " · " + MOD.approvalText(inCorso), color: '#855800' }
           : { label: 'Richiesta in corso', value: 'Nessuna', sub: 'nessuna modifica dell’offerta in corso', color: '#1A1C1E' },
         { label: 'Origine del contratto', value: 'Commerciale', sub: 'stesso percorso della vetrina: firma del LR, verifica automatica, prima fattura pagata, attivazione', color: '#1A1C1E' },
-        { label: 'Pagamenti', value: money ? 'Nessun insoluto' : 'In regola', sub: money ? 'FT-2026-11012 da € 420 approvata, scade il 30 nov' : '1 fattura in scadenza, nessun sollecito', color: '#1A6B4A' },
-        { label: 'Stato del rinnovo e della conservazione dei dati', value: 'In scadenza', sub: 'rinnovo non tacito · decisione del cliente attesa entro il 30 nov · senza rinnovo, dal 28 feb 2027 servizio disabilitato e dati conservati per [DA DEFINIRE] giorni', color: '#1A1C1E' }
+        pagamenti,
+        { label: 'Stato del rinnovo e della conservazione dei dati', value: 'In scadenza', sub: 'rinnovo non tacito · decisione del cliente attesa entro il 30 nov · senza rinnovo, dal 28 feb 2027 servizio disabilitato e dati conservati per 90 giorni (valore d’esempio), poi cancellati', color: '#1A1C1E' }
       ],
       who: WHO[P], nav: nav, ext: ext,
       isCom: isCom, isOps: isOps, head: head, vtabs: vtabs, view: view, m1kpi: m1kpi, svc: svc, orders: orders, tickets: tickets, alerts: alerts

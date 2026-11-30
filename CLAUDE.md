@@ -62,7 +62,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `src/pages/login.tsx`: accesso demo su `/accesso`.
   - `src/pages/workspace.tsx`: indice delle schermate su `/workspace`, richiede una sessione demo.
   - `public/mockups/`: le 22 schermate come pagine HTML indipendenti, più i moduli condivisi
-    (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-deleghe.js`, `dtp-theme.css`, `dtp-acquisto.css`,
+    (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-deleghe.js`, `dtp-pagamenti.js`, `dtp-theme.css`, `dtp-acquisto.css`,
     `dtp-vetrina.css` e `dtp-vetrina.js` per testata, banner, card e modulo di contatto dell'area pubblica).
     Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per servizio).
     `dtp-postel-ext.css` dà l'aspetto ai sistemi esterni di Postel simulati (accesso e registrazione V-06, pagamento V-07)
@@ -79,12 +79,16 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     esiti e approvazione in O2-07) in `localStorage` `dtp-demo-subentro`.
     `dtp-deleghe.js` tiene i delegati del cliente di esempio, più di uno per tipo (nomine, inviti in attesa, reinvio e annullamento
     da U-02, destinatari degli avvisi in M1-07) in `localStorage` `dtp-demo-deleghe`.
+    `dtp-pagamenti.js` tiene i pagamenti del cliente di esempio: stato dimostrativo (in regola, in scadenza, 1°-2°-3° sollecito,
+    sospeso) in `sessionStorage` `dtp-demo-stato-pagamenti`, condiviso da H-02, M4, N, O2-08 e O5-05, e il «Paga ora» di una
+    fattura del portale in `sessionStorage` `dtp-demo-pagamento-fattura`, completato dal pagamento simulato V-07 (`?fattura=`).
+    Gli avvisi `.notice`, il blocco `.iban` e le pastiglie `.sol` del design sono anche in `dtp-theme.css`.
     Il pulsante "Ripristina dati demo" del login azzera queste richieste, il subentro, i delegati nominati, i codici di configurazione (`dtp-demo-config-codes`)
-    e sconto, la bozza di V-02 e l'account simulato
+    e sconto, la bozza di V-02, l'account simulato, lo stato dimostrativo dei pagamenti e il pagamento di una fattura
     e toglie la chiave `dtp-demo-lr-setup` del primo setup eliminato, se rimasta nel browser.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
-    verifiche, scelta del pagamento) e «Seleziona tutto» di V-02.
+    verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione.
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
 - `.github/workflows/pages.yml` — pubblicazione su GitHub Pages.

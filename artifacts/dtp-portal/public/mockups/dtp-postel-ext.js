@@ -1,11 +1,13 @@
 /* Sistemi esterni di Postel simulati nel prototipo: accesso e registrazione (V-06), pagamento (V-07).
    Comunicano con il percorso di attivazione V-02 solo attraverso sessionStorage di questa scheda:
    - "dtp-demo-account"   -> account simulato (dati anagrafici e dell'azienda), MAI la password;
-   - "dtp-demo-v02-bozza" -> bozza di V-02: V-07 legge la prima fattura e registra l'esito del pagamento.
+   - "dtp-demo-v02-bozza" -> bozza di V-02: V-07 legge la prima fattura e registra l'esito del pagamento;
+   - "dtp-demo-pagamento-fattura" -> fattura del portale cliente da pagare con «Paga ora» (M4, H), aperta con ?fattura=<numero>.
    Nessun account viene creato, nessun pagamento viene addebitato. */
 (function () {
   'use strict';
-  var ACCOUNT_KEY = 'dtp-demo-account', DRAFT_KEY = 'dtp-demo-v02-bozza', BACK = 'vetrina-V02-contratto.html';
+  var ACCOUNT_KEY = 'dtp-demo-account', DRAFT_KEY = 'dtp-demo-v02-bozza';
+  var BACK = 'vetrina-V02-contratto.html';
   var $ = function (id) { return document.getElementById(id); };
   function store() { try { var s = window.sessionStorage; if (s && typeof s.getItem === 'function') return s; } catch (x) {} return null; }
   function readJSON(key) { var s = store(); if (!s) return null; try { return JSON.parse(s.getItem(key) || 'null'); } catch (x) { return null; } }
@@ -94,19 +96,37 @@
     });
   }
 
-  /* ---------- V-07 · pagamento della prima fattura ---------- */
+  /* ---------- V-07 · pagamento della prima fattura (V-02) o di una fattura del portale cliente ---------- */
+  var INVOICE_KEY = 'dtp-demo-pagamento-fattura';
   function initPagamento() {
-    var d = readJSON(DRAFT_KEY), f = d && d.submitted && d.invoice;
+    var num = '';
+    try { num = new URLSearchParams(window.location.search).get('fattura') || ''; } catch (x) {}
+    var rec = num ? readJSON(INVOICE_KEY) : null, d, f, key;
+    if (num) {
+      if (!rec || rec.num !== num) rec = null;
+      d = rec; key = INVOICE_KEY;
+      f = rec ? { num: rec.num, totale: rec.totale, ref: '', causale: rec.causale, titolare: rec.titolare } : null;
+      if (rec) {
+        var back = rec.ritorno && /^cliente-[A-Za-z0-9-]+\.html$/.test(rec.ritorno) ? rec.ritorno : 'cliente-M4-fatture.html';
+        BACK = back;
+        Array.prototype.forEach.call(document.querySelectorAll('a[href="vetrina-V02-contratto.html"]'), function (a) { a.setAttribute('href', back); a.textContent = a.textContent.replace('alla Digital Trust Platform', 'all’area clienti'); });
+        document.querySelector('#pp-t + .lead').textContent = 'Digital Trust Platform · fattura ' + rec.num;
+      }
+    } else {
+      d = readJSON(DRAFT_KEY); key = DRAFT_KEY;
+      f = d && d.submitted && d.invoice;
+      if (f) f.causale = 'DTP ' + f.ref;
+    }
     if (!f) { $('px-missing').hidden = false; $('px-form-wrap').hidden = true; return; }
     var eur = window.DTP ? window.DTP.eur : function (n) { return n.toFixed(2).replace('.', ',') + ' €'; };
     $('px-amount').textContent = eur(f.totale);
     $('px-invoice').textContent = f.num;
-    $('px-causale').textContent = 'DTP ' + f.ref;
+    $('px-causale').textContent = f.causale;
     $('p-submit').textContent = 'Paga ' + eur(f.totale);
     if (!$('p-holder').value) $('p-holder').value = f.titolare || '';
     function done() {
       $('px-form-wrap').hidden = true; $('esito').hidden = false;
-      $('po-text').textContent = 'Abbiamo registrato il pagamento di ' + eur(f.totale) + '. Riceverai l’e-mail di conferma con il contratto e l’attivazione dell’area clienti.';
+      $('po-text').textContent = 'Abbiamo registrato il pagamento di ' + eur(f.totale) + (key === DRAFT_KEY ? '. Riceverai l’e-mail di conferma con il contratto e l’attivazione dell’area clienti.' : ' per la fattura ' + f.num + '. La ricevuta sarà disponibile nell’area clienti.');
       $('po-t').focus();
     }
     if (d.paidAt) { done(); return; }
@@ -120,8 +140,8 @@
       if ($('px-form').querySelector('[aria-invalid="true"]')) { firstInvalid($('px-form')); return; }
       /* Nessun dato della carta viene conservato: si registra solo l'esito nella bozza di V-02. */
       ['p-card', 'p-exp', 'p-cvc'].forEach(function (id) { $(id).value = ''; });
-      d.paidAt = new Date().toISOString(); d.pay = 'ora';
-      writeJSON(DRAFT_KEY, d);
+      d.paidAt = new Date().toISOString(); if (key === DRAFT_KEY) d.pay = 'ora';
+      writeJSON(key, d);
       done();
     });
   }

@@ -18,6 +18,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <script src="dtp-catalogo.js"></script>
 <script src="dtp-modifiche.js"></script>
 <script src="dtp-subentro.js"></script>
+<script src="dtp-pagamenti.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -243,16 +244,18 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-insoluti" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h2 id="titolo-insoluti" style="margin: 0; font-size: 18px; font-weight: 600">{{insolutiTitle}}</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Fatture scadute e non pagate, con lo stato dei solleciti.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Fatture scadute e non pagate, con lo stato dei solleciti inviati dalla piattaforma.</p>
 </div>
-<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
-<sc-for list="{{insoluti}}" as="u" hint-placeholder-count="2">
-<li style="display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-bottom: 1px solid #EAEFF5">
-<span style="display: flex; justify-content: space-between; gap: 10px"><a href="postel-O5-scheda-cliente.html" style="font-size: 14px; font-weight: 600; text-decoration: none">{{u.client}}</a><strong style="font-size: 14px; font-weight: 600; color: #A3201A">{{u.amount}}</strong></span>
-<span style="font-size: 13px; color: #3A424C">{{u.detail}}</span>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column" data-testid="list-insoluti">
+<sc-for list="{{insoluti}}" as="u" hint-placeholder-count="4">
+<li style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #EAEFF5">
+<span style="display: flex; justify-content: space-between; gap: 10px"><a href="postel-O5-scheda-cliente.html" style="font-size: 14px; font-weight: 600; text-decoration: none">{{u.client}}</a><sc-if value="{{u.amount}}" hint-placeholder-val="{{ true }}"><strong style="font-size: 14px; font-weight: 600; color: #A3201A">{{u.amount}}</strong></sc-if></span>
+<span style="font-size: 13px; color: #3A424C">Fattura {{u.invoice}} · scaduta da {{u.days}} giorni</span>
+<span><span class="sol {{u.cls}}">{{u.sol}}</span></span>
 </li>
 </sc-for>
 </ul>
+<p style="margin: 0; font-size: 12px; color: #4D5762">Solleciti a 7, 15 e 30 giorni e sospensione del tenant a 45 giorni dalla scadenza: valori d'esempio. Il commerciale e il controllo di gestione ricevono un avviso a ogni sollecito.</p>
 </section>
 </div>
 
@@ -285,7 +288,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 <div>
 <h3 style="margin: 0; font-size: 15px; font-weight: 600">In scadenza e scaduti</h3>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Rinnovo non tacito: alla scadenza senza rinnovo il servizio è disabilitato e i dati restano conservati per [DA DEFINIRE] giorni, poi vengono cancellati.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Rinnovo non tacito: alla scadenza senza rinnovo il servizio è disabilitato e i dati restano conservati per 90 giorni (valore d'esempio), poi vengono cancellati. Al rinnovo i consumi del periodo si azzerano e il commerciale riceve la decisione del cliente.</p>
 </div>
 <div style="overflow-x: auto">
 <div role="table" aria-label="Contratti in scadenza e scaduti" style="min-width: 680px; font-size: 13px">
@@ -501,14 +504,14 @@ class Component extends DCLogic {
     });
     /* O2-06: lo scadenzario distingue i contratti in scadenza da quelli scaduti e in conservazione dei dati. */
     var expiries = [
-      ['Credito Alpino S.p.A.', '30/11/2026', 'soon', '10 giorni alla scadenza'],
+      ['Credito Alpino S.p.A.', '30/11/2026', 'soon', '10 giorni alla scadenza', true],
       ['Banca Levante S.p.A.', '31/12/2026', 'soon', '41 giorni alla scadenza'],
       ['Mutua Valdera', '31/10/2026', 'kept', 'scaduto da 20 giorni'],
       ['Logistica Tirrena S.r.l.', '15/10/2026', 'kept', 'scaduto da 36 giorni']
     ].map(function (e) {
       var kept = e[2] === 'kept';
       return { name: e[0], date: e[1], state: kept ? 'Scaduto, in conservazione' : 'In scadenza', bg: kept ? '#FBE3E1' : '#FDF1D6', fg: kept ? '#A3201A' : '#855800',
-        days: e[3], deletion: kept ? 'giorni residui alla cancellazione: [DA DEFINIRE] giorni di conservazione meno ' + e[3].replace('scaduto da ', '') : 'servizio attivo fino alla scadenza' };
+        days: e[3], deletion: kept ? 'giorni residui alla cancellazione: ' + (90 - parseInt(e[3].replace('scaduto da ', ''), 10)) + ' (conservazione di 90 giorni, valore d’esempio)' : (e[4] ? 'avviso «Il contratto scade tra 30 giorni» inviato al cliente' : 'servizio attivo fino alla scadenza') };
     });
     var money = P !== 'ops', act = P === 'com';
     /* Stati automatici del primo contratto: nessuna controfirma e nessuna azione del commerciale. */
@@ -531,7 +534,7 @@ class Component extends DCLogic {
       if (r[6] && money) detail += ' · sconto ' + DTP.num(r[6]) + '% sul prezzo complessivo';
       return { client: r[1], what: r[2], detail: detail, origin: r[4], state: s[0], bg: s[1], fg: s[2],
         hasAct: false, noAct: true,
-        note: { verify: 'verifica automatica', invoice: 'pagamento fuori dalla piattaforma; poi e-mail con contratto e attivazione', client: 'in attesa del cliente', conguaglio: 'a cura di rating e fatturazione' }[k] || '—' };
+        note: { verify: 'verifica automatica', invoice: 'pagamento con «Paga ora» o bonifico; poi e-mail con contratto e attivazione', client: 'in attesa del cliente', conguaglio: 'a cura di rating e fatturazione' }[k] || '—' };
     });
     /* O2-07: modifiche dell'offerta di Assicurazioni Aurora dal portale cliente (dtp-modifiche.js), con lo stato
        dell'approvazione del legale rappresentante. Dopo la firma la verifica è automatica e la modifica si attiva:
@@ -570,13 +573,23 @@ class Component extends DCLogic {
       function () { set({ subApproved: subApproved.concat(['p6']), subApprovedAt: Date.now() }); }));
     pratiche = pratiche.slice(0, 2).concat(modPratiche, subPratiche, pratiche.slice(2));
     var prospects = ['Ottica Riviera S.r.l.', 'Studio Notarile Ferraro', 'Cantine del Garda S.r.l.'];
-    var insoluti = [
-      ['Energia Verde Soc. Coop.', '€ 1.225', 'Canone 4° trimestre scaduto da 22 giorni · 2° sollecito inviato via PEC'],
-      ['Immobiliare Tevere S.r.l.', '€ 1.225', 'Canone 4° trimestre scaduto da 8 giorni · 1° sollecito inviato']
-    ].map(function (u) { return { client: u[0], amount: money ? u[1] : 'Insoluto', detail: u[2] }; });
+    /* O2-08: stato dei solleciti (dtp-pagamenti.js per il cliente di esempio, secondo lo stato dimostrativo dei pagamenti).
+       Solleciti a 7, 15 e 30 giorni e sospensione a 45 giorni dalla scadenza: valori d'esempio. Importi solo a chi vede i dati economici. */
+    var PG = window.DTPPagamenti, ps = PG.effectiveState();
+    var SOL = { s1: ['s1', '1° sollecito'], s2: ['s2', '2° sollecito'], s3: ['s3', '3° sollecito · sospensione il ' + PG.SUSPEND_DATE.replace(' 2027', '')], sospeso: ['sx', 'Tenant sospeso'] };
+    var DAYS = { s1: 7, s2: 15, s3: 30, sospeso: 45 };
+    var rows = [
+      ['Immobiliare Tevere S.r.l.', 'FT-2026-10877', 1225, 8, 's1'],
+      ['Energia Verde Soc. Coop.', 'FT-2026-10512', 1225, 17, 's2'],
+      ['Telco Mediterranea S.p.A.', 'FT-2026-10198', 3050, 33, 's3'],
+      ['Farmacie Riunite Sud S.r.l.', 'FT-2026-09871', 980, 52, 'sospeso']
+    ];
+    if (SOL[ps]) rows.unshift(['Assicurazioni Aurora S.p.A.', PG.INVOICE.num, DTP.esempio.overageOra(), DAYS[ps], ps]);
+    var insolutiTot = rows.reduce(function (a, r) { return a + r[2]; }, 0);
+    var insoluti = rows.map(function (u) { return { client: u[0], invoice: u[1], amount: money ? DTP.eur(u[2]) : '', days: u[3], cls: SOL[u[4]][0], sol: SOL[u[4]][1], key: u[4] }; });
     segments.forEach(function (x) { x.arrText = money ? ' · ' + x.arr : ''; });
     renewals.forEach(function (x) { x.arrText = money ? ' · ' + x.arr : ''; });
-    return { pratiche: pratiche, prospects: prospects, insoluti: insoluti, insolutiTitle: money ? 'Insoluti: 2 clienti, € 2.450' : 'Insoluti: 2 clienti', money: money, act: act,
+    return { pratiche: pratiche, prospects: prospects, insoluti: insoluti, insolutiTitle: 'Insoluti: ' + rows.length + ' clienti' + (money ? ', ' + DTP.eur(insolutiTot) : ''), money: money, act: act,
       gridCols: act ? '2.1fr 1fr 1fr 0.95fr 1.9fr 0.65fr 1.1fr 0.95fr 1.1fr 1.6fr' : '2.3fr 1fr 1fr 1fr 2fr 0.7fr 1.2fr 1fr 1.2fr',
       exportLabel: money ? 'Esporta lista di lavoro' : 'Esporta lista (senza importi)',
       renewTitle: money ? 'Scadenzario rinnovi: 23 contratti e € 512k di ARR nei prossimi 90 giorni' : 'Scadenzario rinnovi: 23 contratti nei prossimi 90 giorni',

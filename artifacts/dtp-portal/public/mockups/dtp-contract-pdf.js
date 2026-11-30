@@ -57,13 +57,13 @@
     heading('4. Corrispettivi, IVA esclusa');
     field('Componente variabile (quantità × prezzo unitario)', D.eur(pr.variabile));
     field('Fee di attivazione', D.eur(pr.fee) + ' (' + D.SEGNAPOSTO + ')');
-    field('Canone periodico', D.eur(pr.canone) + ' (' + D.SEGNAPOSTO + ') · periodicità ' + D.periodicita);
+    field('Canone mensile del tenant', D.eur(pr.canone) + ' (' + D.SEGNAPOSTO + ')');
     /* Sconto della configurazione assistita del commerciale: listino, sconto e prezzo scontato per componente. */
     var sc = input.sconto > 0 ? D.applySconto(pr, input.sconto) : null;
     if (sc) {
       var pct = D.num(sc.pct) + '%';
       heading('Sconto sul prezzo complessivo: ' + pct);
-      [['Componente variabile', sc.variabile], ['Fee di attivazione', sc.fee], ['Canone periodico', sc.canone]].forEach(function (x) {
+      [['Componente variabile', sc.variabile], ['Fee di attivazione', sc.fee], ['Canone mensile del tenant', sc.canone]].forEach(function (x) {
         field(x[0] + ' (con sconto)', 'listino ' + D.eur(x[1].listino) + ' · sconto ' + pct + ' -' + D.eur(x[1].sconto) + ' · prezzo scontato ' + D.eur(x[1].netto));
       });
       field('Totale di listino', D.eur(sc.totale.listino));
@@ -75,7 +75,7 @@
     text('12 mesi dall\'attivazione dell\'area clienti. Rinnovo non tacito: alla scadenza, in assenza di rinnovo, l\'accesso ai servizi è disabilitato e i dati sono conservati per [DA DEFINIRE] giorni, al termine dei quali sono cancellati.');
     heading('6. Firma, verifica e attivazione');
     text('Il contratto è firmato dal legale rappresentante fuori dalla piattaforma e caricato in formato PDF o P7M. Tipologie di firma ammesse: [DA DEFINIRE].');
-    text("Nel processo definitivo la piattaforma verifica in automatico la firma e la corrispondenza con i dati indicati. Una prima e-mail al legale rappresentante comunica l'esito della verifica e allega la prima fattura con il collegamento per il pagamento, che avviene fuori dalla piattaforma. Dopo il pagamento una seconda e-mail conferma il pagamento, allega il contratto e comunica l'attivazione dell'area clienti con i servizi e le credenziali di accesso. Questa bozza non avvia alcuna attivazione.");
+    text("Nel processo definitivo la piattaforma verifica in automatico la firma e la corrispondenza con i dati indicati. Una prima e-mail al legale rappresentante comunica l'esito della verifica e allega la prima fattura, da pagare con «Paga ora» (sistema di pagamento di Postel) oppure con bonifico, senza addebito automatico. Dopo il pagamento una seconda e-mail conferma il pagamento, allega il contratto e comunica l'attivazione dell'area clienti con i servizi; l'accesso avviene con le credenziali dell'account Postel del legale rappresentante. Questa bozza non avvia alcuna attivazione.");
     heading('7. Condizioni generali e trattamento dei dati');
     text('[TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL]');
     text('Nessuna firma acquisita. Documento esclusivamente dimostrativo.', true);

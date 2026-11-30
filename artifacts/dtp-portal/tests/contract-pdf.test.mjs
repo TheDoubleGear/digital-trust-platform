@@ -137,7 +137,7 @@ test('direct PDF download lists only configured services, the three components, 
     assert.ok(text.includes('Componente variabile'));
     assert.ok(text.includes(D.eur(p.variabile)));
     assert.ok(text.includes('Fee di attivazione: ' + D.eur(p.fee)));
-    assert.ok(text.includes('Canone periodico: ' + D.eur(p.canone)));
+    assert.ok(text.includes('Canone mensile del tenant: ' + D.eur(p.canone)));
     assert.ok(text.includes('Totale, IVA esclusa: ' + D.eur(p.totale)));
     assert.ok(text.includes('DA DEFINIRE'));
     const flat = text.replace(/\s+/g, ' ');
