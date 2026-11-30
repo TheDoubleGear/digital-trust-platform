@@ -61,11 +61,16 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `src/App.tsx`: la radice `/` apre la vetrina V-01, pagina iniziale del sito.
   - `src/pages/login.tsx`: accesso demo su `/accesso`.
   - `src/pages/workspace.tsx`: indice delle schermate su `/workspace`, richiede una sessione demo.
-  - `public/mockups/`: le 20 schermate come pagine HTML indipendenti, più i moduli condivisi
+  - `public/mockups/`: le 22 schermate come pagine HTML indipendenti, più i moduli condivisi
     (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-deleghe.js`, `dtp-theme.css`, `dtp-acquisto.css`,
     `dtp-vetrina.css` e `dtp-vetrina.js` per testata, banner, card e modulo di contatto dell'area pubblica).
     Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per servizio).
-    `dtp-postel-ext.css` dà l'aspetto ai sistemi esterni di Postel simulati (accesso e registrazione, pagamento).
+    `dtp-postel-ext.css` dà l'aspetto ai sistemi esterni di Postel simulati (accesso e registrazione V-06, pagamento V-07)
+    e `dtp-postel-ext.js` ne gestisce il comportamento: l'account simulato va in `sessionStorage` `dtp-demo-account`
+    senza password, il pagamento si registra nella bozza di V-02.
+    V-02 conserva la bozza del percorso (carrello, codici, dati, stato dei passi, riferimento della richiesta, mai la password)
+    in `sessionStorage` `dtp-demo-v02-bozza`, così sopravvive al passaggio da V-06 e V-07; i codici sconto del commerciale
+    sono in `localStorage` `dtp-demo-discount-codes`, separati dai codici di configurazione (solo servizi e quantità).
     `design/` contiene le schermate di riferimento grafico fornite dalla sessione di analisi (indice in `design/index.html`):
     non fanno parte della navigazione e non vanno modificate; si integrano nelle pagine indicate dalle issue.
     `dtp-modifiche.js` tiene le richieste di modifica dell'offerta del cliente di esempio (avvio, approvazione del
@@ -74,10 +79,12 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     esiti e approvazione in O2-07) in `localStorage` `dtp-demo-subentro`.
     `dtp-deleghe.js` tiene i delegati del cliente di esempio, più di uno per tipo (nomine, inviti in attesa, reinvio e annullamento
     da U-02, destinatari degli avvisi in M1-07) in `localStorage` `dtp-demo-deleghe`.
-    Il pulsante "Ripristina dati demo" del login azzera queste richieste, il subentro, i delegati nominati e i codici di configurazione (`dtp-demo-config-codes`)
+    Il pulsante "Ripristina dati demo" del login azzera queste richieste, il subentro, i delegati nominati, i codici di configurazione (`dtp-demo-config-codes`)
+    e sconto, la bozza di V-02 e l'account simulato
     e toglie la chiave `dtp-demo-lr-setup` del primo setup eliminato, se rimasta nel browser.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
-    delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01 e «Seleziona tutto» di V-02.
+    delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
+    verifiche, scelta del pagamento) e «Seleziona tutto» di V-02.
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
 - `.github/workflows/pages.yml` — pubblicazione su GitHub Pages.
@@ -87,6 +94,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
 | Gruppo | Codici | File |
 |---|---|---|
 | Vetrina (pubblica) | V-01 vetrina (pagina iniziale), V-02 attivazione, V-03 subentro del legale rappresentante, V-04 scheda del servizio, V-05 contatta un consulente | `vetrina-V01-catalogo.html`, `vetrina-V02-contratto.html`, `vetrina-V03-subentro.html`, `vetrina-V04-servizio.html`, `vetrina-V05-consulente.html` |
+| Sistemi esterni di Postel simulati (pubblici) | V-06 accesso e registrazione, V-07 pagamento, raggiunti da V-02 | `vetrina-V06-accesso-postel.html`, `vetrina-V07-pagamento-postel.html` |
 | Cliente | H, U, M1–M5, A, N | `cliente-*.html` |
 | Tecnico | D0 developer portal | `tecnico-D0-developer-portal.html` |
 | Console Postel | O1–O5 | `postel-O*.html` |

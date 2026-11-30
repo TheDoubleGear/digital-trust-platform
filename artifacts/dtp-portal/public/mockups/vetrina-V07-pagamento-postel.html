@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema di pagamento di Postel (simulato) – Digital Trust Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dtp-acquisto.css">
+<link rel="stylesheet" href="dtp-postel-ext.css">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="px-body" data-px="pagamento">
+<header class="px-head"><div class="wrap"><span class="px-mark"><svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0047BB"></rect><path d="M17 7l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></path><path d="M13 16.5l3 3 5-5.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><b>postel</b><small>Pagamenti</small></span></span><span class="px-sim">Servizio simulato nel prototipo</span></div></header>
+<main class="px-main" id="contenuto">
+<div class="demo" role="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg><span><strong>Prototipo dimostrativo.</strong> Sistema di pagamento di Postel simulato: usa solo dati di prova. Nessun addebito e nessun dato di pagamento viene salvato.</span></div>
+<div id="px-missing" class="px-card" hidden><h1>Nessun pagamento da completare</h1><p class="lead" style="margin:0">Non c’è una richiesta di attivazione in attesa di pagamento in questa scheda. Torna alla Digital Trust Platform per completare il percorso.</p><a class="btn btn-p" href="vetrina-V02-contratto.html" style="align-self:flex-start">Torna alla Digital Trust Platform</a></div>
+<div class="px-grid" id="px-form-wrap"><section class="px-card" aria-labelledby="pp-t"><div><h1 id="pp-t" tabindex="-1">Pagamento della fattura</h1><p class="lead">Digital Trust Platform · prima fattura</p></div>
+<div class="px-amount"><span>Importo</span><strong id="px-amount"></strong></div>
+<ul class="kv"><li><span>Beneficiario</span><strong>Postel</strong></li><li><span>Fattura</span><strong id="px-invoice"></strong></li><li><span>Causale</span><strong id="px-causale"></strong></li></ul>
+<div class="px-methods" aria-label="Metodi di pagamento"><span>Carta</span><span>Conto</span><span>Altri metodi</span></div>
+<form id="px-form" novalidate style="display:flex;flex-direction:column;gap:14px">
+<div class="fgrid"><div class="f wide"><label for="p-holder">Titolare della carta <i aria-hidden="true">*</i></label><input id="p-holder" autocomplete="off"><span class="err" id="p-holder-e"></span></div><div class="f wide"><label for="p-card">Numero della carta <i aria-hidden="true">*</i></label><input id="p-card" inputmode="numeric" autocomplete="off" value="4000 0000 0000 0000" aria-describedby="p-card-h"><span class="hint" id="p-card-h">Usa solo dati di prova: nessun addebito.</span><span class="err" id="p-card-e"></span></div><div class="f"><label for="p-exp">Scadenza <i aria-hidden="true">*</i></label><input id="p-exp" placeholder="MM/AA" autocomplete="off" value="12/30"><span class="err" id="p-exp-e"></span></div><div class="f"><label for="p-cvc">Codice di sicurezza <i aria-hidden="true">*</i></label><input id="p-cvc" inputmode="numeric" autocomplete="off" maxlength="4" value="123"><span class="err" id="p-cvc-e"></span></div></div>
+<div class="actions"><a class="btn btn-o" href="vetrina-V02-contratto.html">Annulla e torna alla Digital Trust Platform</a><button class="btn btn-p btn-lg" type="submit" id="p-submit"></button></div>
+</form></section>
+<aside class="px-aside"><div class="px-card"><h2>Pagamento sicuro</h2><p>I dati di pagamento sono gestiti da Postel e non vengono conservati dalla Digital Trust Platform.</p></div></aside></div>
+<section class="px-card px-ok" id="esito" aria-labelledby="po-t" hidden><span class="big" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><h1 id="po-t" tabindex="-1">Pagamento riuscito</h1><p class="lead" style="margin:0" id="po-text"></p><a class="btn btn-p btn-lg" href="vetrina-V02-contratto.html" data-testid="link-torna-dtp">Torna alla Digital Trust Platform</a></section>
+</main>
+<footer class="px-foot">Postel · Sistema di pagamento simulato a scopo dimostrativo</footer>
+<script src="dtp-catalogo.js"></script>
+<script src="dtp-postel-ext.js"></script>
+</body>
+</html>

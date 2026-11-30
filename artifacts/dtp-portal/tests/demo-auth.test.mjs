@@ -130,7 +130,7 @@ test('la tabella dei permessi coincide con le persone dichiarate in DC.mount', (
     if (meta.persona) assert.deepEqual([...A.PAGES[f].roles].sort(), [...meta.persona.options].sort(), f);
     else assert.deepEqual([...A.PAGES[f].roles].sort(), f === D0 ? ['lr', 'tec'] : [A.PAGES[f].roles[0]], f + ' senza persone');
   }
-  assert.deepEqual(Object.keys(A.PAGES).filter(f => A.PAGES[f].open).sort(), ['vetrina-V01-catalogo.html', 'vetrina-V02-contratto.html', 'vetrina-V03-subentro.html', 'vetrina-V04-servizio.html', 'vetrina-V05-consulente.html']);
+  assert.deepEqual(Object.keys(A.PAGES).filter(f => A.PAGES[f].open).sort(), ['vetrina-V01-catalogo.html', 'vetrina-V02-contratto.html', 'vetrina-V03-subentro.html', 'vetrina-V04-servizio.html', 'vetrina-V05-consulente.html', 'vetrina-V06-accesso-postel.html', 'vetrina-V07-pagamento-postel.html']);
 });
 
 test('guardia delle rotte: anonimi al login, ruoli non ammessi alla propria area, mai un cambio di ruolo', () => {
@@ -317,14 +317,19 @@ test('dati del cliente di esempio coerenti tra le pagine (valore, upgrade in cor
   }
 });
 
-test('«Ripristina dati demo» azzera modifiche, codici di configurazione e subentro e toglie il vecchio stato del primo setup', () => {
+test('«Ripristina dati demo» azzera modifiche, codici, bozza di V-02, account simulato e subentro e toglie il vecchio stato del primo setup', () => {
   const c = core();
   c.local.setItem('dtp-demo-modifiche', '[]');
   c.local.setItem('dtp-demo-config-codes', '{}');
   c.local.setItem('dtp-demo-subentro', '{}');
   c.local.setItem('dtp-demo-lr-setup', JSON.stringify({ delegates: true, done: true }));
+  c.local.setItem('dtp-demo-discount-codes', '{}');
+  c.session.setItem('dtp-demo-v02-bozza', '{}');
+  c.session.setItem('dtp-demo-account', '{}');
+  c.session.setItem('dtp-demo-role', 'lr');
   c.A.resetDemoData();
   assert.deepEqual(c.local.dump(), {});
+  assert.deepEqual(c.session.dump(), { 'dtp-demo-role': 'lr' }, 'bozza di V-02 e account simulato azzerati, la sessione demo resta');
   c.A.login('lr');
   assert.equal(c.A.destinationAfterLogin('lr'), H);
 });

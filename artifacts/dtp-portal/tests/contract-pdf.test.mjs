@@ -13,14 +13,22 @@ const data = {
   sede: 'Via Roma 1, 00100 Roma', pec: 'demo@pec.example.it', nome: 'Niccolò',
   cognome: 'D’Angelo', cf: 'RSSMRA80A01H501U', tel: '+393331234567', email: 'demo@example.it',
 };
+// Account simulato del sistema di accesso di Postel (V-06), come lo salva «Accedi»: senza password.
+const ACCOUNT = {
+  origine: 'accesso', email: 'mario.rossi@example.com', nome: 'Mario', cognome: 'Rossi', cf: 'RSSMRA80A01H501U', tel: '+390000000000',
+  azienda: { ragione: 'Azienda Demo S.r.l.', piva: '12345678901' },
+};
 // opts.role simula la sessione demo (es. 'com' per la modalità assistita), opts.query la query string,
-// opts.storage riprende il localStorage di un'altra scheda (i codici di configurazione).
+// opts.storage riprende il localStorage di un'altra scheda (i codici), opts.session il sessionStorage
+// (bozza e account); opts.account: false per partire senza account Postel.
 function setup(opts = {}) {
   const dom = new JSDOM(readFileSync(new URL('vetrina-V02-contratto.html', mockups), 'utf8'), {
     runScripts: 'outside-only', url: 'https://example.test/mockups/vetrina-V02-contratto.html' + (opts.query || ''),
   });
   const w = dom.window;
   if (opts.storage) for (const [k, v] of Object.entries(opts.storage)) w.localStorage.setItem(k, v);
+  if (opts.account !== false && !opts.role) w.sessionStorage.setItem('dtp-demo-account', JSON.stringify(opts.account || ACCOUNT));
+  if (opts.session) for (const [k, v] of Object.entries(opts.session)) w.sessionStorage.setItem(k, v);
   if (opts.role) w.DTPAuth = { getRole: () => opts.role };
   w.scrollTo = () => {};
   w.jspdf = { jsPDF };
@@ -32,15 +40,16 @@ function setup(opts = {}) {
     w.eval(readFileSync(new URL(file, mockups), 'utf8'));
   }
   const $ = selector => w.document.querySelector(selector);
-  // Passo 1: un clic su "+" per ogni indice, poi conferma della configurazione.
-  function configure(indexes) {
+  // Passo 1: un clic su "+" per ogni indice, poi «Acquista»; con l'account Postel si prosegue ai dati (passo 3).
+  function configure(indexes, { toData = true } = {}) {
     for (const i of indexes) $(`[data-act="inc"][data-i="${i}"]`).click();
     $('#confirm').click();
+    if (toData && $('#acc-continue')) $('#acc-continue').click();
   }
-  // Passo 2: dati validi e invio del modulo.
-  function form() {
+  // Passo 3: dati validi, iscrizione al Registro delle imprese e invio del modulo (verifiche simulate superate).
+  function form(registro = 'si') {
     for (const [key, value] of Object.entries(data)) $('#' + key).value = value;
-    $('#pw').value = $('#pw2').value = 'SecretNotInPDF123';
+    $('#registro-' + registro).click();
     submitData();
   }
   function submitData() { $('#f1').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
@@ -49,7 +58,29 @@ function setup(opts = {}) {
     Object.defineProperty($('#file'), 'files', { value: [file], configurable: true });
     $('#file').dispatchEvent(new w.Event('change'));
   }
-  return { w, $, dom, downloads, form, configure, submitData, attach };
+  // Passo 4: contratto scaricato, file firmato, conferme e invio.
+  function sendContract() {
+    $('#dl').click();
+    attach('firmato.pdf', 'application/pdf');
+    for (const i of [0, 1, 2]) $(`[data-ack="${i}"]`).click();
+    $('#submit').click();
+  }
+  const draft = () => JSON.parse(w.sessionStorage.getItem('dtp-demo-v02-bozza'));
+  const sessionDump = () => Object.fromEntries(Object.keys(w.sessionStorage).map(k => [k, w.sessionStorage.getItem(k)]));
+  return { w, $, dom, downloads, form, configure, submitData, attach, sendContract, draft, sessionDump };
+}
+// Pagine simulate dei sistemi di Postel (V-06, V-07), con il sessionStorage della scheda di V-02.
+function external(file, session = {}, hash = '') {
+  const dom = new JSDOM(readFileSync(new URL(file, mockups), 'utf8'), { runScripts: 'outside-only', url: 'https://example.test/mockups/' + file + hash });
+  const w = dom.window;
+  for (const [k, v] of Object.entries(session)) w.sessionStorage.setItem(k, v);
+  for (const s of w.document.querySelectorAll('script[src]')) w.eval(readFileSync(new URL(s.getAttribute('src'), mockups), 'utf8'));
+  const nav = [];
+  w.DTPPostelExt.navigate = url => nav.push(url);
+  const $ = sel => w.document.querySelector(sel);
+  const submit = sel => $(sel).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  const sessionDump = () => Object.fromEntries(Object.keys(w.sessionStorage).map(k => [k, w.sessionStorage.getItem(k)]));
+  return { w, $, dom, nav, submit, sessionDump };
 }
 async function extract(blob, name) {
   assert.equal(blob.type, 'application/pdf');
@@ -89,6 +120,7 @@ test('direct PDF download lists only configured services, the three components, 
     const D = w.DTP, chosen = D.services.slice(0, 5);
     configure(chosen.flatMap(service => [D.services.indexOf(service), D.services.indexOf(service)]));
     form();
+    assert.equal($('#pw'), null, 'nessuna password nel percorso');
     assert.match($('#dl').textContent, /PDF/);
     $('#dl').click();
     assert.match(downloads[0].filename, /^bozza-contratto-DTP-BOZZA-\d+\.pdf$/);
@@ -117,7 +149,6 @@ test('direct PDF download lists only configured services, the three components, 
     assert.ok(/prima e-mail.*prima fattura.*seconda e-mail.*allega il contratto/.test(flat));
     assert.ok(!/bundle|enterprise|ricaric/i.test(text));
     assert.ok(text.includes('TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL'));
-    assert.ok(!text.includes('SecretNotInPDF123'));
     assert.ok(!text.toLowerCase().includes('password'));
     const pages = text.split('\f').filter(p => p.trim());
     assert.ok(pages.length >= 2);
@@ -139,7 +170,7 @@ test('service, quantity and company changes invalidate download, attachment and 
       for (const i of [0, 1, 2]) $(`[data-ack="${i}"]`).click();
       assert.equal($('#submit').disabled, false, change);
       if (change === 'data') {
-        $('[data-go="2"]').click();
+        $('[data-go="3"]').click();
         $('#ragione').value = 'Changed Company';
         $('#ragione').dispatchEvent(new w.Event('input', { bubbles: true }));
         submitData();
@@ -148,6 +179,7 @@ test('service, quantity and company changes invalidate download, attachment and 
         $(change === 'quantity' ? '[data-act="inc"][data-i="0"]' : '[data-act="inc"][data-i="2"]').click();
         assert.equal($('[data-step="2"]').disabled, true, 'la configurazione va confermata di nuovo');
         $('#confirm').click();
+        $('#acc-continue').click();
         submitData();
       }
       assert.equal($('#s3').hidden, false, change);
@@ -175,7 +207,7 @@ test('generation failure stays gated and reports a retryable error', () => {
   } finally { dom.window.close(); }
 });
 
-test('configuration comes before data: data and contract stay locked until the cart is confirmed', () => {
+test('configuration comes before data: access, data and contract stay locked until the cart is confirmed', () => {
   const { $, dom, form, configure } = setup();
   try {
     assert.equal($('#s1').hidden, false);
@@ -185,12 +217,14 @@ test('configuration comes before data: data and contract stay locked until the c
     form();
     assert.equal($('#s2').hidden, true, 'i dati non si inviano prima della configurazione');
     assert.equal($('#dl'), null);
-    configure([2]);
-    assert.equal($('#s2').hidden, false);
+    configure([2], { toData: false });
+    assert.equal($('#sacc').hidden, false, 'dopo «Acquista» viene il passo Accesso');
+    assert.equal($('#s2').hidden, true);
     assert.equal($('#side').hidden, true);
+    $('#acc-continue').click();
+    assert.equal($('#s2').hidden, false);
   } finally { dom.window.close(); }
 });
-
 test('a service with dependencies adds the required one with the minimum quantity and keeps it until removed', () => {
   const { w, $, dom } = setup();
   try {
@@ -242,32 +276,38 @@ test('configuration code saves the current cart and restores it later', () => {
     assert.equal(w.document.querySelectorAll('[data-rm]').length, 1);
     assert.ok($('#side').textContent.includes(svc.name));
     assert.ok($('#side').textContent.includes(w.DTP.num(svc.step * 2) + ' unità'));
+    assert.deepEqual(Object.keys(JSON.parse(w.localStorage.getItem('dtp-demo-config-codes'))[code]).sort(), ['at', 'qty'], 'solo servizi e quantità');
     $('#confirm').click();
-    assert.equal($('#s2').hidden, false, 'si riprende il percorso');
+    assert.equal($('#sacc').hidden, false, 'si riprende il percorso');
   } finally { dom.window.close(); }
 });
 
-test('«Compila con dati di esempio» riempie il passo Dati e porta subito al contratto, anche dopo il ripristino di un codice', () => {
-  const { w, $, dom, configure, submitData } = setup();
+test('«Compila con dati di esempio» completa i campi mancanti dopo i dati riportati dall\'account e porta al contratto', () => {
+  const { w, $, dom, submitData } = setup();
   try {
     $('[data-act="inc"][data-i="2"]').click();
     $('#gen-code').click();
-    const code = $('#code-value').textContent;
-    $('#code-in').value = code;
+    $('#code-in').value = $('#code-value').textContent;
     $('#code-apply').click();
     $('#confirm').click();
+    $('#acc-continue').click();
     assert.equal($('#s2').hidden, false);
-    assert.equal($('#ragione').value, '', 'il codice non porta dati');
-    assert.equal($('#demo-fill-box').hidden, false);
+    assert.equal($('#ragione').value, 'Azienda Demo S.r.l.', 'dati dall\'account');
+    assert.equal($('#sdi').value, '', 'il codice SdI non arriva dall\'account di esempio');
+    assert.ok($('label[for="ragione"] .prefill'));
+    assert.equal($('label[for="sdi"] .prefill'), null);
+    assert.match($('#acc-info').textContent, /mario\.rossi@example\.com/);
+    $('#ragione').value = 'Ragione modificata S.p.A.';
+    $('#ragione').dispatchEvent(new w.Event('input', { bubbles: true }));
     $('#demo-fill').click();
-    for (const f of ['ragione', 'piva', 'sdi', 'sede', 'pec', 'nome', 'cognome', 'cf', 'tel', 'email', 'pw', 'pw2']) assert.notEqual($('#' + f).value, '', f);
+    for (const f of ['ragione', 'piva', 'sdi', 'sede', 'pec', 'nome', 'cognome', 'cf', 'tel', 'email']) assert.notEqual($('#' + f).value, '', f);
+    assert.equal($('#ragione').value, 'Ragione modificata S.p.A.', 'i campi già compilati restano');
+    assert.equal($('#registro-si').checked, true);
     assert.equal($('#demo-prefill').hidden, false);
     submitData();
     assert.equal($('#s3').hidden, false, 'si arriva al contratto');
-    assert.equal($('#pw').value, '', 'la password viene tolta dai campi');
   } finally { dom.window.close(); }
 });
-
 test('in modalità assistita non compare «Compila con dati di esempio»', () => {
   const { $, dom } = setup({ role: 'com' });
   try { assert.equal($('#demo-fill-box').hidden, true); } finally { dom.window.close(); }
@@ -277,6 +317,7 @@ test('formal checks run when leaving each field and block the contract until dat
   const { w, $, dom, configure, submitData } = setup();
   try {
     configure([2]);
+    assert.equal($('#s2').hidden, false);
     const blur = id => $('#' + id).dispatchEvent(new w.FocusEvent('focusout', { bubbles: true }));
     for (const [id, bad, msg] of [['piva', '12AB', /11 cifre/], ['cf', 'RSSMRA80A01H50', /codice fiscale/i], ['sdi', '12', /7 caratteri/], ['pec', 'pec@', /PEC/], ['email', 'mail', /e-mail/], ['tel', '12', /cellulare/]]) {
       $('#' + id).value = bad; blur(id);
@@ -292,36 +333,70 @@ test('formal checks run when leaving each field and block the contract until dat
   } finally { dom.window.close(); }
 });
 
-test('signed contract accepts PDF and P7M, requires the legal representative declaration and ends with the new timeline', () => {
-  const { $, dom, form, configure, attach } = setup();
-  try {
-    configure([2]); form(); $('#dl').click();
-    attach('contratto.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-    assert.match($('#contract .ferr').textContent, /PDF o un P7M/);
-    attach('contratto.pdf.p7m', 'application/pkcs7-mime');
-    assert.ok($('#rmfile'));
-    assert.match($('#contract').textContent, /Tipologie di firma ammesse: \[DA DEFINIRE\]/);
-    assert.match($('[data-ack="0"]').parentElement.textContent, /legale rappresentante.*primo acquisto può essere concluso solo dal legale rappresentante/);
-    for (const i of [0, 1]) $(`[data-ack="${i}"]`).click();
-    assert.equal($('#submit').disabled, true, 'servono tutte le conferme');
-    $('[data-ack="2"]').click();
-    assert.equal($('#submit').disabled, false);
-    $('#submit').click();
-    const done = $('#done').textContent;
-    for (const step of ['Verifica della firma e dei dati', 'E-mail con esito e prima fattura', 'Pagamento della fattura, fuori dalla piattaforma', 'E-mail di conferma con contratto e attivazione dell’area clienti', 'Primo accesso', 'entri direttamente nella homepage', 'I servizi non sono ancora attivi']) {
-      assert.ok(done.includes(step), step);
-    }
-    assert.doesNotMatch(done, /controfirm/i);
-    assert.doesNotMatch($('#contract').textContent, /controfirm/i);
-    assert.match($('#side-body').textContent, /Durata 12 mesi dall'attivazione/);
-    const dlg = $('#dlg-root').textContent;
-    assert.match(dlg, /prima fattura/);
-    assert.match(dlg, /contratto e l'attivazione dell'area clienti/);
-    assert.doesNotMatch(dlg, /controfirm/i);
-    assert.doesNotMatch(done, /poteri/);
-  } finally { dom.window.close(); }
+test('signed contract accepts PDF and P7M, requires the legal representative declaration, then shows the automatic checks', () => {
+  for (const registro of ['si', 'no']) {
+    const { $, dom, form, configure, attach } = setup();
+    try {
+      configure([2]); form(registro); $('#dl').click();
+      attach('contratto.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      assert.match($('#contract .ferr').textContent, /PDF o un P7M/);
+      attach('contratto.pdf.p7m', 'application/pkcs7-mime');
+      assert.ok($('#rmfile'));
+      assert.doesNotMatch($('#contract').textContent, /Tipologie di firma ammesse/);
+      assert.match($('#contract').textContent, /firma digitale del legale rappresentante, fuori da questa pagina, poi caricalo come allegato in formato PDF o P7M/);
+      assert.match($('[data-ack="0"]').parentElement.textContent, /legale rappresentante.*primo acquisto può essere concluso solo dal legale rappresentante/);
+      const ack3 = $('[data-ack="2"]').parentElement.textContent;
+      assert.match(ack3, /scelgo come pagare la prima fattura.*si attiva al pagamento/);
+      assert.doesNotMatch(ack3, /fuori dalla piattaforma|credenziali/);
+      for (const i of [0, 1]) $(`[data-ack="${i}"]`).click();
+      assert.equal($('#submit').disabled, true, 'servono tutte le conferme');
+      $('[data-ack="2"]').click();
+      assert.equal($('#submit').disabled, false);
+      $('#submit').click();
+      assert.equal($('#s3').hidden, false, 'verifiche dopo l\'invio nel passo Contratto');
+      const items = [...$('#contract').querySelectorAll('.verif li')].map(li => li.querySelector('strong').textContent);
+      assert.deepEqual(items, ['Firma digitale valida', 'Firmatario corrispondente al legale rappresentante indicato', registro === 'si' ? 'Poteri di rappresentanza' : 'Corrispondenza tra codice fiscale del titolare e partita IVA']);
+      assert.equal($('#contract').querySelectorAll('.verif li.ok').length, 3);
+      assert.match($('#s3').textContent, /non richiedono la controfirma di Postel/);
+      assert.equal($('[data-step="1"]').disabled, true, 'dopo l\'invio non si torna alla configurazione');
+      $('#to-pay').click();
+      assert.equal($('#spay').hidden, false);
+      assert.match($('#side-body').textContent, /Durata 12 mesi dall'attivazione/);
+    } finally { dom.window.close(); }
+  }
 });
 
+test('passo Dati: niente password, domanda sul Registro delle imprese e verifiche prima del contratto con esito negativo dimostrabile', () => {
+  const { w, $, dom, configure, form, submitData } = setup();
+  try {
+    configure([2]);
+    assert.equal($('#fs-pw'), null);
+    assert.equal(w.document.querySelectorAll('#s2 input[type="password"]').length, 0);
+    for (const [k, v] of Object.entries(data)) $('#' + k).value = v;
+    submitData();
+    assert.match($('#registro-e').textContent, /Registro delle imprese/, 'la domanda è obbligatoria');
+    assert.equal($('#s3').hidden, true);
+    $('#registro-no').click();
+    $('#piva').value = '00000000000';
+    submitData();
+    const li = [...$('#verif-pre').querySelectorAll('.verif li')];
+    assert.deepEqual(li.map(l => [l.querySelector('strong').textContent, l.className]), [
+      ['Codice fiscale nel formato corretto', 'ok'],
+      ['Codice fiscale esistente e intestato al legale rappresentante', 'ok'],
+      ['Partita IVA esistente e attiva', 'ko'],
+      ['Corrispondenza tra codice fiscale del titolare e partita IVA', 'ok'],
+    ]);
+    assert.match($('#verif-pre .ferr').textContent, /La partita IVA non risulta attiva/);
+    assert.equal($('#s3').hidden, true, 'si prosegue solo con tutte le verifiche superate');
+    $('#piva').value = '12345678901';
+    $('#piva').dispatchEvent(new w.Event('input', { bubbles: true }));
+    assert.equal($('#verif-pre').textContent, '', 'cambiando i dati le verifiche si ripetono');
+    $('#registro-si').click();
+    submitData();
+    assert.equal($('#s3').hidden, false);
+    assert.match($('#contract').textContent, /Verifiche prima del contratto superate/);
+  } finally { dom.window.close(); }
+});
 test('extremely long fields paginate without dropping the final content', async () => {
   const { w, dom } = setup();
   try {
@@ -373,15 +448,17 @@ test('assisted mode: sales prepares only configuration and discount, never data,
     assert.equal($('#assist-band').hidden, false);
     assert.match($('#assist-band').textContent, /Modalità assistita · commerciale Marco Rinaldi/);
     assert.match($('#assist-band').textContent, /Ottica Riviera S\.r\.l\./);
-    assert.match($('#assist-band').textContent, /prepari la configurazione e lo sconto; dati e contratto li completa il legale rappresentante/);
+    assert.match($('#assist-band').textContent, /prepari la configurazione e lo sconto; accesso, dati, contratto e pagamento li completa il legale rappresentante/);
+    assert.match($('#assist-band').textContent, /generi due codici/);
     assert.match($('#sconto-h').textContent, /SOGLIA_SCONTO = \[DA DEFINIRE\]/);
     assert.equal($('#confirm').hidden, true, 'il percorso del commerciale si ferma alla configurazione');
     assert.equal($('#gen-code').textContent, 'Genera codice di configurazione');
     $('[data-act="inc"][data-i="2"]').click();
-    assert.equal($('[data-step="2"]').disabled, true, 'passo Dati non disponibile');
-    assert.match($('[data-step="2"]').getAttribute('aria-label'), /riservato al legale rappresentante/);
-    assert.equal($('[data-step="3"]').disabled, true, 'passo Contratto non disponibile');
-    assert.match($('[data-step="3"]').getAttribute('aria-label'), /riservato al legale rappresentante/);
+    assert.equal(w.document.querySelectorAll('#stepper [data-step]').length, 5);
+    for (const n of [2, 3, 4, 5]) {
+      assert.equal($(`[data-step="${n}"]`).disabled, true, 'passo ' + n + ' non disponibile');
+      assert.match($(`[data-step="${n}"]`).getAttribute('aria-label'), /riservato al legale rappresentante/);
+    }
     const setSconto = v => { $('#sconto').value = v; $('#sconto').dispatchEvent(new w.Event('input', { bubbles: true })); };
     setSconto(String(D.sogliaSconto + 5));
     assert.equal($('#sconto').getAttribute('aria-invalid'), 'true');
@@ -400,7 +477,7 @@ test('assisted mode: sales prepares only configuration and discount, never data,
     $('[data-step="2"]').click();
     assert.equal($('#s1').hidden, false);
     assert.equal($('#s2').hidden, true, 'il commerciale non vede i dati dell\'azienda');
-    for (const f of ['ragione', 'piva', 'sdi', 'sede', 'pec', 'nome', 'cf', 'email', 'pw']) {
+    for (const f of ['ragione', 'piva', 'sdi', 'sede', 'pec', 'nome', 'cf', 'email']) {
       assert.equal($('#' + f).value, '', f);
       assert.equal($('#' + f).disabled, true, f);
     }
@@ -410,74 +487,116 @@ test('assisted mode: sales prepares only configuration and discount, never data,
     $('#submit').click();
     assert.equal($('#done').hidden, true, 'il commerciale non invia la richiesta');
     $('#gen-code').click();
-    const code = $('#code-value').textContent;
+    const code = $('#code-value').textContent, coupon = $('#coupon-value').textContent;
     assert.match(code, /^DTP-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
-    assert.match($('#code-out').textContent, /ritrova servizi, quantità e sconto/);
+    assert.match(coupon, /^SC-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+    assert.ok($('#code-copy') && $('#coupon-copy'), '«Copia» per ciascun codice');
+    assert.match($('#code-out').textContent, /Consegna i due codici al legale rappresentante/);
     const saved = JSON.parse(w.localStorage.getItem('dtp-demo-config-codes'))[code];
-    assert.deepEqual(Object.keys(saved).sort(), ['at', 'commerciale', 'origine', 'qty', 'sconto'], 'solo servizi, quantità e sconto con l\'autore');
+    assert.deepEqual(Object.keys(saved).sort(), ['at', 'qty'], 'il codice di configurazione contiene solo servizi e quantità');
     assert.deepEqual(saved.qty, { [D.services[2].id]: D.services[2].step });
-    assert.equal(saved.sconto, 8);
-    assert.equal(saved.origine, 'Commerciale');
-    assert.equal(saved.commerciale, 'Marco Rinaldi');
+    const sc = JSON.parse(w.localStorage.getItem('dtp-demo-discount-codes'))[coupon];
+    assert.equal(sc.pct, 8);
+    assert.deepEqual(sc.qty, saved.qty, 'il codice sconto registra la configurazione per cui è rilasciato');
+    assert.equal(sc.commerciale, 'Marco Rinaldi');
+    setSconto('');
+    $('#gen-code').click();
+    assert.equal($('#coupon-value'), null, 'senza sconto nessun codice sconto');
   } finally { dom.window.close(); }
 });
 
-test('the legal representative restores the sales code with services, quantities and discount, finds the data step empty and concludes alone', async () => {
+test('the legal representative restores the sales configuration, applies the discount code and concludes alone', async () => {
   const sales = setup({ role: 'com', query: '?cliente=Ottica%20Riviera%20S.r.l.' });
-  let storage, code;
+  let storage, code, coupon;
   try {
     sales.$('[data-act="inc"][data-i="0"]').click();
     sales.$('#sconto').value = '10';
     sales.$('#sconto').dispatchEvent(new sales.w.Event('input', { bubbles: true }));
     sales.$('#gen-code').click();
     code = sales.$('#code-value').textContent;
-    storage = { 'dtp-demo-config-codes': sales.w.localStorage.getItem('dtp-demo-config-codes') };
+    coupon = sales.$('#coupon-value').textContent;
+    storage = { 'dtp-demo-config-codes': sales.w.localStorage.getItem('dtp-demo-config-codes'), 'dtp-demo-discount-codes': sales.w.localStorage.getItem('dtp-demo-discount-codes') };
   } finally { sales.dom.window.close(); }
 
-  const { w, $, dom, downloads, attach, form } = setup({ storage });
+  const { w, $, dom, downloads, form, sendContract } = setup({ storage });
   try {
     const D = w.DTP;
+    $('#coupon-in').value = coupon;
+    $('#coupon-apply').click();
+    assert.match($('#coupon-in-e').textContent, /carrello è vuoto/, 'prima la configurazione');
     $('#code-in').value = code;
     $('#code-apply').click();
-    assert.match($('#cat').textContent, /predisposta in modalità assistita dal commerciale Marco Rinaldi, con sconto del 10%/);
-    assert.doesNotMatch($('#cat').textContent, /Ottica Riviera/);
-    const x = D.applySconto(D.price({ cert: D.byId('cert').step }), 10);
+    assert.match($('#cat').textContent, new RegExp('Configurazione ripristinata dal codice ' + code));
+    assert.doesNotMatch($('#cat').textContent, /Ottica Riviera|Marco Rinaldi/);
+    const full = D.price({ cert: D.byId('cert').step });
+    assert.ok($('#side').textContent.includes(D.eur(full.totale)), 'il codice di configurazione non porta lo sconto');
+    $('#coupon-in').value = 'xx';
+    $('#coupon-apply').click();
+    assert.match($('#coupon-in-e').textContent, /SC-XXXX-XXXX/);
+    $('#coupon-in').value = 'SC-ZZZZ-ZZZZ';
+    $('#coupon-apply').click();
+    assert.match($('#coupon-in-e').textContent, /non trovato/);
+    $('#coupon-in').value = coupon.toLowerCase();
+    $('#coupon-apply').click();
+    assert.match($('.coupon-ok').textContent, new RegExp(coupon + ' · sconto 10% applicato'));
+    assert.ok($('#coupon-rm'), '«Rimuovi»');
+    const x = D.applySconto(full, 10);
+    assert.match($('#side .kv li.disc').textContent, /Sconto 10%/);
+    assert.ok($('#side .kv li.disc').textContent.includes(D.eur(x.totale.sconto)));
     assert.ok($('#side').textContent.includes(D.eur(x.totale.netto)));
     assert.match($('#confirm').textContent, new RegExp(D.eur(x.totale.netto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    $('#confirm').click();
+    configure();
+    function configure() { $('#confirm').click(); $('#acc-continue').click(); }
     assert.equal($('#s2').hidden, false);
-    for (const f of ['ragione', 'piva', 'sdi', 'sede', 'pec', 'nome', 'cognome', 'cf', 'tel', 'email', 'pw', 'pw2']) {
-      assert.equal($('#' + f).value, '', 'passo Dati vuoto: ' + f);
-      assert.equal($('#' + f).disabled, false, f);
-    }
-    assert.equal($('#demo-prefill').hidden, true);
     form();
-    assert.equal($('#s3').hidden, false);
     $('#dl').click();
     const text = await extract(downloads[0].blob, 'assisted-discount');
     assert.ok(text.includes('Sconto sul prezzo complessivo: 10%'));
     assert.ok(text.includes('Totale scontato, IVA esclusa: ' + D.eur(x.totale.netto)));
-    attach('firmato.pdf', 'application/pdf');
-    for (const i of [0, 1, 2]) $(`[data-ack="${i}"]`).click();
-    $('#submit').click();
-    assert.equal($('#done').hidden, false, 'il legale rappresentante invia la richiesta');
+    downloads.length = 0;
+    sendContract();
+    $('#to-pay').click();
+    assert.equal($('#spay').hidden, false, 'il legale rappresentante invia la richiesta e arriva al pagamento');
+    assert.match($('#spay .kv li.disc').textContent, /Sconto 10%/);
   } finally { dom.window.close(); }
 });
 
-test('changing the configuration prepared by sales drops the discount with an explanation', () => {
-  const codes = { 'DTP-AAAA-BBBB': { qty: { cert: 500 }, sconto: 5, origine: 'Commerciale', commerciale: 'Marco Rinaldi' } };
-  const { w, $, dom } = setup({ storage: { 'dtp-demo-config-codes': JSON.stringify(codes) } });
+test('il codice sconto si applica solo alla configurazione per cui è stato rilasciato', () => {
+  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { cert: 500 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
+  const { w, $, dom } = setup({ storage: { 'dtp-demo-discount-codes': JSON.stringify(coupons) } });
+  try {
+    const i = w.DTP.services.findIndex(s => s.id === 'cert');
+    $(`[data-act="inc"][data-i="${i}"]`).click();
+    $(`[data-act="inc"][data-i="${i}"]`).click();
+    $('#coupon-in').value = 'SC-AAAA-BBBB';
+    $('#coupon-apply').click();
+    assert.match($('#coupon-in-e').textContent, /rilasciato per un’altra configurazione/);
+    assert.equal($('.coupon-ok'), null);
+    $(`[data-act="dec"][data-i="${i}"]`).click();
+    $('#coupon-apply').click();
+    assert.ok($('.coupon-ok'));
+    $('#coupon-rm').click();
+    assert.equal($('.coupon-ok'), null, '«Rimuovi» toglie lo sconto');
+    assert.equal($('#side .kv li.disc'), null);
+  } finally { dom.window.close(); }
+});
+test('changing the configuration after applying the discount code drops the discount with an explanation', () => {
+  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { cert: 500 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
+  const codes = { 'DTP-AAAA-BBBB': { qty: { cert: 500 }, at: '2026-11-30T10:00:00Z' } };
+  const { w, $, dom, draft } = setup({ storage: { 'dtp-demo-config-codes': JSON.stringify(codes), 'dtp-demo-discount-codes': JSON.stringify(coupons) } });
   try {
     $('#code-in').value = 'DTP-AAAA-BBBB';
     $('#code-apply').click();
-    assert.ok($('[data-testid="table-sconto"]'));
+    $('#coupon-in').value = 'SC-AAAA-BBBB';
+    $('#coupon-apply').click();
+    assert.ok($('#side .kv li.disc'));
     $('[data-act="inc"][data-i="0"]').click();
-    assert.equal($('[data-testid="table-sconto"]'), null);
+    assert.equal($('#side .kv li.disc'), null);
+    assert.equal($('.coupon-ok'), null);
     assert.match($('#cat').textContent, /lo sconto del 5% vale solo per quella configurazione/);
-    assert.ok($('#side').textContent.includes(w.DTP.eur(w.DTP.price({ cert: 1000 }).totale)));
+    assert.ok($('#side').textContent.includes(w.DTP.eur(w.DTP.price(draft().qty).totale)), 'totale senza sconto');
   } finally { dom.window.close(); }
 });
-
 test('da V-04, ?servizio=<id> apre la configurazione con il servizio alla quantità minima e i servizi richiesti', () => {
   const qty = $ => Object.fromEntries([...$('#side').querySelectorAll('.citems li')].map(li => [li.querySelector('strong').textContent, li.querySelector('small').textContent]));
   let t = setup({ query: '?servizio=app' });
@@ -561,11 +680,14 @@ test('riepilogo «Il tuo ordine»: nel passo 1 codice, «Acquista» e «Genera c
     $('#code-in').value = code;
     $('#code-apply').click();
     assert.match($('#cat').textContent, new RegExp('Configurazione ripristinata dal codice ' + code));
-    // «Acquista» nel riepilogo porta ai dati, come quello in fondo.
+    // I due campi del riepilogo: codice di configurazione e, sotto, codice sconto.
+    assert.ok($('#code-restore').compareDocumentPosition($('#coupon-box')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.ok($('#coupon-box').classList.contains('coupon'));
+    // «Acquista» nel riepilogo porta all'accesso, come quello in fondo.
     assert.equal($('#side-buy').disabled, false);
     $('#side-buy').click();
-    assert.equal($('#s2').hidden, false);
-    assert.equal($('#side').hidden, true, 'nei passi 2 e 3 il riepilogo resta come prima');
+    assert.equal($('#sacc').hidden, false);
+    assert.equal($('#side').hidden, true, 'dopo il passo 1 il riepilogo non compare');
   } finally { dom.window.close(); }
 });
 
@@ -579,7 +701,8 @@ test('modalità assistita: nessun «Acquista», né nel riepilogo né in fondo; 
     $('[data-act="inc"][data-i="2"]').click();
     $('#side-gen').click();
     assert.equal(w.document.querySelectorAll('#code-value').length, 1);
-    assert.match($('#code-out').textContent, /ritrova servizi, quantità e sconto/);
+    assert.match($('#code-out').textContent, /ritrova servizi e quantità/);
+    assert.equal($('#coupon-box').hidden, true, 'il commerciale non inserisce codici sconto');
   } finally { dom.window.close(); }
 });
 
@@ -604,15 +727,18 @@ test('«Seleziona tutto» porta ogni servizio almeno alla quantità minima senza
   } finally { dom.window.close(); }
 });
 
-test('«Seleziona tutto» su una configurazione del commerciale fa decadere lo sconto; il pulsante c\'è anche in modalità assistita', () => {
-  const codes = { 'DTP-AAAA-BBBB': { qty: { cert: 500 }, sconto: 5, origine: 'Commerciale', commerciale: 'Marco Rinaldi' } };
-  let t = setup({ storage: { 'dtp-demo-config-codes': JSON.stringify(codes) } });
+test('«Seleziona tutto» dopo il codice sconto fa decadere lo sconto; il pulsante c\'è anche in modalità assistita', () => {
+  const codes = { 'DTP-AAAA-BBBB': { qty: { cert: 500 }, at: '2026-11-30T10:00:00Z' } };
+  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { cert: 500 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
+  let t = setup({ storage: { 'dtp-demo-config-codes': JSON.stringify(codes), 'dtp-demo-discount-codes': JSON.stringify(coupons) } });
   try {
     t.$('#code-in').value = 'DTP-AAAA-BBBB';
     t.$('#code-apply').click();
-    assert.ok(t.$('[data-testid="table-sconto"]'));
+    t.$('#coupon-in').value = 'SC-AAAA-BBBB';
+    t.$('#coupon-apply').click();
+    assert.ok(t.$('#side .kv li.disc'));
     t.$('#select-all').click();
-    assert.equal(t.$('[data-testid="table-sconto"]'), null);
+    assert.equal(t.$('#side .kv li.disc'), null);
     assert.match(t.$('#cat').textContent, /lo sconto del 5% vale solo per quella configurazione/);
   } finally { t.dom.window.close(); }
 
@@ -623,5 +749,175 @@ test('«Seleziona tutto» su una configurazione del commerciale fa decadere lo s
     t.$('#select-all').click();
     assert.equal(t.$('#side').querySelectorAll('.citems li').length, t.w.DTP.services.length);
     assert.ok(t.$('[data-testid="table-sconto"]'), 'in modalità assistita lo sconto del commerciale resta');
+  } finally { t.dom.window.close(); }
+});
+
+test('accesso simulato (V-06): «Accedi» e «Registrati» tornano a V-02 con carrello e codici intatti e i dati precompilati, senza password', () => {
+  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { cert: 500 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
+  const storage = { 'dtp-demo-discount-codes': JSON.stringify(coupons) };
+  const a = setup({ account: false, storage });
+  let session;
+  try {
+    const i = a.w.DTP.services.findIndex(s => s.id === 'cert');
+    a.$(`[data-act="inc"][data-i="${i}"]`).click();
+    a.$('#coupon-in').value = 'SC-AAAA-BBBB';
+    a.$('#coupon-apply').click();
+    a.$('#confirm').click();
+    assert.equal(a.$('#sacc').hidden, false);
+    assert.match(a.$('#sacc').textContent, /Hai già un account Postel.*Non hai ancora un account/);
+    assert.equal(a.$('#acc-login').getAttribute('href'), 'vetrina-V06-accesso-postel.html');
+    assert.equal(a.$('#acc-register').getAttribute('href'), 'vetrina-V06-accesso-postel.html#registrati');
+    assert.match(a.$('#sacc').textContent, /Non sono richiesti SPID né CIE/);
+    assert.equal(a.$('[data-step="3"]').disabled, true, 'senza account non si passa ai dati');
+    session = a.sessionDump();
+    assert.ok(session['dtp-demo-v02-bozza'], 'la bozza resta in sessionStorage');
+  } finally { a.dom.window.close(); }
+
+  // «Accedi»: account di esempio, password solo controllata.
+  const v6 = external('vetrina-V06-accesso-postel.html', session);
+  try {
+    assert.equal(v6.$('.pv-head'), null, 'nessuna testata della vetrina');
+    assert.ok(v6.$('.px-head .px-sim'));
+    v6.submit('#pan-a');
+    assert.match(v6.$('#a-pw-e').textContent, /password/);
+    assert.equal(v6.nav.length, 0);
+    v6.$('#a-pw').value = 'UnaPasswordQualsiasi9';
+    v6.submit('#pan-a');
+    assert.deepEqual(v6.nav, ['vetrina-V02-contratto.html']);
+    session = v6.sessionDump();
+    const acc = JSON.parse(session['dtp-demo-account']);
+    assert.equal(acc.nome + ' ' + acc.cognome, 'Mario Rossi');
+    assert.equal(acc.azienda.ragione, 'Azienda Demo S.r.l.');
+    assert.doesNotMatch(JSON.stringify(session), /UnaPasswordQualsiasi9|"pw|password"/i, 'nessuna password salvata');
+  } finally { v6.dom.window.close(); }
+
+  const b = setup({ account: false, storage, session });
+  try {
+    assert.equal(b.$('#sacc').hidden, false, 'si torna al passo Accesso, stato B');
+    assert.match(b.$('[data-testid="box-account"]').textContent, /Mario Rossi.*mario\.rossi@example\.com · Azienda Demo S\.r\.l\./);
+    assert.ok(b.$('#acc-out'));
+    assert.equal(b.draft().coupon.code, 'SC-AAAA-BBBB', 'codice sconto intatto');
+    assert.deepEqual(b.draft().qty, { cert: 500 }, 'carrello intatto');
+    b.$('#acc-continue').click();
+    assert.equal(b.$('#ragione').value, 'Azienda Demo S.r.l.');
+    assert.equal(b.$('#cf').value, 'RSSMRA80A01H501U');
+    // «Esci e usa un altro account»: si torna allo stato A e i dati dell'account escono dal modulo.
+    b.$('[data-step="2"]').click();
+    b.$('#acc-out').click();
+    assert.match(b.$('#sacc').textContent, /Accedi o registrati per continuare/);
+    assert.equal(b.w.sessionStorage.getItem('dtp-demo-account'), null);
+    assert.equal(b.$('#ragione').value, '');
+    session = b.sessionDump();
+  } finally { b.dom.window.close(); }
+
+  // «Registrati»: tutti i dati con controlli formali e presa visione dell'informativa.
+  const r = external('vetrina-V06-accesso-postel.html', session, '#registrati');
+  try {
+    assert.equal(r.$('#pan-r').hidden, false);
+    assert.equal(r.$('#pa-t').textContent, 'Crea il tuo account Postel');
+    assert.match(r.$('#pan-r').textContent, /\[TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL\]/);
+    r.submit('#pan-r');
+    assert.equal(r.$('#r-errsum').hidden, false);
+    assert.equal(r.$('#r-piva').getAttribute('aria-invalid'), 'true');
+    assert.equal(r.nav.length, 0);
+    const reg = { ragione: 'Studio Prova S.r.l.', piva: '01234567890', sdi: 'ABC1234', sede: 'Via Prova 1, 20100 Milano', pec: 'studio@pec.example', nome: 'Anna', cognome: 'Verdi', cf: 'VRDNNA85M41F205X', tel: '+393331112222', email: 'anna.verdi@example.com' };
+    for (const [k, v] of Object.entries(reg)) r.$('#r-' + k).value = v;
+    r.$('#r-pw').value = r.$('#r-pw2').value = 'SegretaRegistrazione1';
+    r.submit('#pan-r');
+    assert.match(r.$('#r-privacy-e').textContent, /informativa/);
+    r.$('#r-privacy').click();
+    r.submit('#pan-r');
+    assert.deepEqual(r.nav, ['vetrina-V02-contratto.html']);
+    session = r.sessionDump();
+    assert.doesNotMatch(JSON.stringify(session), /SegretaRegistrazione1/);
+    assert.equal(r.$('#r-pw').value, '');
+  } finally { r.dom.window.close(); }
+
+  const c = setup({ account: false, storage, session });
+  try {
+    c.$('#acc-continue').click();
+    for (const [k, v] of [['ragione', 'Studio Prova S.r.l.'], ['sdi', 'ABC1234'], ['pec', 'studio@pec.example'], ['nome', 'Anna'], ['email', 'anna.verdi@example.com']]) assert.equal(c.$('#' + k).value, v, k);
+    assert.ok(c.$('label[for="sdi"] .prefill'), 'dopo la registrazione anche SdI arriva dall\'account');
+  } finally { c.dom.window.close(); }
+});
+
+test('pagamento: «Paga ora» passa dal sistema di pagamento simulato (V-07) e torna con «Pagamento ricevuto»', () => {
+  const a = setup();
+  let session, f;
+  try {
+    a.configure([2]); a.form(); a.sendContract();
+    a.$('#to-pay').click();
+    const D = a.w.DTP, x = D.applySconto(D.price(a.draft().qty), 0);
+    f = a.draft().invoice;
+    assert.equal(f.imponibile, x.totale.netto);
+    assert.equal(f.iva, Math.round(x.totale.netto * 22) / 100);
+    const recap = a.$('[data-testid="recap-fattura"]').textContent;
+    for (const t of ['Prima fattura · FT-BOZZA-0001', 'Componente variabile (1 servizio)', 'Fee di attivazione', 'Canone mensile del tenant', 'Imponibile', 'IVA 22%', 'Totale da pagare', D.eur(f.totale), 'Composizione della prima fattura: [DA DEFINIRE]']) assert.ok(recap.includes(t), t);
+    assert.match(a.$('#spay').textContent, /Verifiche superate/);
+    assert.deepEqual([...a.w.document.querySelectorAll('#spay .choice b')].map(b => b.textContent), ['Paga ora', 'Paga dopo, con bonifico']);
+    assert.equal(a.$('#pay-now').getAttribute('href'), 'vetrina-V07-pagamento-postel.html');
+    a.$('#pay-now').click();
+    session = a.sessionDump();
+  } finally { a.dom.window.close(); }
+
+  const p = external('vetrina-V07-pagamento-postel.html', session);
+  try {
+    assert.equal(p.$('#px-causale').textContent, 'DTP ' + f.ref);
+    assert.equal(p.$('#px-invoice').textContent, 'FT-BOZZA-0001');
+    assert.ok(p.$('#p-submit').textContent.startsWith('Paga '));
+    p.$('#p-card').value = '1234';
+    p.submit('#px-form');
+    assert.match(p.$('#p-card-e').textContent, /16 cifre/);
+    assert.equal(p.$('#esito').hidden, true);
+    p.$('#p-card').value = '4000 0000 0000 0000';
+    p.submit('#px-form');
+    assert.equal(p.$('#esito').hidden, false);
+    assert.match(p.$('#esito').textContent, /Pagamento riuscito/);
+    session = p.sessionDump();
+    assert.doesNotMatch(JSON.stringify(session), /4000 0000|4000000000000000/, 'nessun dato della carta salvato');
+    assert.ok(JSON.parse(session['dtp-demo-v02-bozza']).paidAt);
+  } finally { p.dom.window.close(); }
+
+  const b = setup({ session });
+  try {
+    assert.equal(b.$('#done').hidden, false);
+    const done = b.$('#done').textContent;
+    assert.match(done, /Pagamento ricevuto/);
+    for (const t of ['Richiesta inviata e verifiche superate', 'E-mail con l’esito e la prima fattura', 'Pagamento ricevuto', 'E-mail di conferma con contratto e attivazione dell’area clienti', 'Primo accesso', 'credenziali del tuo account Postel', 'direttamente nella homepage']) assert.ok(done.includes(t), t);
+    assert.doesNotMatch(done, /fuori dalla piattaforma|password scelta/);
+    assert.ok(b.$('[role="dialog"]'), 'dialogo di conferma');
+    assert.match(b.$('#dlg-root').textContent, /abbiamo ricevuto il pagamento/);
+  } finally { b.dom.window.close(); }
+
+  const none = external('vetrina-V07-pagamento-postel.html', {});
+  try { assert.equal(none.$('#px-missing').hidden, false); } finally { none.dom.window.close(); }
+});
+
+test('pagamento: «Paga dopo» mostra IBAN, causale, importo e termine di 60 giorni; la richiesta decaduta è dimostrabile', () => {
+  const t = setup();
+  try {
+    t.configure([2]); t.form(); t.sendContract();
+    t.$('#to-pay').click();
+    t.$('input[name="pay"][value="dopo"]').click();
+    t.$('#pay-later').click();
+    const f = t.draft().invoice, iban = t.$('[data-testid="iban"]');
+    assert.equal(t.$('#iban-v').textContent, '[IBAN POSTEL]');
+    assert.equal(t.$('#causale-v').textContent, 'DTP ' + f.ref + ' FT-BOZZA-0001');
+    assert.equal(t.$('#importo-v').textContent, t.w.DTP.eur(f.totale));
+    assert.match(iban.textContent, /Beneficiario\s*Postel/);
+    assert.equal(iban.querySelectorAll('button').length, 3, '«Copia» per IBAN, causale e importo');
+    assert.match(t.$('#spay .deadline').textContent, /entro 60 giorni \(valore d'esempio\)/);
+    assert.match(t.$('#spay').textContent, /Pagamento con bonifico/);
+    t.$('#pay-change').click();
+    assert.ok(t.$('input[name="pay"]'), '«Cambia modalità di pagamento» torna alla scelta');
+    t.$('#pay-later').click();
+    t.$('[data-vista="decaduta"]').click();
+    const n = t.$('[data-testid="notice-decaduta"]');
+    assert.ok(n.classList.contains('notice') && n.classList.contains('off-n'));
+    assert.match(n.textContent, /Richiesta di attivazione decaduta/);
+    assert.match(n.textContent, /entro 60 giorni \(valore d'esempio\)/);
+    assert.match(n.textContent, new RegExp(f.ref));
+    t.$('[data-vista="attesa"]').click();
+    assert.ok(t.$('[data-testid="iban"]'));
   } finally { t.dom.window.close(); }
 });

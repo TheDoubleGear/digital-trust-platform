@@ -57,19 +57,19 @@
 
 <div class="demo" role="note">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
-<span><strong>Prototipo dimostrativo.</strong> Usa solo dati di prova. Nessun file viene caricato, nessuna e-mail viene inviata e nessuna verifica viene eseguita; non viene creato alcun account. I dati restano solo in memoria in questa scheda: ricaricando la pagina la bozza si azzera.</span>
+<span><strong>Prototipo dimostrativo.</strong> Usa solo dati di prova. Nessun file viene caricato, nessuna e-mail viene inviata, nessuna verifica e nessun pagamento vengono eseguiti e non viene creato alcun account: accesso e pagamento di Postel sono simulati. La bozza (carrello, codici, dati e stato del percorso) resta in questa scheda del browser anche quando passi dalle pagine di accesso e di pagamento simulate; nessuna password viene salvata. «Ripristina dati demo» nella pagina di accesso demo azzera la bozza.</span>
 </div>
 
 <div class="assist" id="assist-band" role="note" data-testid="band-modalita-assistita" hidden></div>
 
-<ol class="stepper" id="stepper" aria-label="Passi dell'attivazione"></ol>
+<ol class="stepper s5" id="stepper" aria-label="Passi dell'attivazione"></ol>
 
 <div class="layout layout-single" id="activation-layout">
 <div style="min-width:0;display:flex;flex-direction:column;gap:18px">
 
 <!-- PASSO 1: CONFIGURAZIONE -->
 <section class="card panel" id="s1" aria-labelledby="t1">
-<div><h1 id="t1" tabindex="-1">Configura servizi e quantità</h1><p class="lead">Componi la tua offerta: scegli i servizi e le quantità. Il prezzo è calcolato dalla piattaforma come componente variabile, fee di attivazione e canone periodico. Se un servizio ne richiede un altro, lo aggiungiamo noi al carrello.</p></div>
+<div><h1 id="t1" tabindex="-1">Configura servizi e quantità</h1><p class="lead">Componi la tua offerta: scegli i servizi e le quantità. Il prezzo è calcolato dalla piattaforma come componente variabile, fee di attivazione e canone mensile del tenant. Se un servizio ne richiede un altro, lo aggiungiamo noi al carrello.</p></div>
 <div class="selall"><button type="button" class="btn btn-o" id="select-all" aria-describedby="select-all-h" data-testid="button-seleziona-tutto">Seleziona tutto</button><span class="hint" id="select-all-h">Aggiunge ogni servizio con la quantità minima; le quantità già più alte restano invariate.</span></div>
 <div id="cat"></div>
 <div class="discount" id="discount-box" hidden>
@@ -78,11 +78,15 @@
 <div class="actions"><a class="btn btn-o" href="vetrina-V01-catalogo.html">Torna alla vetrina</a><span class="actions-r"><button type="button" class="btn btn-l" id="gen-code">Genera codice di configurazione</button><button type="button" class="btn btn-p btn-lg" id="confirm">Acquista</button></span></div>
 </section>
 
-<!-- PASSO 2: DATI -->
+<!-- PASSO 2: ACCESSO (sistema di accesso di Postel, simulato in V-06) -->
+<section class="card panel" id="sacc" aria-labelledby="ta" hidden></section>
+
+<!-- PASSO 3: DATI -->
 <section class="card panel" id="s2" aria-labelledby="t2" hidden>
 <div><h1 id="t2" tabindex="-1">Dati dell'azienda e del legale rappresentante</h1>
-<p class="lead">Questi dati compaiono nel contratto. Tutti i campi sono obbligatori e vengono controllati mentre li inserisci. In questa fase non è richiesta alcuna identificazione: dopo l'invio verifichiamo la firma del contratto e la sua corrispondenza con i dati inseriti qui.</p></div>
-<div class="info demo-fill" id="demo-fill-box"><span>Prototipo dimostrativo: puoi compilare il modulo con dati fittizi di esempio e proseguire subito al contratto.<span class="demo-fill-ok" id="demo-prefill" role="status" hidden>Dati di esempio inseriti: puoi modificarli oppure continuare con il contratto.</span></span><button type="button" class="btn btn-l" id="demo-fill" data-testid="button-dati-esempio">Compila con dati di esempio</button></div>
+<p class="lead" id="t2-lead">Questi dati compaiono nel contratto. Tutti i campi sono obbligatori e vengono controllati mentre li inserisci. Prima di generare il contratto verifichiamo codice fiscale e partita IVA.</p></div>
+<div class="info" id="acc-info" role="status" hidden></div>
+<div class="info demo-fill" id="demo-fill-box"><span>Prototipo dimostrativo: puoi completare i campi mancanti con dati fittizi di esempio e proseguire al contratto.<span class="demo-fill-ok" id="demo-prefill" role="status" hidden>Dati di esempio inseriti nei campi vuoti: puoi modificarli oppure continuare con il contratto.</span></span><button type="button" class="btn btn-l" id="demo-fill" data-testid="button-dati-esempio">Compila con dati di esempio</button></div>
 <div class="errsum" id="errsum" role="alert" tabindex="-1" hidden></div>
 <form id="f1" novalidate style="display:flex;flex-direction:column;gap:22px">
 <fieldset><legend>Azienda</legend><div class="fgrid">
@@ -91,34 +95,34 @@
 <div class="f"><label for="sdi">Codice destinatario SdI <i aria-hidden="true">*</i></label><input id="sdi" name="sdi" maxlength="7" aria-describedby="sdi-h" required><span class="hint" id="sdi-h">7 caratteri alfanumerici</span><span class="err" id="sdi-e"></span></div>
 <div class="f wide"><label for="sede">Sede legale <i aria-hidden="true">*</i></label><input id="sede" name="sede" autocomplete="street-address" aria-describedby="sede-h" required><span class="hint" id="sede-h">Indirizzo, CAP e comune</span><span class="err" id="sede-e"></span></div>
 <div class="f wide"><label for="pec">PEC aziendale <i aria-hidden="true">*</i></label><input id="pec" name="pec" type="email" required><span class="err" id="pec-e"></span></div>
-</div></fieldset>
+</div>
+<fieldset id="registro" style="margin:14px 0 0;border:0;padding:0;display:flex;flex-direction:column;gap:4px" aria-describedby="registro-h"><legend style="font-size:13px;color:var(--txt2);font-weight:600;margin-bottom:6px">L'azienda è iscritta al Registro delle imprese? <i aria-hidden="true" style="color:var(--err);font-style:normal">*</i></legend>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px"><label class="chk"><input type="radio" name="registro" value="si" id="registro-si"><span>Sì</span></label><label class="chk"><input type="radio" name="registro" value="no" id="registro-no"><span>No</span></label></div>
+<span class="hint" id="registro-h" style="font-size:12px;color:var(--mut)">Serve a scegliere la verifica dopo il caricamento del contratto: visura camerale oppure corrispondenza tra codice fiscale del titolare e partita IVA.</span><span class="err" id="registro-e" style="font-size:12px;color:var(--err);font-weight:600"></span></fieldset>
+</fieldset>
 <fieldset id="fs-lr"><legend>Legale rappresentante</legend><div class="fgrid">
 <div class="f"><label for="nome">Nome <i aria-hidden="true">*</i></label><input id="nome" name="nome" autocomplete="given-name" required><span class="err" id="nome-e"></span></div>
 <div class="f"><label for="cognome">Cognome <i aria-hidden="true">*</i></label><input id="cognome" name="cognome" autocomplete="family-name" required><span class="err" id="cognome-e"></span></div>
 <div class="f"><label for="cf">Codice fiscale <i aria-hidden="true">*</i></label><input id="cf" name="cf" maxlength="16" autocapitalize="characters" aria-describedby="cf-h" required><span class="hint" id="cf-h">16 caratteri: 6 lettere, 2 cifre, 1 lettera, 2 cifre, 1 lettera, 3 cifre, 1 lettera</span><span class="err" id="cf-e"></span></div>
 <div class="f"><label for="tel">Cellulare <i aria-hidden="true">*</i></label><input id="tel" name="tel" type="tel" autocomplete="tel" aria-describedby="tel-h" required><span class="hint" id="tel-h">Da 9 a 15 cifre, prefisso internazionale facoltativo</span><span class="err" id="tel-e"></span></div>
-<div class="f wide"><label for="email">E-mail <i aria-hidden="true">*</i></label><input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-h" required><span class="hint" id="email-h">Qui riceverai la prima fattura e, dopo il pagamento, le credenziali di accesso.</span><span class="err" id="email-e"></span></div>
+<div class="f wide"><label for="email">E-mail <i aria-hidden="true">*</i></label><input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-h" required><span class="hint" id="email-h">Qui riceverai l’esito delle verifiche, la prima fattura e la conferma dell’attivazione.</span><span class="err" id="email-e"></span></div>
 </div></fieldset>
-<fieldset id="fs-pw"><legend>Password del futuro account</legend>
-<p class="muted" style="margin:-4px 0 12px;font-size:13px" id="pw-note">Servirà per accedere all'area clienti dopo l'attivazione. Almeno 10 caratteri, con una lettera maiuscola, una minuscola e un numero. Nel prototipo la password viene solo controllata e poi cancellata dai campi: non viene salvata né inviata.</p>
-<div class="fgrid">
-<div class="f"><label for="pw">Password <i aria-hidden="true">*</i></label><input id="pw" type="password" autocomplete="new-password" aria-describedby="pw-note"><span class="err" id="pw-e"></span></div>
-<div class="f"><label for="pw2">Conferma password <i aria-hidden="true">*</i></label><input id="pw2" type="password" autocomplete="new-password"><span class="err" id="pw2-e"></span></div>
-</div>
-<div class="okbox" id="pw-ok" hidden style="margin-top:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Password valida e confermata. È stata rimossa dai campi per sicurezza; non serve reinserirla, a meno che tu non voglia cambiarla.</span></div>
-</fieldset>
-<div class="actions"><button type="button" class="btn btn-o" data-go="1">Indietro ai servizi</button><button class="btn btn-p btn-lg" type="submit" id="data-submit">Continua con il contratto</button></div>
+<div id="verif-pre" aria-live="polite"></div>
+<div class="actions"><button type="button" class="btn btn-o" data-go="2">Indietro all'accesso</button><button class="btn btn-p btn-lg" type="submit" id="data-submit">Continua con il contratto</button></div>
 </form>
 </section>
 
-<!-- PASSO 3: CONTRATTO -->
+<!-- PASSO 4: CONTRATTO -->
 <section class="card panel" id="s3" aria-labelledby="t3" hidden>
-<div><h1 id="t3" tabindex="-1">Contratto</h1><p class="lead">Scarica il contratto generato con i soli servizi configurati e i tuoi dati, firmalo fuori da questa pagina con il tuo strumento di firma e carica il documento firmato.</p></div>
+<div id="s3-head"><h1 id="t3" tabindex="-1">Contratto</h1><p class="lead">Scarica il contratto generato con i soli servizi configurati e i tuoi dati, firmalo con la firma digitale del legale rappresentante fuori da questa pagina e caricalo come allegato.</p></div>
 <div id="contract"></div>
-<div class="actions"><button type="button" class="btn btn-o" data-go="2" id="back3">Indietro ai dati</button><button type="button" class="btn btn-p btn-lg" id="submit">Invia la richiesta di attivazione</button></div>
+<div class="actions" id="s3-actions"><button type="button" class="btn btn-o" data-go="3" id="back3">Indietro ai dati</button><button type="button" class="btn btn-p btn-lg" id="submit">Invia la richiesta di attivazione</button></div>
 </section>
 
-<!-- STATO FINALE -->
+<!-- PASSO 5: PAGAMENTO (sistema di pagamento di Postel, simulato in V-07) -->
+<section class="card panel" id="spay" aria-labelledby="tp" hidden></section>
+
+<!-- STATO FINALE: pagamento ricevuto -->
 <section class="card panel" id="done" aria-labelledby="t4" hidden></section>
 </div>
 
@@ -126,11 +130,12 @@
 <aside class="card side" aria-labelledby="t-side" id="side" hidden>
 <h2 id="t-side">Il tuo ordine</h2>
 <div class="codebox" id="code-restore">
-<label for="code-in"><strong>Hai già un codice? Inseriscilo</strong></label>
-<div class="coderow"><input id="code-in" autocomplete="off" spellcheck="false" placeholder="Es. DTP-AB12-CD34" aria-describedby="code-in-h code-in-e"><button type="button" class="btn btn-o" id="code-apply">Ripristina la configurazione</button></div>
-<span class="hint" id="code-in-h">Ripristina la configurazione salvata con il codice e riprendi il percorso da qui.</span>
+<label for="code-in"><strong>Hai un codice di configurazione?</strong></label>
+<div class="coderow"><input id="code-in" autocomplete="off" spellcheck="false" placeholder="Es. DTP-AB12-CD34" aria-describedby="code-in-h code-in-e"><button type="button" class="btn btn-o" id="code-apply">Ripristina</button></div>
+<span class="hint" id="code-in-h">Ripristina servizi e quantità salvati con il codice.</span>
 <span class="err" id="code-in-e" role="alert"></span>
 </div>
+<div class="codebox coupon" id="coupon-box"></div>
 <div class="side-body" id="side-body"></div>
 <div class="side-actions" id="side-actions"><button type="button" class="btn btn-p btn-lg" id="side-buy">Acquista</button><button type="button" class="btn btn-l" id="side-gen">Genera codice di configurazione</button></div>
 <div id="code-out" aria-live="polite"></div>
