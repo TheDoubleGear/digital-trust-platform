@@ -47,8 +47,12 @@ a[data-dtp-locked]{opacity:.5;cursor:not-allowed!important;box-shadow:none!impor
 @media (min-width:821px){
   .dtp-client-header nav{flex-wrap:nowrap!important}
   .dtp-client-header nav a{white-space:nowrap}
-  .dtp-client-account [style*="line-height: 1.25"]{max-width:190px;min-width:0}
+  .dtp-client-account [style*="line-height: 1.25"]{max-width:150px;min-width:0}
   .dtp-client-account [style*="line-height: 1.25"]>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Con la voce «Developer portal» del legale rappresentante menu e identità restano su una riga. */
+  .dtp-client-header>div{gap:16px!important}
+  .dtp-client-header .dtp-client-account{gap:10px}
+  .dtp-client-header nav a{padding-left:11px!important;padding-right:11px!important}
 }
 /* Su schermi stretti il gruppo dell'utente occupa una riga: Workspace, identità troncata, Esci. */
 @media (max-width:820px){
