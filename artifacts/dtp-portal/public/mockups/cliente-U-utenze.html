@@ -64,7 +64,6 @@ a{color:#0047BB}a:hover{color:#003A99}
 #app .u-del .err:empty{display:none}
 #app .u-del .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;padding:6px 0}
 #app .u-del .chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--blue);flex:0 0 20px;cursor:pointer}
-#app .u-del .chk.off{color:var(--dis);cursor:not-allowed}#app .u-del .chk.off small{color:var(--mut)}
 #app .u-del .info{padding:12px 14px;border-radius:6px;background:var(--pale);border:1px solid #CFE0FA;color:#0B2A5B;font-size:13px}
 #app .u-del .actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid var(--line2);padding-top:18px}
 @media (max-width:900px){#app .u-del .u-lr{grid-template-columns:1fr}}
@@ -258,8 +257,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 <div><span class="eyebrow">Funzioni attribuite</span>
 <sc-for list="{{nomina.funcs}}" as="fn" hint-placeholder-count="3">
-<sc-if value="{{fn.allowed}}" hint-placeholder-val="{{ true }}"><label class="chk"><input type="checkbox" name="funzione" value="{{fn.id}}" defaultChecked="{{fn.checked}}" onChange="{{nomina.toggleFunc}}">{{fn.label}}</label></sc-if>
-<sc-if value="{{fn.locked}}" hint-placeholder-val="{{ false }}"><label class="chk off"><input type="checkbox" name="funzione" value="{{fn.id}}" disabled><span>{{fn.label}} <small>· non rientra nelle tue funzioni</small></span></label></sc-if>
+<label class="chk"><input type="checkbox" name="funzione" value="{{fn.id}}" defaultChecked="{{fn.checked}}" onChange="{{nomina.toggleFunc}}">{{fn.label}}</label>
 </sc-for>
 <sc-if value="{{nomina.err.funcs}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">{{nomina.err.funcs}}</span></sc-if>
 </div>
@@ -466,7 +464,7 @@ class Component extends DCLogic {
     var short = function (ts) { var s = DLG.full(ts).split(' '); return s[0] + ' ' + s[1]; };
     var openNomina = function (key) {
       self.form = { nome: '', cognome: '', email: '', cf: '', key: key || allowed[0] };
-      self.form.funcs = DLG.funcsFor(P, self.form.key).filter(function (x) { return x.allowed; }).map(function (x) { return x.id; });
+      self.form.funcs = DLG.funcsFor(P, self.form.key).map(function (x) { return x.id; });
       set({ nomina: true, nominaErr: null, editing: null, subOpen: false });
       var first = document.getElementById('nomina-nome'); if (first) first.focus();
     };
@@ -496,7 +494,7 @@ class Component extends DCLogic {
         edit: editRow ? { name: editRow.name, powers: POWERS[k], confirm: function () { DLG.editPowers(P, editRow.id); set({ editing: null }); } } : null
       };
     });
-    /* Finestra «Nomina un delegato»: tipi che chi nomina può nominare; funzioni non oltre le proprie.
+    /* Finestra «Nomina un delegato»: tipi che chi nomina può nominare, con tutte le funzioni proprie del tipo.
        I campi restano in self.form, così sopravvivono ai nuovi render (cambio del tipo, errori). */
     var form = self.form || { nome: '', cognome: '', email: '', cf: '', key: allowed[0], funcs: [] };
     var nErr = st.nominaErr || {};
@@ -507,11 +505,11 @@ class Component extends DCLogic {
         return { key: k, label: DLG.TYPES[k].label, checked: k === form.key,
           pick: function () {
             form.key = k;
-            form.funcs = DLG.funcsFor(P, k).filter(function (x) { return x.allowed; }).map(function (x) { return x.id; });
+            form.funcs = DLG.funcsFor(P, k).map(function (x) { return x.id; });
             set({ nominaErr: null });
           } };
       }),
-      funcs: DLG.funcsFor(P, form.key).map(function (x) { return { id: x.id, label: x.label, allowed: x.allowed, locked: !x.allowed, checked: form.funcs.indexOf(x.id) >= 0 }; }),
+      funcs: DLG.funcsFor(P, form.key).map(function (x) { return { id: x.id, label: x.label, checked: form.funcs.indexOf(x.id) >= 0 }; }),
       input: function (ev) { var t = ev.target; form[t.id.replace('nomina-', '')] = t.value; },
       toggleFunc: function (ev) {
         var id = ev.target.value;

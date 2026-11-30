@@ -51,7 +51,7 @@ test('U-02: un solo legale rappresentante e più delegati per tipo, come nel des
   assert.equal(u.rows('op').length, 2);
   assert.equal(u.rows('tec').length, 1);
   assert.match(u.rows('amm')[1], /Laura Bianchi.*Invito in attesa.*Reinvia l’invito.*Annulla l’invito/);
-  assert.match(u.rows('op')[1], /Marco Rinaldi.*Attivo.*Modifica poteri.*Sostituisci.*Revoca/);
+  assert.match(u.rows('op')[1], /Stefano Galli.*s\.galli@aurora\.example.*Attivo.*Modifica poteri.*Sostituisci.*Revoca/);
   assert.match(u.group('amm').textContent.replace(/\s+/g, ' '), /Delegati amministrativi 2/);
   const t = u.text();
   assert.match(t, /Utenze del portale 6 legale rappresentante e 5 delegati/);
@@ -111,7 +111,7 @@ test('U-02: nomina con controlli formali, invito in attesa nel gruppo e registro
   assert.match(again.text(), /Paolo Ferretti ha annullato l’invito a Sara Neri \(delegato operativo\)/);
 });
 
-test('U-02: tipo senza delegati e funzioni attribuite non oltre quelle di chi nomina', () => {
+test('U-02: tipo senza delegati; chi può nominare un tipo gli attribuisce tutte le sue funzioni', () => {
   const { D } = core();
   assert.ok(D.cancel('lr', 'lb') && D.cancel('lr', 'lb') === false);
   const stored = JSON.stringify({ list: D.list().filter(x => x.key !== 'tec'), events: [] });
@@ -120,9 +120,13 @@ test('U-02: tipo senza delegati e funzioni attribuite non oltre quelle di chi no
   assert.equal(u.buttons('Nomina delegato tecnico', u.group('tec')).length, 1);
   u.click('Nomina delegato tecnico', u.group('tec'));
   const funcs = [...u.w.document.querySelectorAll('input[name="funzione"]')];
-  assert.deepEqual(funcs.map(i => [i.value, i.disabled]), [['api', true], ['consumi', false]], 'il delegato operativo non attribuisce il developer portal');
+  assert.deepEqual(funcs.map(i => [i.value, i.disabled, i.checked]), [['api', false, true], ['consumi', false, true]], 'il delegato operativo attribuisce anche il developer portal');
+  assert.doesNotMatch(u.text(), /non rientra nelle tue funzioni/);
   assert.equal(D.validate('op', { key: 'amm', nome: 'A', cognome: 'B', email: 'a@b.it', cf: 'NRESRA90A41F205Z', funcs: ['acquisti'] }).key !== undefined, true, 'il DO non nomina amministrativi');
-  assert.ok(D.validate('op', { key: 'tec', nome: 'A', cognome: 'B', email: 'a@b.it', cf: 'NRESRA90A41F205Z', funcs: ['api'] }).funcs, 'funzione non sua: nessuna funzione valida');
+  assert.equal(D.validate('op', { key: 'tec', nome: 'A', cognome: 'B', email: 'a@b.it', cf: 'NRESRA90A41F205Z', funcs: ['api'] }).funcs, undefined, 'il DO attribuisce il developer portal');
+  const da = D.nominate('amm', { key: 'op', ...sara, funcs: ['journey', 'consumi', 'nomina-tec'] });
+  assert.equal(da.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(da.delegate.funcs)), ['journey', 'consumi', 'nomina-tec'], 'il DA attribuisce servizi e journey a un operativo');
   assert.equal(D.nominate('amm', { key: 'amm', ...sara, funcs: ['acquisti'] }).ok, false, 'il DA non nomina amministrativi');
 });
 
@@ -133,14 +137,14 @@ test('«Ripristina dati demo» riporta i delegati a quelli di esempio', () => {
   A.resetDemoData();
   assert.equal(local.getItem(KEY), null);
   D._reload();
-  assert.deepEqual(JSON.parse(JSON.stringify(D.list().map(x => [x.id, x.key, x.state]))), [['gm', 'amm', 'active'], ['lb', 'amm', 'invited'], ['ds', 'op', 'active'], ['mr', 'op', 'active'], ['ac', 'tec', 'active']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(D.list().map(x => [x.id, x.key, x.state]))), [['gm', 'amm', 'active'], ['lb', 'amm', 'invited'], ['ds', 'op', 'active'], ['sg', 'op', 'active'], ['ac', 'tec', 'active']]);
   assert.ok(A.DEMO_DATA_KEYS.includes(KEY));
 });
 
 test('M1-07: destinatari degli avvisi per persona, raggruppati per tipo, solo consumi per gli operativi', () => {
   const m = openPage(M1, 'lr');
   const groups = [...m.app.querySelectorAll('ul[aria-label^="Destinatari: "]')].map(ul => [ul.getAttribute('aria-label').slice(13), [...ul.querySelectorAll('strong')].map(s => s.textContent)]);
-  assert.deepEqual(groups, [['Legale rappresentante', ['Paolo Ferretti']], ['Delegati amministrativi', ['Giulia Marchetti']], ['Delegati operativi', ['Davide Sala', 'Marco Rinaldi']]]);
+  assert.deepEqual(groups, [['Legale rappresentante', ['Paolo Ferretti']], ['Delegati amministrativi', ['Giulia Marchetti']], ['Delegati operativi', ['Davide Sala', 'Stefano Galli']]]);
   for (const li of m.app.querySelectorAll('ul[aria-label="Destinatari: Delegati operativi"] li')) assert.match(li.textContent, /solo avvisi sui consumi/);
   assert.doesNotMatch(m.text(), /Laura Bianchi/, 'gli inviti in attesa non ricevono avvisi');
 });

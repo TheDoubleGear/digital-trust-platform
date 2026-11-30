@@ -22,16 +22,12 @@
   };
   /* Tipi che ciascun ruolo può nominare e di cui può modificare i poteri. */
   var CAN = { lr: ['amm', 'op', 'tec'], amm: ['op', 'tec'], op: ['tec'] };
-  /* Funzioni attribuibili per tipo di delega. */
+  /* Funzioni attribuibili per tipo di delega. Chi può nominare un tipo (deleghe gerarchiche) gli attribuisce tutte
+     le funzioni proprie di quel tipo. Un eventuale limite «non oltre le proprie funzioni» è [DA DEFINIRE]. */
   var FUNCS = {
     amm: [['acquisti', 'Acquisti, upgrade e modifiche dell’offerta'], ['soglie', 'Soglie e destinatari delle notifiche'], ['fatture', 'Consumi, fatture e pagamenti']],
     op: [['journey', 'Configurazione di servizi e journey'], ['consumi', 'Consumi in quantità'], ['nomina-tec', 'Nomina e modifica dei poteri dei delegati tecnici']],
     tec: [['api', 'Developer portal: API, SDK, sandbox, collaudo'], ['consumi', 'Consumi in quantità']]
-  };
-  /* Funzioni di chi nomina: non si attribuiscono funzioni oltre le proprie. Il legale rappresentante le ha tutte. */
-  var OWN = {
-    amm: ['acquisti', 'soglie', 'fatture', 'consumi', 'nomina-tec'],
-    op: ['journey', 'consumi', 'nomina-tec']
   };
   var PEOPLE = {
     lr: { name: 'Paolo Ferretti' },
@@ -51,7 +47,7 @@
         nominated: at(2026, 11, 28, 10, 20), invited: at(2026, 11, 28, 10, 20), by: 'Paolo Ferretti' },
       { id: 'ds', key: 'op', nome: 'Davide', cognome: 'Sala', email: 'd.sala@aurora.example', state: 'active', g: 'm',
         nominated: at(2026, 3, 2, 12, 0), act: 'atto firmato il 2 mar, accettato il 3 mar', last: 'ieri' },
-      { id: 'mr', key: 'op', nome: 'Marco', cognome: 'Rinaldi', email: 'm.rinaldi@aurora.example', state: 'active', g: 'm',
+      { id: 'sg', key: 'op', nome: 'Stefano', cognome: 'Galli', email: 's.galli@aurora.example', state: 'active', g: 'm',
         nominated: at(2026, 9, 14, 11, 0), act: 'atto firmato il 14 set, accettato il 15 set', last: '26 nov 2026' },
       { id: 'ac', key: 'tec', nome: 'Andrea', cognome: 'Colombo', email: 'a.colombo@aurora.example', state: 'active', g: 'm',
         nominated: at(2026, 3, 10, 10, 15), act: 'atto firmato il 10 mar, accettato l’11 mar', last: 'oggi' }
@@ -60,8 +56,8 @@
   /* Attività di esempio legate ai delegati, per il registro di U. */
   var BASE_EVENTS = [
     { ts: at(2026, 11, 28, 10, 20), who: 'Paolo Ferretti', what: 'ha nominato Laura Bianchi delegato amministrativo e inviato l’invito' },
-    { ts: at(2026, 9, 15, 9, 30), who: 'Marco Rinaldi', what: 'ha firmato l’accettazione della delega operativa' },
-    { ts: at(2026, 9, 14, 11, 0), who: 'Paolo Ferretti', what: 'ha nominato Marco Rinaldi delegato operativo' }
+    { ts: at(2026, 9, 15, 9, 30), who: 'Stefano Galli', what: 'ha firmato l’accettazione della delega operativa' },
+    { ts: at(2026, 9, 14, 11, 0), who: 'Paolo Ferretti', what: 'ha nominato Stefano Galli delegato operativo' }
   ];
 
   function storage() {
@@ -92,11 +88,12 @@
   function events() { return BASE_EVENTS.concat(copy(load().events)); }
   function canNominate(role, key) { return (CAN[role] || []).indexOf(key) >= 0; }
   function nominable(role) { return (CAN[role] || []).slice(); }
-  /* Funzioni del tipo di delega, con l'indicazione di quelle che chi nomina può attribuire. */
+  /* Funzioni del tipo di delega che chi può nominare quel tipo attribuisce. */
   function funcsFor(role, key) {
-    var own = role === 'lr' ? null : (OWN[role] || []);
-    return (FUNCS[key] || []).map(function (f) { return { id: f[0], label: f[1], allowed: !own || own.indexOf(f[0]) >= 0 }; });
+    if (!canNominate(role, key)) return [];
+    return (FUNCS[key] || []).map(function (f) { return { id: f[0], label: f[1] }; });
   }
+  function funcIds(role, key) { return funcsFor(role, key).map(function (f) { return f.id; }); }
 
   /* Controlli formali della nomina. Restituisce un oggetto con un messaggio per ogni campo non valido. */
   var CF = /^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/;
@@ -112,7 +109,7 @@
     if (!cf) err.cf = 'Inserisci il codice fiscale.';
     else if (!CF.test(cf)) err.cf = 'Il codice fiscale deve avere 16 caratteri nel formato corretto, ad esempio RSSMRA80A01H501U.';
     if (!err.key) {
-      var allowed = funcsFor(role, key).filter(function (f) { return f.allowed; }).map(function (f) { return f.id; });
+      var allowed = funcIds(role, key);
       var funcs = (o.funcs || []).filter(function (f) { return allowed.indexOf(f) >= 0; });
       if (!funcs.length) err.funcs = 'Seleziona almeno una funzione da attribuire.';
     }
@@ -124,7 +121,7 @@
     var err = validate(role, o);
     if (Object.keys(err).length) return { ok: false, errors: err };
     var cur = load(), ts = now || Date.now();
-    var allowed = funcsFor(role, o.key).filter(function (f) { return f.allowed; }).map(function (f) { return f.id; });
+    var allowed = funcIds(role, o.key);
     var d = { id: 'n' + ts.toString(36) + cur.list.length, key: o.key, nome: str(o.nome), cognome: str(o.cognome), email: str(o.email).toLowerCase(),
       cf: str(o.cf).toUpperCase(), state: 'invited', nominated: ts, invited: ts, by: PEOPLE[role].name,
       funcs: (o.funcs || []).filter(function (f) { return allowed.indexOf(f) >= 0; }) };
