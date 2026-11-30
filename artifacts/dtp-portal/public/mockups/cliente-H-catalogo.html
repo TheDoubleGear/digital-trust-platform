@@ -17,6 +17,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <script src="dtp-auth.js"></script>
 <script src="dtp-catalogo.js"></script>
 <script src="dtp-modifiche.js"></script>
+<script src="dtp-pagamenti.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -94,6 +95,13 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-if>
 
 <section aria-label="Avvisi" style="display: flex; flex-direction: column; gap: 10px">
+<div class="dtp-demo-switch" role="group" aria-label="Vista dimostrativa dello stato dei pagamenti"><span>Vista dimostrativa · stato dei pagamenti:</span>
+<sc-for list="{{pay.states}}" as="ps" hint-placeholder-count="6"><button type="button" aria-pressed="{{ps.pressed}}" onClick="{{ps.pick}}" data-stato="{{ps.key}}">{{ps.label}}</button></sc-for>
+</div>
+<sc-if value="{{pay.notice}}" hint-placeholder-val="{{ true }}">
+<div class="notice {{pay.notice.cls}}" role="status" data-testid="notice-pagamento"><span class="ic" aria-hidden="true">{{pay.notice.ic}}</span><div class="b"><strong>{{pay.notice.title}}</strong><p>{{pay.notice.text}}</p>
+<div class="acts"><sc-if value="{{pay.notice.pay}}" hint-placeholder-val="{{ true }}"><a class="nbtn p" href="{{pay.href}}" onClick="{{pay.now}}">Paga ora</a></sc-if><sc-if value="{{pay.notice.iban}}" hint-placeholder-val="{{ true }}"><a class="nbtn" href="cliente-M4-fatture.html#iban">Vedi IBAN e causale</a></sc-if></div></div></div>
+</sc-if>
 <sc-for list="{{alerts}}" as="a" hint-placeholder-count="2">
 <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 6px; background: {{a.bg}}; border: 1px solid {{a.border}}">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{a.fg}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
@@ -117,7 +125,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span style="font-size: 13px; color: #4D5762">01 mar 2026 → 28 feb 2027 · contratto DTP-2026-0418</span>
 </div>
 <sc-if value="{{f.money}}" hint-placeholder-val="{{ true }}">
-<div style="text-align: right"><div style="font-size: 18px; font-weight: 600">{{contractValue}} / anno</div><div style="font-size: 12px; color: #4D5762">valore del contratto · canone periodico e componente variabile</div></div>
+<div style="text-align: right"><div style="font-size: 18px; font-weight: 600">{{contractValue}} / anno</div><div style="font-size: 12px; color: #4D5762">valore del contratto · canone mensile del tenant e componente variabile</div></div>
 </sc-if>
 </div>
 <p style="margin: 0; font-size: 13px; color: #4D5762">Ogni aumento di quantità o variazione dei servizi è un upgrade o una modifica dell'offerta e del contratto.</p>
@@ -434,7 +442,7 @@ class Component extends DCLogic {
     var decorrenza = 'dalla firma, dopo la verifica automatica, fino al 28 feb 2027';
     var summary = money ? [
       { k: 'Componente variabile', v: eur(before.variabile) + ' → ' + eur(after.variabile) },
-      { k: 'Canone periodico', v: eur(after.canone) + ' · invariato · [DA DEFINIRE]' },
+      { k: 'Canone mensile del tenant', v: eur(after.canone) + ' · invariato · [DA DEFINIRE]' },
       { k: 'Nuovo valore del contratto', v: eur(after.totale) + ' / anno' },
       { k: 'Decorrenza', v: decorrenza }
     ] : [{ k: 'Decorrenza', v: decorrenza }];
@@ -503,7 +511,16 @@ class Component extends DCLogic {
       { kind: 'Rinnovo', what: 'Decidi sul rinnovo del contratto entro il 30 nov 2026', meta: 'scadenza 28 feb 2027 · overage previsto con le quantità attuali ' + eur(ovTot), btn: 'Vedi le proposte di upgrade', act: function () { set({ tab: 'on', fam: 'all' }); var c = document.getElementById('catalogo'); if (c) c.scrollIntoView({ behavior: 'smooth' }); } },
       { kind: 'Condizioni', what: 'Nuove condizioni generali in vigore dal 1 dic 2026', meta: 'da accettare prima della prossima modifica dell’offerta', btn: 'Leggi e accetta', act: function () {} }
     ]);
-    return { navTec: P === 'lr',
+    return { pay: (function () {
+      /* H-02: avvisi di pagamento (dtp-pagamenti.js). Chi non vede importi (delegato operativo) vede solo la sospensione, senza importi né pagamento. */
+      var PG = window.DTPPagamenti, INV = PG.INVOICE, money = P !== 'op', st0 = PG.effectiveState(), amount = DTP.eur(DTP.esempio.overageOra());
+      var shown = money || st0 === 'sospeso' ? PG.notice(st0, { amount: money ? amount : null, money: money && !PG.isPaid(INV.num) }) : null;
+      return {
+        states: PG.STATES.map(function (x) { return { key: x.key, label: x.label, pressed: x.key === st0, pick: function () { PG.setState(x.key); self.setState({}); } }; }),
+        notice: shown, href: 'vetrina-V07-pagamento-postel.html?fattura=' + INV.num,
+        now: function () { PG.startPayment({ num: INV.num, totale: DTP.esempio.overageOra(), titolare: WHO[P].name, ritorno: 'cliente-H-catalogo.html' }); }
+      };
+    })(), navTec: P === 'lr',
       who: WHO[P],
       svcCount: CFG.length, contractValue: eur(E.contratto().totale),
       f: { buy: buy, noBuy: !buy, money: money, lr: P === 'lr' },

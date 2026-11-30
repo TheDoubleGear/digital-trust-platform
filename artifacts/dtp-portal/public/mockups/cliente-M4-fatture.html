@@ -16,6 +16,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <link rel="stylesheet" href="dtp-auth.css">
 <script src="dtp-auth.js"></script>
 <script src="dtp-catalogo.js"></script>
+<script src="dtp-pagamenti.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -82,17 +83,37 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div class="dtp-hero" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Fatture</h1>
-<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">Contratto DTP-2026-0418 · fee di attivazione, canone periodico, componente variabile a trimestri anticipati e overage a fine mese</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">Contratto DTP-2026-0418 · fee di attivazione, canone mensile del tenant, componente variabile a trimestri anticipati e overage a fine mese</p>
 </div>
 <button class="dtp-btn dtp-btn-o" type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #1A1C1E; cursor: pointer">Scarica tutte (ZIP)</button>
 </div>
+
+<div class="dtp-demo-switch" role="group" aria-label="Vista dimostrativa dello stato dei pagamenti"><span>Vista dimostrativa · stato dei pagamenti:</span>
+<sc-for list="{{payStates}}" as="ps" hint-placeholder-count="6"><button type="button" aria-pressed="{{ps.pressed}}" onClick="{{ps.pick}}" data-stato="{{ps.key}}">{{ps.label}}</button></sc-for>
+</div>
+<sc-if value="{{notice}}" hint-placeholder-val="{{ true }}">
+<div class="notice {{notice.cls}}" role="status" data-testid="notice-pagamento"><span class="ic" aria-hidden="true">{{notice.ic}}</span><div class="b"><strong>{{notice.title}}</strong><p>{{notice.text}}</p>
+<div class="acts"><sc-if value="{{notice.pay}}" hint-placeholder-val="{{ true }}"><a class="nbtn p" href="{{payHref}}" onClick="{{payNow}}">Paga ora</a></sc-if><sc-if value="{{notice.iban}}" hint-placeholder-val="{{ true }}"><button type="button" class="nbtn" onClick="{{toggleIban}}" aria-expanded="{{ibanOpen}}">Vedi IBAN e causale</button></sc-if></div></div></div>
+</sc-if>
+<sc-if value="{{ibanOpen}}" hint-placeholder-val="{{ false }}">
+<section class="dtp-card" aria-labelledby="titolo-iban" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div><h2 id="titolo-iban" style="margin: 0; font-size: 18px; font-weight: 600">Coordinate per il bonifico · {{bank.num}}</h2><p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Usa esattamente questa causale: ci permette di collegare il pagamento alla fattura. Nessun addebito automatico.</p></div>
+<dl class="iban" data-testid="iban">
+<div><dt>Beneficiario</dt><dd>{{bank.beneficiario}}</dd><span></span></div>
+<div><dt>IBAN</dt><dd class="mono">{{bank.iban}}</dd><button type="button" onClick="{{bank.copyIban}}">Copia</button></div>
+<div><dt>Causale</dt><dd class="mono">{{bank.causale}}</dd><button type="button" onClick="{{bank.copyCausale}}">Copia</button></div>
+<div><dt>Importo</dt><dd>{{bank.importo}}</dd><button type="button" onClick="{{bank.copyImporto}}">Copia</button></div>
+</dl>
+<div><button class="dtp-btn dtp-btn-o" type="button" onClick="{{toggleIban}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Chiudi</button></div>
+</section>
+</sc-if>
 
 <form aria-label="Filtri" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Periodo
 <select style="min-height: 44px; min-width: 210px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Periodo contrattuale</option><option>Anno 2026</option><option>Ultimo trimestre</option></select>
 </label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Tipo
-<select style="min-height: 44px; min-width: 170px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutti</option><option>Fee di attivazione</option><option>Canone periodico</option><option>Componente variabile</option><option>Overage</option></select>
+<select style="min-height: 44px; min-width: 170px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutti</option><option>Fee di attivazione</option><option>Canone mensile del tenant</option><option>Componente variabile</option><option>Overage</option></select>
 </label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Stato
 <select style="min-height: 44px; min-width: 170px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutti</option><option>Pagata</option><option>Da pagare</option><option>Scaduta</option><option>In emissione</option></select>
@@ -137,7 +158,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span role="cell" style="padding: 6px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
 <sc-if value="{{i.hasDocs}}" hint-placeholder-val="{{ true }}"><a href="#pdf" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 8px 0">PDF</a><a href="#xml" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 8px 0">XML</a></sc-if>
 <sc-if value="{{i.noDocs}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #4D5762; padding: 8px 0">non ancora emessa</span></sc-if>
-<sc-if value="{{i.hasAct}}" hint-placeholder-val="{{ false }}"><button class="dtp-btn dtp-btn-p" type="button" onClick="{{i.act}}" style="min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{i.actLabel}}</button></sc-if>
+<sc-if value="{{i.open}}" hint-placeholder-val="{{ false }}"><a class="dtp-btn dtp-btn-p" href="{{payHref}}" onClick="{{payNow}}" data-testid="link-paga-ora" style="min-height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; border: 0; background: #0047BB; color: #FFFFFF">Paga ora</a><button class="dtp-btn dtp-btn-o" type="button" onClick="{{toggleIban}}" aria-expanded="{{ibanOpen}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; border: 1px solid #B8C2CF; background: #FFFFFF; color: #1A1C1E">Vedi IBAN e causale</button></sc-if><sc-if value="{{i.canAck}}" hint-placeholder-val="{{ false }}"><button class="dtp-btn dtp-btn-o" type="button" onClick="{{i.ack}}" title="Presa visione: non blocca il pagamento" style="min-height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; border: 1px solid #B8C2CF; background: #FFFFFF; color: #1A1C1E">Approva (presa visione)</button></sc-if>
 </span>
 </div>
 </sc-for>
@@ -148,17 +169,17 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-pagamento" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h2 id="titolo-pagamento" style="margin: 0; font-size: 18px; font-weight: 600">Pagamenti e solleciti</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Nessun addebito automatico: ogni fattura si approva e si paga dopo l'emissione, anche per il primo contratto, i rinnovi e gli upgrade.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Nessun addebito automatico: ogni fattura si paga con «Paga ora» o con bonifico, anche per il primo contratto, i rinnovi e gli upgrade. L'approvazione della fattura è una presa visione e non blocca il pagamento.</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
 <div style="border: 1px solid #D9E1EC; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600">Metodi di pagamento</span>
-<span style="font-size: 13px; color: #3A424C; line-height: 1.5">Pagamento online con carta, singolo per fattura, oppure bonifico sull'IBAN indicato in fattura ([IBAN POSTEL]) con il numero fattura in causale.</span>
+<span style="font-size: 13px; color: #3A424C; line-height: 1.5">«Paga ora» con il sistema di pagamento di Postel, oppure bonifico con l'IBAN e la causale di «Vedi IBAN e causale» ([IBAN POSTEL]).</span>
 </div>
 <div style="border: 1px solid #D9E1EC; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600">Solleciti</span>
 <span style="font-size: 13px; color: #3A424C; line-height: 1.5">{{reminder}}</span>
-<span style="font-size: 12px; color: #4D5762">Regole di sollecito: [DA DEFINIRE]</span>
+<span style="font-size: 12px; color: #4D5762">Solleciti a 7, 15 e 30 giorni dalla scadenza e sospensione del tenant a 45 giorni (valori d'esempio). Ogni sollecito è comunicato anche al commerciale e al controllo di gestione.</span>
 </div>
 <div style="border: 1px solid #D9E1EC; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600">Ricevute</span>
@@ -317,7 +338,9 @@ class Component extends DCLogic {
       op: { name: 'Davide Sala', role: 'Delegato operativo', ini: 'DS' }
     };
     var money = P !== 'op';
-    var approved = !!st.approved, paid = !!st.paid;
+    var PG = window.DTPPagamenti, INV = PG.INVOICE;
+    var approved = !!st.approved, paid = PG.isPaid(INV.num);
+    var payState = PG.effectiveState();
     var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio servizio', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
     if (money) { tabsRaw.push(['Fatture', 'cliente-M4-fatture.html']); tabsRaw.push(['Contratto', 'cliente-M5-contratto.html']); }
     var subtabs = tabsRaw.map(function (t, i) {
@@ -328,28 +351,48 @@ class Component extends DCLogic {
     var D = window.DTP, E = D.esempio, ctr = E.contratto(), trim = E.trimestre(), ovNow = E.overageOra();
     var tiles = [
       { label: 'Fatturato nel periodo', value: D.eur(ctr.canone + 3 * trim + ovNow), sub: '1 fattura di canone, 3 di componente variabile e 1 di overage', color: '#1A1C1E' },
-      { label: 'Da pagare', value: paid ? '€ 0' : D.eur(ovNow), sub: paid ? 'pagamento ricevuto, in riconciliazione' : 'overage di ottobre · scadenza 30 nov 2026', color: paid ? '#1A6B4A' : '#B03A0B' },
+      { label: 'Da pagare', value: paid ? '€ 0' : D.eur(ovNow), sub: paid ? 'pagamento ricevuto, in riconciliazione' : 'overage di ottobre · ' + (PG.invoiceState(payState) ? PG.invoiceState(payState).label.toLowerCase() : 'scadenza 30 nov 2026'), color: paid ? '#1A6B4A' : '#B03A0B' },
       { label: 'In emissione', value: D.eur(E.upgradeInCorsoPrezzo()), sub: 'upgrade +500 Nuovi Certificati FEA', color: '#855800' },
       { label: 'Prossima fattura di componente variabile', value: '1 dic 2026', sub: D.eur(trim) + ' · 4° trimestre (dic–feb)', color: '#1A1C1E' }
     ];
-    var IS = { paid: ['Pagata', '#E3F3EA', '#1A6B4A'], soon: ['In emissione', '#FDF1D6', '#855800'], topay: ['Da approvare', '#FDE7DC', '#B03A0B'], approved: ['Approvata, da pagare', '#FDF1D6', '#855800'], recon: ['Pagata · in riconciliazione', '#E5EFFF', '#0047BB'] };
+    var IS = { paid: ['Pagata', '#E3F3EA', '#1A6B4A'], soon: ['In emissione', '#FDF1D6', '#855800'], topay: ['Da pagare', '#FDE7DC', '#B03A0B'], approved: ['Presa visione · da pagare', '#FDF1D6', '#855800'], recon: ['Pagata · in riconciliazione', '#E5EFFF', '#0047BB'] };
     var invoices = [
       ['FT-2026-11012', '2 nov 2026', 'Overage', 'Overage ottobre: Nuovi Certificati FEA, 140 unità × € 3,00', D.eur(ovNow), '30 nov 2026', paid ? 'recon' : (approved ? 'approved' : 'topay'), true],
       ['—', 'all’attivazione', 'Componente variabile', 'Upgrade +500 Nuovi Certificati FEA (ORD-2026-1187)', D.eur(E.upgradeInCorsoPrezzo()), '30 gg data fattura', 'soon', false],
       ['FT-2026-09044', '1 set 2026', 'Componente variabile', 'Componente variabile · 3° trimestre (set–nov)', D.eur(trim), '30 set 2026', 'paid', true],
       ['FT-2026-06071', '1 giu 2026', 'Componente variabile', 'Componente variabile · 2° trimestre (giu–ago)', D.eur(trim), '30 giu 2026', 'paid', true],
       ['FT-2026-03182', '1 mar 2026', 'Componente variabile', 'Componente variabile · 1° trimestre (mar–mag)', D.eur(trim), '31 mar 2026', 'paid', true],
-      ['FT-2026-03181', '1 mar 2026', 'Canone periodico', 'Canone periodico · contratto 2026/27 · periodicità ' + D.periodicita, D.eur(ctr.canone), '31 mar 2026', 'paid', true]
-    ].map(function (r) { var s = IS[r[6]], k = r[6]; return { num: r[0], date: r[1], type: r[2], desc: r[3], amount: r[4], due: r[5], state: s[0], bg: s[1], fg: s[2], hasDocs: r[7], noDocs: !r[7],
-      sdi: r[7] ? 'Consegnata' : '—', sdiFg: r[7] ? '#1A6B4A' : '#4D5762',
-      hasAct: k === 'topay' || k === 'approved', actLabel: k === 'topay' ? 'Approva' : 'Paga',
-      act: function () { if (k === 'topay') self.setState({ approved: true }); else self.setState({ paid: true }); } }; });
+      ['FT-2026-03181', '1 mar 2026', 'Canone mensile del tenant', 'Canone mensile del tenant · contratto 2026/27', D.eur(ctr.canone), '31 mar 2026', 'paid', true]
+    ].map(function (r) {
+      var s = IS[r[6]], k = r[6], open = k === 'topay' || k === 'approved', over = open && PG.invoiceState(payState);
+      if (over) s = [over.label + (approved ? ' · presa visione' : ''), over.bg, over.fg];
+      return { num: r[0], date: r[1], type: r[2], desc: r[3], amount: r[4], due: r[5], state: s[0], bg: s[1], fg: s[2], hasDocs: r[7], noDocs: !r[7],
+        sdi: r[7] ? 'Consegnata' : '—', sdiFg: r[7] ? '#1A6B4A' : '#4D5762',
+        /* Fattura aperta: «Paga ora» e bonifico sempre disponibili; l'approvazione è una presa visione facoltativa. */
+        open: open, canAck: k === 'topay', ack: function () { self.setState({ approved: true }); } };
+    });
+    var copy = function (v) { return function (ev) { var b = ev.currentTarget, fail = function () { b.textContent = 'Non riuscita'; }; try { navigator.clipboard.writeText(v).then(function () { b.textContent = 'Copiato'; }, fail); } catch (x) { fail(); } }; };
+    var bank = PG.iban(INV.num, D.eur(ovNow));
+    bank.num = INV.num; bank.copyIban = copy(bank.iban); bank.copyCausale = copy(bank.causale); bank.copyImporto = copy(bank.importo);
+    var payStates = PG.STATES.map(function (x) { return { key: x.key, label: x.label, pressed: x.key === payState, pick: function () { PG.setState(x.key); self.setState({}); } }; });
+    var REM = {
+      regola: paid ? 'Nessun sollecito: tutte le fatture emesse risultano pagate.' : 'Nessun sollecito aperto.',
+      scadenza: 'Nessun sollecito aperto. La fattura ' + INV.num + ' scade il ' + INV.dueShort + '.',
+      s1: '1° sollecito inviato per la fattura ' + INV.num + ', scaduta da 7 giorni (valore d\'esempio).',
+      s2: '2° sollecito inviato per la fattura ' + INV.num + ', scaduta da 15 giorni (valore d\'esempio).',
+      s3: '3° sollecito inviato per la fattura ' + INV.num + ': sospensione dei servizi dal ' + PG.SUSPEND_DATE + ' senza pagamento.',
+      sospeso: 'Tenant sospeso dal ' + PG.SUSPEND_DATE + ' fino al pagamento della fattura ' + INV.num + '.'
+    };
     var n = function (x) { return x ? x.toLocaleString('it-IT') : '—'; };
     var eur = function (x) { return x ? '€ ' + x.toLocaleString('it-IT') : '—'; };
     var overage = E.overage().slice().sort(function (a, b) { return b.fineEur - a.fineEur; }).map(function (o) {
       return { name: o.name, price: '€ ' + o.unit.toLocaleString('it-IT', { minimumFractionDigits: 2 }), now: n(o.ora), nowEur: o.oraEur ? D.eur(o.oraEur) : '—', fc: n(o.fine), fcEur: o.fineEur ? D.eur(o.fineEur) : '—', fcColor: o.fineEur >= 1000 ? '#B03A0B' : '#1A1C1E' };
     });
-    return { navTec: P === 'lr', reminder: paid ? 'Nessun sollecito: tutte le fatture emesse risultano pagate.' : 'Nessun sollecito aperto. La fattura FT-2026-11012 scade il 30 nov 2026.', receipts: (paid ? [{ label: 'Ricevuta FT-2026-11012 · oggi' }] : []).concat([{ label: 'Ricevuta FT-2026-09044 · 28 set 2026' }, { label: 'Ricevuta FT-2026-06071 · 27 giu 2026' }, { label: 'Ricevuta FT-2026-03182 · 29 mar 2026' }, { label: 'Ricevuta FT-2026-03181 · 29 mar 2026' }]), who: WHO[P], subtabs: subtabs, money: money, noMoney: !money, tiles: tiles, invoices: invoices, overage: overage, ovNow: D.eur(ovNow), ovEnd: D.eur(E.overageTotale()) };
+    return { navTec: P === 'lr', reminder: REM[payState], payStates: payStates, notice: PG.notice(payState, { amount: D.eur(ovNow), money: !paid }), bank: bank,
+      ibanOpen: (st.iban === undefined ? window.location.hash === '#iban' : !!st.iban) && !paid, toggleIban: function () { self.setState({ iban: !(st.iban === undefined ? window.location.hash === '#iban' : st.iban) }); },
+      payHref: 'vetrina-V07-pagamento-postel.html?fattura=' + INV.num,
+      payNow: function () { PG.startPayment({ num: INV.num, totale: ovNow, titolare: WHO[P].name, ritorno: 'cliente-M4-fatture.html' }); },
+      receipts: (paid ? [{ label: 'Ricevuta FT-2026-11012 · oggi' }] : []).concat([{ label: 'Ricevuta FT-2026-09044 · 28 set 2026' }, { label: 'Ricevuta FT-2026-06071 · 27 giu 2026' }, { label: 'Ricevuta FT-2026-03182 · 29 mar 2026' }, { label: 'Ricevuta FT-2026-03181 · 29 mar 2026' }]), who: WHO[P], subtabs: subtabs, money: money, noMoney: !money, tiles: tiles, invoices: invoices, overage: overage, ovNow: D.eur(ovNow), ovEnd: D.eur(E.overageTotale()) };
   }
 }
 

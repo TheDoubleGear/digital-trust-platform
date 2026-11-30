@@ -64,7 +64,7 @@
     '<li><span>Quantità acquistabili</span><strong>multipli di ' + D.num(s.step) + ' unità</strong></li>' +
     '<li><span>Componente variabile alla quantità minima</span><strong class="nw">' + D.eur(minPrice.variabile) + '</strong></li>' +
     '<li><span>Fee di attivazione</span><strong>[DA DEFINIRE]</strong></li>' +
-    '<li><span>Canone periodico</span><strong>[DA DEFINIRE] · periodicità ' + e(D.periodicita) + '</strong></li>' +
+    '<li><span>Canone mensile del tenant</span><strong>[DA DEFINIRE]</strong></li>' +
     '<li><span>Oltre la quantità configurata</span><strong>overage al prezzo unitario di listino</strong></li>' +
     '<li><span>Durata</span><strong>12 mesi dall\'attivazione, rinnovo non tacito</strong></li>' +
     '</ul>';

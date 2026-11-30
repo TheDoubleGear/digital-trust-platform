@@ -13,8 +13,8 @@
   /* Dati dimostrativi condivisi tra le pagine: richieste di modifica (dtp-modifiche.js), codici di configurazione
      e codici sconto (V-02), cambio del legale rappresentante (dtp-subentro.js) e delegati nominati in U (dtp-deleghe.js). */
   var DEMO_DATA_KEYS = ['dtp-demo-modifiche', 'dtp-demo-config-codes', 'dtp-demo-discount-codes', 'dtp-demo-subentro', 'dtp-demo-deleghe'];
-  /* Bozza del percorso di attivazione V-02 e account simulato del sistema di accesso di Postel (V-06), in sessionStorage. */
-  var DEMO_SESSION_KEYS = ['dtp-demo-v02-bozza', 'dtp-demo-account'];
+  /* Bozza del percorso di attivazione V-02, account simulato (V-06), pagamento di una fattura con «Paga ora» e stato dimostrativo dei pagamenti (dtp-pagamenti.js), in sessionStorage. */
+  var DEMO_SESSION_KEYS = ['dtp-demo-v02-bozza', 'dtp-demo-account', 'dtp-demo-pagamento-fattura', 'dtp-demo-stato-pagamenti'];
   var FLASH_KEY = 'dtp-demo-flash';
   var LEGACY_KEYS = ['dtp-persona-cliente', 'dtp-persona-postel'];
   var LOGIN = 'login';

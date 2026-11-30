@@ -16,6 +16,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <link rel="stylesheet" href="dtp-auth.css">
 <script src="dtp-auth.js"></script>
 <script src="dtp-modifiche.js"></script>
+<script src="dtp-pagamenti.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -298,6 +299,14 @@ class Component extends DCLogic {
       }
     });
     modN = modN.sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; });
+    /* Solleciti di pagamento e sospensione del tenant (dtp-pagamenti.js), secondo lo stato dimostrativo dei pagamenti:
+       al legale rappresentante e al delegato amministrativo; la DTP ne informa anche commerciale e controllo di gestione. */
+    var PG = window.DTPPagamenti, ps = PG.effectiveState(), pn = PG.notice(ps, {});
+    if (pn && ps !== 'scadenza') {
+      var pst = PG.STATES.filter(function (x) { return x.key === ps; })[0];
+      modN.unshift(['fattura', ps === 'sospeso' ? 'Tenant sospeso per mancato pagamento' : 'Sollecito di pagamento · ' + pst.label + ' · ' + PG.INVOICE.num,
+        pn.text + ' Ne abbiamo informato anche il commerciale e il controllo di gestione di Postel.', pst.date, 'e-mail, PEC, in-app', 'cliente-M4-fatture.html', 'Paga la fattura', true, ['lr', 'amm']]);
+    }
     var N = modN.concat([
       ['soglia', 'Identificazioni Full Prospect in soglia critica', 'Consumato il 92,2% della quantità inclusa; esaurimento previsto il 13 nov.', 'oggi 08:00', 'e-mail, in-app', 'cliente-M1-panoramica.html', 'Vedi i consumi', true, ['lr', 'amm', 'op', 'tec']],
       ['ticket', 'Aggiornamento sulla richiesta TCK-20418', 'La richiesta è passata agli specialisti Postel.', 'oggi 11:20', 'e-mail, in-app', 'cliente-A-assistenza.html', 'Apri la richiesta', false, ['lr', 'op']],
@@ -320,11 +329,14 @@ class Component extends DCLogic {
       ['Soglia critica o servizio esaurito', 'Consumi', [1, 0, 1, 1], [0, 0, 0, 1], ['lr', 'amm', 'op', 'tec']],
       ['Esaurimento previsto prima del rinnovo', 'Consumi', [1, 0, 0, 1], [0, 0, 0, 1], ['lr', 'amm']],
       ['Nuova fattura disponibile', 'Fatture', [1, 1, 0, 1], [0, 0, 0, 1], ['lr', 'amm']],
-      ['Fattura in scadenza o sollecito', 'Fatture', [1, 1, 0, 1], [0, 1, 0, 1], ['lr', 'amm']],
+      ['Fattura in scadenza', 'Fatture', [1, 1, 0, 1], [0, 1, 0, 1], ['lr', 'amm']],
+      ['Sollecito di pagamento (avviso anche a commerciale e controllo di gestione)', 'Fatture', [1, 1, 0, 1], [0, 1, 0, 1], ['lr', 'amm']],
+      ['Sospensione del tenant per mancato pagamento (avviso anche a commerciale e controllo di gestione)', 'Fatture', [1, 1, 1, 1], [0, 1, 0, 1], ['lr', 'amm']],
       ['Modifica dell’offerta da approvare', 'Contratto', [1, 0, 0, 1], [0, 0, 0, 1], ['lr']],
       ['Esito dell’approvazione di una modifica', 'Contratto', [1, 0, 0, 1], [0, 0, 0, 1], ['amm']],
       ['Modifica dell’offerta attiva', 'Contratto', [1, 0, 0, 1], [0, 0, 0, 1], ['lr', 'amm']],
       ['Scadenza del contratto (preavviso)', 'Contratto', [1, 1, 0, 1], [0, 1, 0, 1], ['lr', 'amm']],
+      ['Sollecito di scadenza del contratto (avviso anche al commerciale)', 'Contratto', [1, 1, 0, 1], [0, 1, 0, 1], ['lr', 'amm']],
       ['Servizio disabilitato per mancato rinnovo', 'Contratto', [1, 1, 0, 1], [0, 1, 0, 1], ['lr', 'amm']],
       ['Cancellazione dei dati imminente', 'Contratto', [1, 1, 0, 1], [0, 1, 0, 1], ['lr', 'amm']],
       ['Nomina, modifica o revoca di una delega', 'Deleghe', [1, 0, 0, 1], [1, 0, 0, 1], ['lr', 'amm', 'op', 'tec']],

@@ -102,7 +102,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
 <div>
 <h2 id="titolo-scadenza" style="margin: 0; font-size: 18px; font-weight: 600">Scadenza e conservazione dei dati</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Rinnovo non tacito: il contratto non si rinnova da solo. Senza rinnovo entro la scadenza l'accesso ai servizi viene disabilitato e i dati restano conservati per [DA DEFINIRE] giorni, poi vengono cancellati.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Rinnovo non tacito: il contratto non si rinnova da solo. Senza rinnovo entro la scadenza l'accesso ai servizi viene disabilitato e i dati restano conservati per 90 giorni (valore d'esempio), poi vengono cancellati. Al rinnovo i consumi del periodo si azzerano e la decisione è comunicata al commerciale.</p>
 </div>
 <div role="group" aria-label="Stato dimostrativo del contratto" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #4D5762">
 <span>Stato dimostrativo:</span>
@@ -111,6 +111,9 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </div>
 </div>
+<sc-if value="{{exp.soon}}" hint-placeholder-val="{{ false }}">
+<div class="notice warn-n" role="status" data-testid="notice-scadenza"><span class="ic" aria-hidden="true">!</span><div class="b"><strong>Il contratto scade tra 30 giorni</strong><p>Il rinnovo non è automatico: scegli se rinnovare alle stesse condizioni o con modifiche. Senza rinnovo i servizi saranno disabilitati alla scadenza del 28 feb 2027 e i dati conservati per 90 giorni (valore d'esempio). Al rinnovo i consumi del periodo si azzerano; la decisione è comunicata al commerciale.</p><div class="acts"><a class="nbtn p" href="#rinnovo">Vai al rinnovo</a></div></div></div>
+</sc-if>
 <sc-if value="{{exp.expired}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 6px; background: #FBE3E1; border: 1px solid #F2BDB8; color: #7A1712; font-size: 14px">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3201A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M4.9 4.9l14.2 14.2"></path></svg>
@@ -127,7 +130,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </dl>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
-<button class="dtp-btn dtp-btn-p" type="button" onClick="{{exp.renew}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{exp.btn}}</button>
+<button class="dtp-btn dtp-btn-p" type="button" id="rinnovo" onClick="{{exp.renew}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{exp.btn}}</button>
 <span style="font-size: 13px; color: #3A424C">{{exp.note}}</span>
 </div>
 </section>
@@ -351,10 +354,10 @@ class Component extends DCLogic {
     });
     var isLr = P === 'lr';
     /* M5-05: stato dimostrativo commutabile tra contratto in corso e contratto scaduto, in conservazione. */
-    var expired = st.mode === 'expired';
+    var expired = st.mode === 'expired', soon = st.mode === 'soon';
     var tiles = [
-      { label: 'Offerta configurata', value: '9 servizi', sub: DTP.eur(DTP.esempio.contratto().totale) + ' / anno · componente variabile e canone periodico', color: '#1A1C1E' },
-      expired ? { label: 'Scadenza', value: '28 feb 2027', sub: 'scaduto · servizio disabilitato', color: '#A3201A' } : { label: 'Scadenza', value: '28 feb 2027', sub: 'tra 124 giorni', color: '#1A1C1E' },
+      { label: 'Offerta configurata', value: '9 servizi', sub: DTP.eur(DTP.esempio.contratto().totale) + ' / anno · componente variabile e canone mensile del tenant', color: '#1A1C1E' },
+      expired ? { label: 'Scadenza', value: '28 feb 2027', sub: 'scaduto · servizio disabilitato', color: '#A3201A' } : { label: 'Scadenza', value: '28 feb 2027', sub: soon ? 'tra 30 giorni' : 'tra 124 giorni', color: soon ? '#B03A0B' : '#1A1C1E' },
       { label: 'Decisione sul rinnovo', value: 'entro 30 nov', sub: 'Rinnovo non tacito: rinnova entro la scadenza', color: '#B03A0B' },
       { label: 'Upgrade in attivazione', value: '1', sub: 'upgrade +500 Nuovi Certificati FEA', color: '#1A1C1E' }
     ];
@@ -388,17 +391,17 @@ class Component extends DCLogic {
     /* M5-05: "Rinnova" segue lo stesso percorso dell'azione Rinnova: il LR firma, il DA invia per approvazione. */
     var renewDone = made.indexOf('Rinnova') >= 0;
     var exp = {
-      expired: expired, border: expired ? '#F2BDB8' : '#D9E1EC',
-      modes: [['active', 'Contratto in corso'], ['expired', 'Contratto scaduto']].map(function (m) {
-        var on = (m[0] === 'expired') === expired;
+      expired: expired, soon: soon, border: expired ? '#F2BDB8' : '#D9E1EC',
+      modes: [['active', 'Contratto in corso'], ['soon', 'In scadenza tra 30 giorni'], ['expired', 'Contratto scaduto']].map(function (m) {
+        var on = m[0] === (st.mode || 'active');
         return { label: m[1], pressed: on ? 'true' : 'false', bg: on ? '#0047BB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1A1C1E', border: on ? '#0047BB' : '#B8C2CF', pick: function () { set({ mode: m[0] }); } };
       }),
       facts: (expired ? [
         ['Servizio', 'Disabilitato', 'dal 28 feb 2027, per mancato rinnovo', '#A3201A'],
-        ['Conservazione dei dati', '[DA DEFINIRE] giorni', 'giorni residui prima della cancellazione', '#B03A0B'],
-        ['Data di cancellazione', '[DA DEFINIRE]', '28 feb 2027 più il periodo di conservazione', '#1A1C1E']
+        ['Conservazione dei dati', '90 giorni', 'valore d’esempio · giorni residui prima della cancellazione', '#B03A0B'],
+        ['Data di cancellazione', '29 mag 2027', '28 feb 2027 più 90 giorni di conservazione (valore d’esempio)', '#1A1C1E']
       ] : [
-        ['Giorni alla scadenza', '124 giorni', 'scadenza 28 feb 2027', '#1A1C1E'],
+        ['Giorni alla scadenza', soon ? '30 giorni' : '124 giorni', 'scadenza 28 feb 2027', soon ? '#B03A0B' : '#1A1C1E'],
         ['Finestre di preavviso', '[DA DEFINIRE]', 'avvisi via e-mail, PEC e in-app al legale rappresentante e ai delegati amministrativi', '#1A1C1E'],
         ['Decisione sul rinnovo', 'entro 30 nov 2026', 'senza rinnovo, alla scadenza il servizio viene disabilitato', '#B03A0B']
       ]).map(function (x) { return { k: x[0], v: x[1], sub: x[2], color: x[3] }; }),
@@ -460,7 +463,7 @@ class Component extends DCLogic {
       who: WHO[P], subtabs: subtabs, money: money, noMoney: !money,
       tiles: tiles, actions: actions, exp: exp,
       config: DTP.price(DTP.esempio.config).lines.map(function (l) { return { name: l.name, family: l.family, qty: l.qty.toLocaleString('it-IT'), amount: DTP.eur(l.amount) }; }),
-      offerLine: (function (c) { return 'componente variabile ' + DTP.eur(c.variabile) + ' · canone periodico ' + DTP.eur(c.canone) + ' (' + DTP.SEGNAPOSTO + ')'; })(DTP.esempio.contratto()),
+      offerLine: (function (c) { return 'componente variabile ' + DTP.eur(c.variabile) + ' · canone mensile del tenant ' + DTP.eur(c.canone) + ' (' + DTP.SEGNAPOSTO + ')'; })(DTP.esempio.contratto()),
       actionsNote: isLr ? 'Come legale rappresentante avvii e firmi direttamente ogni operazione, senza passaggio di approvazione.' : 'Le tue richieste arrivano al legale rappresentante per l\'approvazione e restano «In approvazione» finché non decide; dopo l\'approvazione firmi tu l\'atto di modifica.',
       flow: [
         { n: '1', what: 'Avvio', who: 'delegato amministrativo' },

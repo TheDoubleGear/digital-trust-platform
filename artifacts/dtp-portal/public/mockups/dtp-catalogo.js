@@ -1,5 +1,5 @@
 /* Catalogo DTP condiviso. Offerta componibile: il cliente sceglie servizi e quantità, la piattaforma calcola il prezzo.
-   Prezzi unitari di listino invariati; fee di attivazione e canone periodico sono valori segnaposto da definire. */
+   Prezzi unitari di listino invariati; fee di attivazione e canone mensile del tenant sono valori segnaposto da definire. */
 (function () {
   var DOC = '[DOCUMENTAZIONE DA FORNIRE]';
   var TERMS = 'Conteggio per unità utilizzata nel periodo contrattuale. Oltre la quantità configurata si applica l\'overage al prezzo unitario di listino.';
@@ -21,10 +21,10 @@
   var index = {};
   services.forEach(function (s) { index[s.id] = s; });
 
-  // Valori segnaposto evidenti: importi e periodicità sono da definire a cura di Postel.
+  // Valori segnaposto evidenti: gli importi sono da definire a cura di Postel. Il canone è mensile e riferito al tenant.
   var feeAttivazione = 1000;
   var canonePeriodico = 1000;
-  var periodicita = '[DA DEFINIRE]';
+  var periodicita = 'mensile';
   var SEGNAPOSTO = 'valore segnaposto [DA DEFINIRE]';
 
   /* Modalità assistita del commerciale: sconto percentuale sul prezzo complessivo entro una soglia massima.
@@ -39,7 +39,7 @@
       return { id: s.id, name: s.name, family: s.family, qty: q, unit: s.unit, amount: round(q * s.unit) };
     });
   }
-  /* Prezzo di una configurazione {idServizio: quantità}: componente variabile, fee di attivazione, canone periodico e totale.
+  /* Prezzo di una configurazione {idServizio: quantità}: componente variabile, fee di attivazione, canone mensile del tenant e totale.
      opts.fee = false esclude la fee (es. modifica di un'offerta già attiva). */
   function price(config, opts) {
     var l = lines(config), any = l.length > 0, withFee = !opts || opts.fee !== false;
