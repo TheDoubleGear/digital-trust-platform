@@ -10,6 +10,66 @@
 body{margin:0;background:#F3F7FC}
 *{box-sizing:border-box}
 a{color:#0047BB}a:hover{color:#003A99}
+/* U-02 · legale rappresentante e delegati per tipo: grafica di design/U-deleghe.html (stili di dtp-acquisto.css usati dal design). */
+#app .u-del{--blue:#0047BB;--blue-d:#003A99;--blue-l:#E5EFFF;--pale:#F2F8FF;--yellow-b:#FFEC00;--ink:#1A1C1E;--ink2:#0B2A5B;--card:#FFFFFF;--line:#D9E1EC;--line2:#EAEFF5;--field:#B8C2CF;--mut:#4D5762;--txt2:#3A424C;--ok-d:#1A6B4A;--ok-l:#E3F3EA;--err:#B42318;--dis:#9AA6B8}
+#app .u-del .eyebrow{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:600}
+#app .u-del .btn{min-height:44px;padding:0 22px;border-radius:30px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+#app .u-del .btn:active{transform:translateY(1px)}
+#app .u-del .btn-p{background:var(--blue);color:#fff}#app .u-del .btn-p:hover{background:var(--blue-d);color:#fff}
+#app .u-del .btn-o{background:var(--card);border-color:var(--field);color:var(--ink)}#app .u-del .btn-o:hover{border-color:var(--blue);color:var(--blue)}
+#app .u-del .btn-l{background:var(--card);border-color:var(--blue);color:var(--blue)}#app .u-del .btn-l:hover{background:var(--blue-l)}
+#app .u-del .btn-x{background:var(--card);border-color:#E7B7B2;color:#B42318}#app .u-del .btn-x:hover{border-color:#B42318}
+#app .u-del .u-grp{display:flex;flex-direction:column;gap:10px;padding:18px 0;border-top:1px solid var(--line2)}
+#app .u-del .u-grp:first-of-type{border-top:0;padding-top:4px}
+#app .u-del .u-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px}
+#app .u-del .u-head h3{margin:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+#app .u-del .u-head h3 .n{font-size:12px;font-weight:700;color:var(--ink2);background:var(--blue-l);border-radius:999px;padding:2px 9px}
+#app .u-del .u-head p{margin:4px 0 0;font-size:13px;color:var(--mut);max-width:760px}
+#app .u-del .u-lr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;border:2px solid var(--blue);border-radius:6px;background:var(--pale)}
+#app .u-del .u-lr h3{margin:2px 0 4px;font-size:17px;font-weight:600}#app .u-del .u-lr p{margin:0;font-size:13px;color:var(--txt2)}
+#app .u-del .u-lr .u-full{grid-column:1/-1}
+#app .u-del .st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+#app .u-del .st.ok{background:var(--ok-l);color:var(--ok-d)}#app .u-del .st.wait{background:var(--blue-l);color:var(--blue)}
+#app .u-del .u-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#app .u-del .u-act .btn{min-height:36px;padding:0 14px;font-size:13px}
+#app .u-del .u-ro{font-size:12px;color:var(--mut)}
+#app .u-del .u-scroll{overflow-x:auto}
+#app .u-del .tbl{display:table;width:100%;min-width:760px;border-collapse:collapse;font-size:14px}
+#app .u-del .tbl .thead{display:table-header-group}#app .u-del .tbl .tbody{display:table-row-group}#app .u-del .tbl .tr{display:table-row}
+#app .u-del .tbl .th,#app .u-del .tbl .td{display:table-cell}
+#app .u-del .tbl .th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+#app .u-del .tbl .td{padding:9px 6px;border-bottom:1px solid var(--line2);vertical-align:middle}
+#app .u-del .tbl .r{text-align:right}
+#app .u-del .tbl .td small{display:block;color:var(--mut);font-size:12px}
+#app .u-del .tbl .td strong{font-weight:600}
+#app .u-del .u-none{margin:0;padding:14px 16px;border:1px dashed var(--field);border-radius:6px;font-size:14px;color:var(--mut)}
+#app .u-del .u-overlay{position:fixed;inset:0;z-index:50;background:rgba(11,31,77,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+#app .u-del .dlg{width:100%;max-width:640px;background:var(--card);border-radius:8px;border-top:6px solid var(--yellow-b);padding:28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 60px rgba(11,31,77,.30)}
+#app .u-del .dlg h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.015em}
+#app .u-del .choices{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px;border:0;margin:0;padding:0}
+#app .u-del .choices legend{margin-bottom:8px;padding:0}
+#app .u-del .choice{position:relative;flex:1 1 150px;display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--field);border-radius:6px;background:var(--card);cursor:pointer}
+#app .u-del .choice:hover{border-color:var(--blue)}
+#app .u-del .choice input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue);flex:0 0 20px}
+#app .u-del .choice b{font-size:15px}
+#app .u-del .choice:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--pale)}
+#app .u-del .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#app .u-del .f{display:flex;flex-direction:column;gap:5px;min-width:0}
+#app .u-del .f label{font-size:13px;color:var(--txt2);font-weight:600}
+#app .u-del .f label i{color:var(--err);font-style:normal}
+#app .u-del .f input{min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--field);background:var(--card);font:inherit;font-size:15px;color:var(--ink);width:100%}
+#app .u-del .f input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,71,187,.22)}
+#app .u-del .f input[aria-invalid=true]{border-color:var(--err);background:#FFF8F7}
+#app .u-del .err{font-size:12px;color:var(--err);font-weight:600}
+#app .u-del .err:empty{display:none}
+#app .u-del .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;padding:6px 0}
+#app .u-del .chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--blue);flex:0 0 20px;cursor:pointer}
+#app .u-del .chk.off{color:var(--dis);cursor:not-allowed}#app .u-del .chk.off small{color:var(--mut)}
+#app .u-del .info{padding:12px 14px;border-radius:6px;background:var(--pale);border:1px solid #CFE0FA;color:#0B2A5B;font-size:13px}
+#app .u-del .actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid var(--line2);padding-top:18px}
+@media (max-width:900px){#app .u-del .u-lr{grid-template-columns:1fr}}
+@media (max-width:640px){#app .u-del .fgrid{grid-template-columns:1fr}}
+#app .u-del .u-edit{border:1px solid #BFD6FA;background:#F7FAFF;border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px}
 </style>
 <link rel="stylesheet" href="dtp-theme.css">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -17,6 +77,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <script src="dtp-auth.js"></script>
 <script src="dtp-modifiche.js"></script>
 <script src="dtp-subentro.js"></script>
+<script src="dtp-deleghe.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -95,19 +156,23 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </section>
 
-<section class="dtp-card" aria-labelledby="titolo-delegati" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+<section class="dtp-card u-del" aria-labelledby="titolo-delegati" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
 <div>
-<h2 id="titolo-delegati" style="margin: 0; font-size: 18px; font-weight: 600">Legale rappresentante e delegati</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Il legale rappresentante ha tutte le funzioni del cliente e può affidarne una parte ai delegati</p>
+<h2 id="titolo-delegati" style="margin: 0; font-size: 20px; font-weight: 700">Legale rappresentante e delegati</h2>
+<p style="margin: 6px 0 0; font-size: 14px; color: #4D5762">Il legale rappresentante ha tutte le funzioni del cliente e può affidarne una parte a più delegati per ciascun tipo.</p>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px">
-<div style="border: 2px solid #0047BB; background: #F2F8FF; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #0047BB; font-weight: 700">Legale rappresentante</span>
-<span style="font-size: 16px; font-weight: 600">Paolo Ferretti</span>
-<span style="font-size: 13px; color: #4D5762">p.ferretti@aurora.example · firmatario del contratto</span>
-<span style="font-size: 13px; color: #1A1C1E">Ha tutte le funzioni del cliente. Il cambio passa da Postel: l'utenza resta attiva finché la verifica della firma digitale e della visura camerale e l'approvazione di Postel non sono concluse.</span>
+<div class="u-lr" data-testid="card-legale-rappresentante">
+<div>
+<span class="eyebrow" style="color: #0047BB">Legale rappresentante · unico</span>
+<h3>Paolo Ferretti</h3>
+<p>p.ferretti@aurora.example · firmatario del contratto. Ha tutte le funzioni del cliente e accede a tutte le aree del portale, developer portal compreso.</p>
+<p style="margin-top: 6px">Il cambio passa da Postel: l'utenza resta attiva finché la verifica della firma digitale e della visura camerale e l'approvazione di Postel non sono concluse.</p>
+</div>
+<sc-if value="{{sub.canStart}}" hint-placeholder-val="{{ true }}">
+<button class="btn btn-o" type="button" onClick="{{sub.toggle}}" aria-expanded="{{sub.open}}" data-testid="button-start-subentro">Avvia cambio del legale rappresentante</button>
+</sc-if>
 <sc-if value="{{sub.status}}" hint-placeholder-val="{{ false }}">
-<div role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 6px; background: #FFFFFF; border: 1px solid #BFD6FA; font-size: 13px">
+<div class="u-full" role="status" style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 6px; background: #FFFFFF; border: 1px solid #BFD6FA; font-size: 13px">
 <span><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: {{sub.bg}}; color: {{sub.fg}}; font-size: 12px; font-weight: 600">{{sub.status}}</span></span>
 <span style="color: #1A1C1E">{{sub.text}}</span>
 <sc-if value="{{sub.code}}" hint-placeholder-val="{{ false }}">
@@ -115,13 +180,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-if>
 </div>
 </sc-if>
-<sc-if value="{{sub.canStart}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px">
-<button class="dtp-btn dtp-btn-o" type="button" onClick="{{sub.toggle}}" aria-expanded="{{sub.open}}" data-testid="button-start-subentro" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Avvia cambio del legale rappresentante</button>
-</div>
-</sc-if>
 <sc-if value="{{sub.open}}" hint-placeholder-val="{{ false }}">
-<form aria-labelledby="titolo-subentro" style="border: 1px solid #BFD6FA; background: #FFFFFF; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<form class="u-full" aria-labelledby="titolo-subentro" style="border: 1px solid #BFD6FA; background: #FFFFFF; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
 <span id="titolo-subentro" style="font-size: 14px; font-weight: 600">Invita il nuovo legale rappresentante</span>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Nome<input id="sub-nome" type="text" autocomplete="off" style="min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px; background: #FFFFFF"></label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Cognome<input id="sub-cognome" type="text" autocomplete="off" style="min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px; background: #FFFFFF"></label>
@@ -135,76 +195,78 @@ a{color:#0047BB}a:hover{color:#003A99}
 </form>
 </sc-if>
 </div>
-<sc-for list="{{delegati}}" as="d" hint-placeholder-count="3">
-<div style="border: 1px solid #D9E1EC; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center">
-<span style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #4D5762; font-weight: 700">{{d.type}}</span>
-<span style="padding: 2px 8px; border-radius: 999px; background: #E3F3EA; color: #1A6B4A; font-size: 12px; font-weight: 600">Attivo</span>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<section class="u-grp" aria-labelledby="gruppo-{{g.key}}" data-testid="group-{{g.key}}">
+<div class="u-head">
+<div><h3 id="gruppo-{{g.key}}">{{g.title}} <span class="n">{{g.count}}</span></h3><p>{{g.scope}}</p></div>
+<sc-if value="{{g.canNominate}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-l" onClick="{{g.nominate}}">{{g.nominateLabel}}</button></sc-if>
 </div>
-<span style="font-size: 16px; font-weight: 600">{{d.name}}</span>
-<span style="font-size: 13px; color: #4D5762">{{d.email}} · nominato il {{d.since}} · ultimo accesso {{d.last}}</span>
-<span style="font-size: 13px; color: #1A1C1E">{{d.scope}}</span>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: #F3F7FC; font-size: 12px; color: #3A424C">
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A6B4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M14 3v6h6 M9 15l2 2 4-4"></path></svg>
-<span style="flex: 1 1 180px">{{d.act}}</span>
-<a href="#atto" style="font-weight: 600; text-decoration: none; padding: 4px 0">Scarica l'atto</a>
+<sc-if value="{{g.empty}}" hint-placeholder-val="{{ false }}"><p class="u-none">Nessun delegato nominato</p></sc-if>
+<sc-if value="{{g.hasRows}}" hint-placeholder-val="{{ true }}">
+<div class="u-scroll">
+<div class="tbl" role="table" aria-label="{{g.title}}">
+<div class="thead" role="rowgroup"><div class="tr" role="row"><span class="th" role="columnheader" style="width: 30%">Delegato</span><span class="th" role="columnheader">Nomina e atto di delega</span><span class="th" role="columnheader" style="width: 130px">Stato</span><span class="th r" role="columnheader" style="width: 330px">Azioni</span></div></div>
+<div class="tbody" role="rowgroup">
+<sc-for list="{{g.rows}}" as="d" hint-placeholder-count="2">
+<div class="tr" role="row" data-testid="row-delegato">
+<span class="td" role="cell"><strong>{{d.name}}</strong><small>{{d.email}}</small></span>
+<span class="td" role="cell">{{d.act}}<sc-if value="{{d.active}}" hint-placeholder-val="{{ true }}"> · <a href="#atto">Scarica l’atto</a></sc-if><small>{{d.sub}}</small></span>
+<span class="td" role="cell"><span class="st {{d.stClass}}">{{d.status}}</span></span>
+<span class="td r" role="cell"><div class="u-act">
+<sc-if value="{{d.canEdit}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-o" onClick="{{d.openEdit}}" aria-expanded="{{d.editing}}">Modifica poteri</button></sc-if>
+<sc-if value="{{d.canReplace}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-o">Sostituisci</button><button type="button" class="btn btn-x">Revoca</button></sc-if>
+<sc-if value="{{d.canInvite}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-o" onClick="{{d.resend}}">Reinvia l’invito</button><button type="button" class="btn btn-x" onClick="{{d.cancel}}">Annulla l’invito</button></sc-if>
+<sc-if value="{{d.readOnly}}" hint-placeholder-val="{{ false }}"><span class="u-ro">Sola lettura: {{d.readOnly}}</span></sc-if>
+</div></span>
 </div>
-<sc-if value="{{d.hasActions}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px">
-<sc-if value="{{d.canEdit}}" hint-placeholder-val="{{ true }}">
-<button class="dtp-btn dtp-btn-o" type="button" onClick="{{d.openEdit}}" aria-expanded="{{d.editing}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Modifica poteri</button>
-</sc-if>
-<sc-if value="{{f.revoca}}" hint-placeholder-val="{{ true }}">
-<button class="dtp-btn dtp-btn-o" type="button" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Sostituisci</button>
-<button class="dtp-btn dtp-btn-o" type="button" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #F2BDB8; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #A3201A; cursor: pointer">Revoca</button>
-</sc-if>
+</sc-for>
+</div>
+</div>
 </div>
 </sc-if>
-<sc-if value="{{d.readOnly}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 12px; color: #4D5762; padding-top: 6px">Sola lettura: {{d.readOnly}}</span>
-</sc-if>
-<sc-if value="{{d.editing}}" hint-placeholder-val="{{ false }}">
-<form aria-label="Modifica poteri di {{d.name}}" style="border: 1px solid #BFD6FA; background: #F7FAFF; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 14px; font-weight: 600">Modifica i poteri della delega</span>
-<sc-for list="{{d.powers}}" as="pw" hint-placeholder-count="3">
+<sc-if value="{{g.edit}}" hint-placeholder-val="{{ false }}">
+<form class="u-edit" aria-label="Modifica poteri di {{g.edit.name}}">
+<span style="font-size: 14px; font-weight: 600">Modifica i poteri della delega di {{g.edit.name}}</span>
+<sc-for list="{{g.edit.powers}}" as="pw" hint-placeholder-count="3">
 <label style="display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13px"><input type="checkbox" checked> {{pw}}</label>
 </sc-for>
 <span style="font-size: 12px; color: #3A424C">Firmatario dell'atto di modifica: {{who.name}} ({{who.roleLower}}). Chi firma l'atto: [DA DEFINIRE]</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<button class="dtp-btn dtp-btn-p" type="button" onClick="{{d.confirmEdit}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Genera l'atto e firma</button>
-<button class="dtp-btn dtp-btn-o" type="button" onClick="{{closeEdit}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Annulla</button>
+<button class="btn btn-p" type="button" onClick="{{g.edit.confirm}}">Genera l'atto e firma</button>
+<button class="btn btn-o" type="button" onClick="{{closeEdit}}">Annulla</button>
 </div>
 </form>
 </sc-if>
-</div>
+</section>
 </sc-for>
-</div>
 
 <sc-if value="{{nominaOpen}}" hint-placeholder-val="{{ false }}">
-<form aria-labelledby="titolo-nomina" style="border: 1px solid #BFD6FA; background: #F7FAFF; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
-<h3 id="titolo-nomina" style="margin: 0; font-size: 16px; font-weight: 600">Nomina un delegato</h3>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Nome<input id="nomina-nome" type="text" style="min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Cognome<input id="nomina-cognome" type="text" style="min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Email aziendale<input type="email" style="min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500">Codice fiscale<input type="text" style="min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"></label>
-</div>
-<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px">
-<legend style="font-size: 13px; font-weight: 500; margin-bottom: 8px">Tipo di delega</legend>
-<sc-for list="{{nominaTypes}}" as="t" hint-placeholder-count="3">
-<label style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #B8C2CF; border-radius: 6px; font-size: 14px; background: #FFFFFF"><input type="radio" name="delega" value="{{t.key}}" defaultChecked="{{t.first}}"> {{t.label}}</label>
+<div class="u-overlay" onKeydown="{{nomina.keydown}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="titolo-nomina">
+<h2 id="titolo-nomina">Nomina un delegato</h2>
+<fieldset class="choices"><legend class="eyebrow">Tipo di delega</legend>
+<sc-for list="{{nomina.types}}" as="t" hint-placeholder-count="3">
+<label class="choice"><input type="radio" name="delega" value="{{t.key}}" defaultChecked="{{t.checked}}" onChange="{{t.pick}}"><span class="b"><b>{{t.label}}</b></span></label>
 </sc-for>
 </fieldset>
-<ol aria-label="Dopo la conferma" style="margin: 0; padding-left: 20px; font-size: 13px; color: #3A424C; line-height: 1.6">
-<li>Generiamo l'atto di delega con i poteri del tipo scelto; lo firmi con firma elettronica avanzata. Firmatario dell'atto: {{who.name}} ({{who.roleLower}}). Chi firma l'atto quando nomina un delegato: [DA DEFINIRE]</li>
-<li>Il delegato riceve l'invito, verifica la propria identità e firma l'accettazione.</li>
-<li>L'atto firmato è conservato a norma e resta scaricabile da questa pagina; la delega si attiva all'accettazione.</li>
-</ol>
-<div style="display: flex; gap: 10px">
-<button class="dtp-btn dtp-btn-p" type="button" onClick="{{confirmNomina}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Genera l'atto e firma</button>
-<button class="dtp-btn dtp-btn-o" type="button" onClick="{{closeNomina}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #1A1C1E; cursor: pointer">Annulla</button>
+<sc-if value="{{nomina.err.key}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">{{nomina.err.key}}</span></sc-if>
+<div class="fgrid">
+<div class="f"><label for="nomina-nome">Nome <i>*</i></label><input id="nomina-nome" type="text" autocomplete="off" defaultValue="{{nomina.form.nome}}" onInput="{{nomina.input}}" aria-invalid="{{nomina.inv.nome}}" aria-describedby="nomina-nome-err"><span class="err" id="nomina-nome-err">{{nomina.err.nome}}</span></div>
+<div class="f"><label for="nomina-cognome">Cognome <i>*</i></label><input id="nomina-cognome" type="text" autocomplete="off" defaultValue="{{nomina.form.cognome}}" onInput="{{nomina.input}}" aria-invalid="{{nomina.inv.cognome}}" aria-describedby="nomina-cognome-err"><span class="err" id="nomina-cognome-err">{{nomina.err.cognome}}</span></div>
+<div class="f"><label for="nomina-email">E-mail aziendale <i>*</i></label><input id="nomina-email" type="email" autocomplete="off" defaultValue="{{nomina.form.email}}" onInput="{{nomina.input}}" aria-invalid="{{nomina.inv.email}}" aria-describedby="nomina-email-err"><span class="err" id="nomina-email-err">{{nomina.err.email}}</span></div>
+<div class="f"><label for="nomina-cf">Codice fiscale <i>*</i></label><input id="nomina-cf" type="text" autocomplete="off" maxlength="16" defaultValue="{{nomina.form.cf}}" onInput="{{nomina.input}}" aria-invalid="{{nomina.inv.cf}}" aria-describedby="nomina-cf-err" style="text-transform: uppercase"><span class="err" id="nomina-cf-err">{{nomina.err.cf}}</span></div>
 </div>
-</form>
+<div><span class="eyebrow">Funzioni attribuite</span>
+<sc-for list="{{nomina.funcs}}" as="fn" hint-placeholder-count="3">
+<sc-if value="{{fn.allowed}}" hint-placeholder-val="{{ true }}"><label class="chk"><input type="checkbox" name="funzione" value="{{fn.id}}" defaultChecked="{{fn.checked}}" onChange="{{nomina.toggleFunc}}">{{fn.label}}</label></sc-if>
+<sc-if value="{{fn.locked}}" hint-placeholder-val="{{ false }}"><label class="chk off"><input type="checkbox" name="funzione" value="{{fn.id}}" disabled><span>{{fn.label}} <small>· non rientra nelle tue funzioni</small></span></label></sc-if>
+</sc-for>
+<sc-if value="{{nomina.err.funcs}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">{{nomina.err.funcs}}</span></sc-if>
+</div>
+<div class="info">Si possono nominare più delegati dello stesso tipo. L’invito parte alla conferma; la delega si attiva quando il delegato accetta l’atto di delega. Firmatario dell’atto: [DA DEFINIRE].</div>
+<div class="actions"><button type="button" class="btn btn-o" onClick="{{closeNomina}}">Annulla</button><button type="button" class="btn btn-p" onClick="{{nomina.confirm}}">Nomina e invia l’invito</button></div>
+</div>
+</div>
 </sc-if>
 </section>
 
@@ -355,22 +417,15 @@ class Component extends DCLogic {
       amm: { name: 'Giulia Marchetti', role: 'Delegato amministrativo', roleLower: 'delegato amministrativo', ini: 'GM' },
       op: { name: 'Davide Sala', role: 'Delegato operativo', roleLower: 'delegato operativo', ini: 'DS' }
     };
-    /* Deleghe gerarchiche: il LR nomina e modifica i poteri di tutti i delegati, il delegato amministrativo
-       dei soli delegati operativo e tecnico, il delegato operativo del solo delegato tecnico.
+    /* Deleghe gerarchiche (dtp-deleghe.js): il LR nomina e modifica i poteri di tutti i delegati, il delegato amministrativo
+       dei soli delegati operativi e tecnici, il delegato operativo dei soli delegati tecnici.
        Sostituzione e revoca restano al legale rappresentante. */
-    var TYPES = {
-      amm: { label: 'Amministrativa: acquisti, soglie, fatture', short: 'amministrativa', delegate: 'Delegato amministrativo' },
-      op: { label: 'Operativa: servizi e journey', short: 'operativa', delegate: 'Delegato operativo' },
-      tec: { label: 'Tecnica: developer portal', short: 'tecnica', delegate: 'Delegato tecnico' }
-    };
-    var CAN = { lr: ['amm', 'op', 'tec'], amm: ['op', 'tec'], op: ['tec'] };
-    var allowed = CAN[P] || [];
+    var allowed = window.DTPDeleghe.nominable(P);
     var f = { delegati: allowed.length > 0, revoca: P === 'lr', config: P !== 'amm', hasNotice: P !== 'lr' };
     var notice = P === 'amm'
-      ? 'Puoi nominare i delegati operativo e tecnico e modificarne i poteri. La sostituzione e la revoca dei delegati spettano al legale rappresentante.'
-      : 'Puoi nominare il delegato tecnico e modificarne i poteri. La sostituzione e la revoca dei delegati spettano al legale rappresentante. Da qui puoi accedere alla configurazione di servizi e journey.';
+      ? 'Puoi nominare delegati operativi e tecnici e modificarne i poteri. La sostituzione e la revoca dei delegati spettano al legale rappresentante.'
+      : 'Puoi nominare delegati tecnici e modificarne i poteri. La sostituzione e la revoca dei delegati spettano al legale rappresentante. Da qui puoi accedere alla configurazione di servizi e journey.';
     var MOD = window.DTPModifiche, SUB = window.DTPSubentro;
-    var done = st.done || [];
     /* U-02: cambio del legale rappresentante, avviato dal legale rappresentante o dal delegato amministrativo (dtp-subentro.js).
        Invito dimostrativo con il codice da usare in V-03; l'utenza attuale resta attiva fino all'approvazione di Postel. */
     var subState = SUB.state(), inv = SUB.getInvite(), req = SUB.getRequest();
@@ -390,52 +445,92 @@ class Component extends DCLogic {
         set(r ? { subOpen: false, subError: '' } : { subError: 'Inserisci nome, cognome e un indirizzo e-mail valido.' });
       }
     };
+    /* Delegati per tipo (dtp-deleghe.js): più delegati per ciascun tipo, legale rappresentante unico. */
+    var DLG = window.DTPDeleghe;
+    var all = DLG.list();
+    var invitedAll = all.filter(function (d) { return d.state === 'invited'; });
+    var countOf = function (k) { return all.filter(function (d) { return d.key === k; }).length; };
+    var evts = DLG.events().sort(function (x, y) { return x.ts - y.ts; });
+    var lastEvt = evts[evts.length - 1];
     var kpis = [
-      { label: 'Utenze del portale', value: '4', sub: 'legale rappresentante e 3 delegati', color: '#1A1C1E' },
-      { label: 'Deleghe attive', value: '3 di 3', sub: 'amministrativa, operativa, tecnica', color: '#1A6B4A' },
-      { label: 'Inviti in attesa', value: String(done.filter(function (e) { return e.kind === 'nomina'; }).length), sub: done.some(function (e) { return e.kind === 'nomina'; }) ? 'in attesa dell’accettazione del delegato' : 'nessun delegato da attivare', color: '#1A1C1E' },
-      { label: 'Ultima variazione', value: done.length ? MOD.when(done[done.length - 1].ts) : '10 mar 2026', sub: done.length ? done[done.length - 1].what : 'nomina del delegato tecnico', color: '#1A1C1E' }
+      { label: 'Utenze del portale', value: String(1 + all.length), sub: 'legale rappresentante e ' + (all.length === 1 ? '1 delegato' : all.length + ' delegati'), color: '#1A1C1E' },
+      { label: 'Delegati per tipo', value: DLG.ORDER.map(countOf).join(' · '), sub: 'amministrativi · operativi · tecnici', color: '#1A1C1E' },
+      { label: 'Inviti in attesa', value: String(invitedAll.length), sub: invitedAll.length === 1 ? DLG.TYPES[invitedAll[0].key].one + ' da attivare' : invitedAll.length ? 'delegati da attivare' : 'nessun delegato da attivare', color: '#1A1C1E' },
+      { label: 'Ultima variazione', value: lastEvt ? DLG.full(lastEvt.ts) : '—', sub: lastEvt ? lastEvt.what.replace(/^ha /, '').replace(/ e inviato l’invito$/, '').replace(/^nominato .+ (delegat[oi] \S+)$/, 'nomina di un $1') : '', color: '#1A1C1E' }
     ];
     var POWERS = {
-      amm: ['Comporre e avviare upgrade e modifiche dell’offerta', 'Firmare rinnovi e modifiche approvate', 'Gestire soglie e destinatari delle notifiche', 'Consultare e pagare le fatture', 'Nominare e modificare i poteri dei delegati operativo e tecnico'],
-      op: ['Configurare servizi e journey', 'Consultare consumi in quantità', 'Nominare e modificare i poteri del delegato tecnico'],
+      amm: ['Comporre e avviare upgrade e modifiche dell’offerta', 'Firmare rinnovi e modifiche approvate', 'Gestire soglie e destinatari delle notifiche', 'Consultare e pagare le fatture', 'Nominare e modificare i poteri dei delegati operativi e tecnici'],
+      op: ['Configurare servizi e journey', 'Consultare consumi in quantità', 'Nominare e modificare i poteri dei delegati tecnici'],
       tec: ['Integrare API, SDK e componenti white label', 'Consultare consumi in quantità']
     };
-    var lastEdit = function (key) {
-      var e = done.filter(function (x) { return x.kind === 'poteri' && x.key === key; }).pop();
-      return e ? ' · atto di modifica dei poteri firmato da ' + e.who + ' ' + MOD.when(e.ts) + ' · chi firma l’atto: [DA DEFINIRE]' : '';
+    var short = function (ts) { var s = DLG.full(ts).split(' '); return s[0] + ' ' + s[1]; };
+    var openNomina = function (key) {
+      self.form = { nome: '', cognome: '', email: '', cf: '', key: key || allowed[0] };
+      self.form.funcs = DLG.funcsFor(P, self.form.key).filter(function (x) { return x.allowed; }).map(function (x) { return x.id; });
+      set({ nomina: true, nominaErr: null, editing: null, subOpen: false });
+      var first = document.getElementById('nomina-nome'); if (first) first.focus();
     };
-    var delegati = [
-      { key: 'amm', name: 'Giulia Marchetti', email: 'g.marchetti@aurora.example', since: '2 mar 2026', last: 'oggi', scope: 'Acquisti, soglie, consumi, fatture e pagamenti; avvio delle modifiche dell’offerta e firma dell’atto dopo la tua approvazione; nomina e modifica dei poteri dei delegati operativo e tecnico.', act: 'Atto di delega firmato da Paolo Ferretti il 2 mar 2026, accettato il 2 mar · conservato' },
-      { key: 'op', name: 'Davide Sala', email: 'd.sala@aurora.example', since: '2 mar 2026', last: 'ieri', scope: 'Configurazione di servizi e journey; consumi in quantità; nomina e modifica dei poteri del delegato tecnico.', act: 'Atto di delega firmato da Paolo Ferretti il 2 mar 2026, accettato il 3 mar · conservato' },
-      { key: 'tec', name: 'Andrea Colombo', email: 'a.colombo@aurora.example', since: '10 mar 2026', last: 'oggi', scope: 'Developer portal (API, SDK, sandbox, collaudo); consumi in quantità.', act: 'Atto di delega firmato da Paolo Ferretti il 10 mar 2026, accettato il 11 mar · conservato' }
-    ].map(function (d) {
-      var canEdit = allowed.indexOf(d.key) >= 0, editing = canEdit && st.editing === d.key;
-      d.type = TYPES[d.key].delegate;
-      d.act += lastEdit(d.key);
-      d.canEdit = canEdit; d.editing = editing; d.hasActions = canEdit || P === 'lr';
-      d.readOnly = canEdit ? '' : 'la nomina e la modifica dei poteri di questa delega non rientrano nei tuoi poteri';
-      d.powers = POWERS[d.key];
-      d.openEdit = function () { set({ editing: editing ? null : d.key, nomina: false }); };
-      d.confirmEdit = function () {
-        set({ editing: null, done: done.concat([{ ts: Date.now(), kind: 'poteri', key: d.key, who: WHO[P].name,
-          what: 'ha modificato i poteri della delega ' + TYPES[d.key].short + ' di ' + d.name + ' e firmato l’atto di modifica' }]) });
+    var groups = DLG.ORDER.map(function (k) {
+      var T = DLG.TYPES[k], canNom = DLG.canNominate(P, k);
+      var rows = all.filter(function (d) { return d.key === k; }).map(function (d) {
+        var name = DLG.nameOf(d), act = d.state === 'active';
+        var nominata = (d.g === 'f' ? 'Nominata' : 'Nominato') + ' il ' + DLG.full(d.nominated);
+        var edited = d.edited ? ' · atto di modifica dei poteri firmato da ' + d.edited.who + ' ' + MOD.when(d.edited.ts) + ' · chi firma l’atto: [DA DEFINIRE]' : '';
+        return {
+          id: d.id, name: name, email: d.email, active: act,
+          act: nominata + ' · ' + (act ? d.act : 'atto firmato il ' + short(d.nominated) + ', in attesa di accettazione') + edited,
+          sub: act ? 'Ultimo accesso ' + d.last : 'Invito inviato il ' + DLG.full(d.invited),
+          status: act ? 'Attivo' : 'Invito in attesa', stClass: act ? 'ok' : 'wait',
+          canEdit: act && canNom, editing: st.editing === d.id, canReplace: act && P === 'lr', canInvite: !act && canNom,
+          readOnly: canNom || (act && P === 'lr') ? '' : 'non rientra nei tuoi poteri',
+          openEdit: function () { set({ editing: st.editing === d.id ? null : d.id, nomina: false }); },
+          resend: function () { DLG.resend(P, d.id); set({}); },
+          cancel: function () { DLG.cancel(P, d.id); set({}); }
+        };
+      });
+      var editRow = rows.filter(function (r) { return r.editing && r.canEdit; })[0];
+      return {
+        key: k, title: T.group, count: rows.length, scope: T.scope, rows: rows, hasRows: rows.length > 0, empty: rows.length === 0,
+        canNominate: canNom, nominateLabel: 'Nomina delegato ' + T.label.toLowerCase(),
+        nominate: function () { openNomina(k); },
+        edit: editRow ? { name: editRow.name, powers: POWERS[k], confirm: function () { DLG.editPowers(P, editRow.id); set({ editing: null }); } } : null
       };
-      return d;
     });
-    var nominaTypes = allowed.map(function (k, i) { return { key: k, label: TYPES[k].label, first: i === 0 }; });
-    var confirmNomina = function () {
-      var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
-      var sel = document.querySelector('input[name="delega"]:checked');
-      var key = sel && allowed.indexOf(sel.value) >= 0 ? sel.value : allowed[0];
-      var name = (val('nomina-nome') + ' ' + val('nomina-cognome')).trim() || 'un nuovo delegato';
-      set({ nomina: false, done: done.concat([{ ts: Date.now(), kind: 'nomina', key: key, who: WHO[P].name,
-        what: 'ha nominato ' + name + ' delegato ' + TYPES[key].short.replace(/a$/, 'o') + ' e firmato l’atto di delega' }]) });
+    /* Finestra «Nomina un delegato»: tipi che chi nomina può nominare; funzioni non oltre le proprie.
+       I campi restano in self.form, così sopravvivono ai nuovi render (cambio del tipo, errori). */
+    var form = self.form || { nome: '', cognome: '', email: '', cf: '', key: allowed[0], funcs: [] };
+    var nErr = st.nominaErr || {};
+    var nomina = {
+      form: form, err: nErr,
+      inv: { nome: !!nErr.nome, cognome: !!nErr.cognome, email: !!nErr.email, cf: !!nErr.cf },
+      types: allowed.map(function (k) {
+        return { key: k, label: DLG.TYPES[k].label, checked: k === form.key,
+          pick: function () {
+            form.key = k;
+            form.funcs = DLG.funcsFor(P, k).filter(function (x) { return x.allowed; }).map(function (x) { return x.id; });
+            set({ nominaErr: null });
+          } };
+      }),
+      funcs: DLG.funcsFor(P, form.key).map(function (x) { return { id: x.id, label: x.label, allowed: x.allowed, locked: !x.allowed, checked: form.funcs.indexOf(x.id) >= 0 }; }),
+      input: function (ev) { var t = ev.target; form[t.id.replace('nomina-', '')] = t.value; },
+      toggleFunc: function (ev) {
+        var id = ev.target.value;
+        form.funcs = form.funcs.filter(function (x) { return x !== id; });
+        if (ev.target.checked) form.funcs.push(id);
+      },
+      keydown: function (ev) { if (ev.key === 'Escape') set({ nomina: false }); },
+      confirm: function () {
+        ['nome', 'cognome', 'email', 'cf'].forEach(function (n) { var el = document.getElementById('nomina-' + n); if (el) form[n] = el.value; });
+        var r = DLG.nominate(P, form);
+        if (!r.ok) { set({ nominaErr: r.errors }); return; }
+        self.form = null;
+        set({ nomina: false, nominaErr: null });
+      }
     };
     var Y = ['✓', '#1A6B4A'], N = ['—', '#9AA6B8'];
     var powers = [
       ['Firmare il primo contratto', Y, N, N, N],
-      ['Nominare e modificare i poteri dei delegati', ['tutti', '#1A6B4A'], ['operativo e tecnico', '#1A6B4A'], ['tecnico', '#1A6B4A'], N],
+      ['Nominare e modificare i poteri dei delegati', ['tutti', '#1A6B4A'], ['operativi e tecnici', '#1A6B4A'], ['tecnici', '#1A6B4A'], N],
       ['Sostituire e revocare i delegati', Y, N, N, N],
       ['Approvare o rifiutare le modifiche dell’offerta (evidenza conservata)', Y, N, N, N],
       ['Firmare rinnovi e modifiche approvate', Y, Y, N, N],
@@ -460,11 +555,11 @@ class Component extends DCLogic {
       { ts: at(2026, 3, 11, 9, 2), who: 'Andrea Colombo', what: 'ha firmato l’accettazione della delega tecnica' },
       { ts: at(2026, 3, 10, 10, 15), who: 'Paolo Ferretti', what: 'ha firmato l’atto di delega tecnica per Andrea Colombo' },
       { ts: at(2026, 3, 2, 12, 0), who: 'Paolo Ferretti', what: 'ha nominato Giulia Marchetti e Davide Sala delegati' }
-    ].concat(done.map(function (e) { return { ts: e.ts, who: e.who, what: e.what }; })).map(function (l) { l.when = MOD.when(l.ts); return l; })).sort(function (x, y) { return y.ts - x.ts; });
+    ].concat(DLG.events()).map(function (l) { l.when = MOD.when(l.ts); return l; })).sort(function (x, y) { return y.ts - x.ts; });
     return { navTec: P === 'lr',
-      who: WHO[P], f: f, sub: sub, notice: notice, kpis: kpis, delegati: delegati, powers: powers, log: log, nominaTypes: nominaTypes,
-      nominaOpen: !!st.nomina && f.delegati, openNomina: function () { set({ nomina: true, editing: null, subOpen: false }); }, closeNomina: function () { set({ nomina: false }); },
-      confirmNomina: confirmNomina, closeEdit: function () { set({ editing: null }); }
+      who: WHO[P], f: f, sub: sub, notice: notice, kpis: kpis, groups: groups, powers: powers, log: log, nomina: nomina,
+      nominaOpen: !!st.nomina && f.delegati, openNomina: function () { openNomina(); }, closeNomina: function () { self.form = null; set({ nomina: false, nominaErr: null }); },
+      closeEdit: function () { set({ editing: null }); }
     };
   }
 }

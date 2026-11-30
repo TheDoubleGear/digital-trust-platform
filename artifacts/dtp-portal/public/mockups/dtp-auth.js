@@ -10,9 +10,9 @@
   var ROLE_KEY = 'dtp-demo-role';
   /* Chiave del primo setup, eliminato: «Ripristina dati demo» la rimuove se è rimasta nel browser da versioni precedenti. */
   var LEGACY_LOCAL_KEYS = ['dtp-demo-lr-setup'];
-  /* Dati dimostrativi condivisi tra le pagine: richieste di modifica (dtp-modifiche.js), codici di configurazione (V-02)
-     e cambio del legale rappresentante (dtp-subentro.js). */
-  var DEMO_DATA_KEYS = ['dtp-demo-modifiche', 'dtp-demo-config-codes', 'dtp-demo-subentro'];
+  /* Dati dimostrativi condivisi tra le pagine: richieste di modifica (dtp-modifiche.js), codici di configurazione (V-02),
+     cambio del legale rappresentante (dtp-subentro.js) e delegati nominati in U (dtp-deleghe.js). */
+  var DEMO_DATA_KEYS = ['dtp-demo-modifiche', 'dtp-demo-config-codes', 'dtp-demo-subentro', 'dtp-demo-deleghe'];
   var FLASH_KEY = 'dtp-demo-flash';
   var LEGACY_KEYS = ['dtp-persona-cliente', 'dtp-persona-postel'];
   var LOGIN = 'login';
@@ -142,7 +142,7 @@
     clearLegacy();
   }
 
-  /* "Ripristina dati demo": riporta modifiche, codici e subentro allo stato iniziale e toglie lo stato del vecchio primo setup. */
+  /* "Ripristina dati demo": riporta modifiche, codici, subentro e delegati allo stato iniziale e toglie lo stato del vecchio primo setup. */
   function resetDemoData() { DEMO_DATA_KEYS.concat(LEGACY_LOCAL_KEYS).forEach(function (k) { drop('localStorage', k); }); }
 
   function homeFor(role) {

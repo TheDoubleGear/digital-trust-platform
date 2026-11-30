@@ -16,7 +16,7 @@ interface DemoAuthApi {
   isStorageError(error: unknown): error is Error;
   clearSession(): void;
   getRole(): DemoRole | null;
-  /** Azzera richieste di modifica, codici di configurazione e subentro (e lo stato del vecchio primo setup, se presente). */
+  /** Azzera richieste di modifica, codici di configurazione, subentro e delegati (e lo stato del vecchio primo setup, se presente). */
   resetDemoData(): void;
   homeFor(role: DemoRole): string;
   decide(file: string, role: DemoRole | null): Decision;
