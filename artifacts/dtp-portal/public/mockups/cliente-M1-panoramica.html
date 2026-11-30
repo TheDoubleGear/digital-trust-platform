@@ -243,9 +243,22 @@ a{color:#0047BB}a:hover{color:#003A99}
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">{{sogliaSub}}</p>
 </div>
 <sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}">
-<button class="dtp-btn dtp-btn-p" type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salva le modifiche</button>
+<button class="dtp-btn dtp-btn-p" type="button" id="soglie-salva" onClick="{{soglie.save}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salva le modifiche</button>
 </sc-if>
 </div>
+<sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 13px; color: #3A424C">Valori ammessi dal 10% al 99%; la soglia critica deve essere maggiore di quella di attenzione. Valori predefiniti di piattaforma: attenzione {{soglie.defWarn}}%, critica {{soglie.defCrit}}%.</p>
+<div role="group" aria-labelledby="soglia-unica-t" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px 14px; border: 1px solid #D9E1EC; border-radius: 6px; background: #F7FAFF">
+<span id="soglia-unica-t" style="flex: 1 1 200px; font-size: 13px; font-weight: 600">Soglia unica per tutti i servizi</span>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762">Attenzione (%)<input type="number" id="soglia-u-warn" data-soglia="u-warn" min="10" max="99" defaultValue="{{soglie.u.warn}}" onInput="{{soglie.input}}" aria-invalid="{{soglie.u.warnBad}}" aria-describedby="soglia-u-e" style="width: 72px; min-height: 40px; padding: 0 8px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762">Critica (%)<input type="number" id="soglia-u-crit" data-soglia="u-crit" min="10" max="99" defaultValue="{{soglie.u.crit}}" onInput="{{soglie.input}}" aria-invalid="{{soglie.u.critBad}}" aria-describedby="soglia-u-e" style="width: 72px; min-height: 40px; padding: 0 8px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"></label>
+<button class="dtp-btn dtp-btn-o" type="button" onClick="{{soglie.applyAll}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Applica a tutti i servizi</button>
+<button class="dtp-btn dtp-btn-o" type="button" onClick="{{soglie.defaults}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Ripristina i valori predefiniti</button>
+<span id="soglia-u-e" style="flex-basis: 100%; font-size: 12px; color: #A3201A; font-weight: 600">{{soglie.u.err}}</span>
+</div>
+<sc-if value="{{soglie.blocked}}" hint-placeholder-val="{{ false }}"><div role="alert" id="soglie-blocco" style="padding: 10px 14px; border-radius: 6px; background: #FBE3E1; border: 1px solid #F2BDB8; color: #7A1712; font-size: 13px; font-weight: 600">Salvataggio bloccato: correggi le soglie evidenziate ({{soglie.errCount}}).</div></sc-if>
+<sc-if value="{{soglie.saved}}" hint-placeholder-val="{{ false }}"><div role="status" id="soglie-ok" style="padding: 10px 14px; border-radius: 6px; background: #E3F3EA; border: 1px solid #A9D8BF; color: #1A6B4A; font-size: 13px; font-weight: 600">Soglie salvate: valgono dal giorno successivo.</div></sc-if>
+</sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
 <div style="flex: 999 1 560px; min-width: 0; overflow-x: auto">
 <div role="table" aria-label="Soglie per servizio" style="min-width: 520px; font-size: 13px">
@@ -258,13 +271,14 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1fr; align-items: center; border-bottom: 1px solid #EAEFF5">
 <span role="rowheader" style="padding: 6px 10px; font-weight: 500">{{t.name}}</span>
 <span role="cell" style="padding: 6px 10px">
-<sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 6px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Soglia di attenzione {{t.name}}</span><input type="number" defaultValue="{{t.warn}}" min="10" max="99" style="width: 72px; min-height: 40px; padding: 0 8px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"> %</label></sc-if>
+<sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 6px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Soglia di attenzione {{t.name}}</span><input type="number" id="soglia-{{t.i}}-warn" data-soglia="{{t.i}}-warn" defaultValue="{{t.warn}}" min="10" max="99" onInput="{{soglie.input}}" aria-invalid="{{t.warnBad}}" aria-describedby="soglia-{{t.i}}-e" style="width: 72px; min-height: 40px; padding: 0 8px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"> %</label></sc-if>
 <sc-if value="{{f.noEdit}}" hint-placeholder-val="{{ false }}"><span>{{t.warn}}%</span></sc-if>
 </span>
 <span role="cell" style="padding: 6px 10px">
-<sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 6px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Soglia critica {{t.name}}</span><input type="number" defaultValue="{{t.crit}}" min="10" max="99" style="width: 72px; min-height: 40px; padding: 0 8px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"> %</label></sc-if>
+<sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 6px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Soglia critica {{t.name}}</span><input type="number" id="soglia-{{t.i}}-crit" data-soglia="{{t.i}}-crit" defaultValue="{{t.crit}}" min="10" max="99" onInput="{{soglie.input}}" aria-invalid="{{t.critBad}}" aria-describedby="soglia-{{t.i}}-e" style="width: 72px; min-height: 40px; padding: 0 8px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"> %</label></sc-if>
 <sc-if value="{{f.noEdit}}" hint-placeholder-val="{{ false }}"><span>{{t.crit}}%</span></sc-if>
 </span>
+<span id="soglia-{{t.i}}-e" style="grid-column: 1 / -1; padding: 0 10px; font-size: 12px; color: #A3201A; font-weight: 600">{{t.err}}</span>
 </div>
 </sc-for>
 </div>
@@ -463,7 +477,53 @@ class Component extends DCLogic {
       { text: 'Nuovi Certificati FEA esaurito: overage attivo', date: '17 ott 2026', weight: 400, fg: ST.out.fg, bg: ST.out.bg, icon: ICON.out },
       { text: 'Verifiche Contatti ha superato il 70%', date: '4 ott 2026', weight: 400, fg: ST.warn.fg, bg: ST.warn.bg, icon: ICON.warn }
     ];
-    var thresholds = raw.map(function (r) { return { name: r[1], warn: 70, crit: 90 }; });
+    /* M1-07: unica pagina in cui si modificano le soglie. Valori dal 10% al 99%, critica maggiore di attenzione,
+       a partire dai valori predefiniti di piattaforma; il salvataggio resta bloccato finché le soglie non sono valide.
+       I valori digitati restano in self.soglie, così sopravvivono ai nuovi render; gli errori si aggiornano sul campo. */
+    var DEF = { warn: 70, crit: 90 };
+    if (!self.soglie) self.soglie = { u: { warn: String(DEF.warn), crit: String(DEF.crit) }, rows: raw.map(function () { return { warn: String(DEF.warn), crit: String(DEF.crit) }; }) };
+    var SV = self.soglie;
+    var checkPair = function (v) {
+      var bad = function (x) { return !/^\d+$/.test(String(x).trim()) || +x < 10 || +x > 99; };
+      var wb = bad(v.warn), cb = bad(v.crit);
+      if (wb || cb) return { warnBad: wb, critBad: cb, err: 'Inserisci valori interi dal 10% al 99%.' };
+      if (+v.crit <= +v.warn) return { warnBad: false, critBad: true, err: 'La soglia critica deve essere maggiore di quella di attenzione (' + v.warn + '%).' };
+      return { warnBad: false, critBad: false, err: '' };
+    };
+    var markField = function (key) {
+      var pair = key === 'u' ? SV.u : SV.rows[+key], r = checkPair(pair);
+      ['warn', 'crit'].forEach(function (k) { var el = document.getElementById('soglia-' + key + '-' + k); if (el) el.setAttribute('aria-invalid', r[k + 'Bad'] ? 'true' : 'false'); });
+      var e = document.getElementById('soglia-' + key + '-e'); if (e) e.textContent = r.err;
+    };
+    var rowChecks = SV.rows.map(checkPair), errCount = rowChecks.filter(function (r) { return r.err; }).length;
+    var thresholds = raw.map(function (r, i) { var c = rowChecks[i]; return { i: i, name: r[1], warn: SV.rows[i].warn, crit: SV.rows[i].crit, warnBad: c.warnBad, critBad: c.critBad, err: c.err }; });
+    var uc = checkPair(SV.u);
+    var soglie = {
+      defWarn: DEF.warn, defCrit: DEF.crit, errCount: errCount === 1 ? '1 servizio' : errCount + ' servizi',
+      u: { warn: SV.u.warn, crit: SV.u.crit, warnBad: uc.warnBad, critBad: uc.critBad, err: st.uTried ? uc.err : '' },
+      blocked: !!st.sogTried && errCount > 0, saved: !!st.sogSaved && errCount === 0,
+      input: function (ev) {
+        var m = /^(u|\d+)-(warn|crit)$/.exec(ev.target.getAttribute('data-soglia') || ''); if (!m) return;
+        var pair = m[1] === 'u' ? SV.u : SV.rows[+m[1]]; pair[m[2]] = ev.target.value;
+        markField(m[1]);
+        var ok = document.getElementById('soglie-ok'); if (ok) ok.remove();
+      },
+      applyAll: function () {
+        if (checkPair(SV.u).err) { set({ uTried: true, sogSaved: false }); return; }
+        SV.rows = SV.rows.map(function () { return { warn: SV.u.warn, crit: SV.u.crit }; });
+        set({ uTried: false, sogSaved: false });
+      },
+      defaults: function () {
+        SV.u = { warn: String(DEF.warn), crit: String(DEF.crit) };
+        SV.rows = SV.rows.map(function () { return { warn: String(DEF.warn), crit: String(DEF.crit) }; });
+        set({ uTried: false, sogTried: false, sogSaved: false });
+      },
+      save: function () {
+        var n = SV.rows.filter(function (r) { return checkPair(r).err; }).length;
+        set({ sogTried: true, sogSaved: n === 0 });
+        var t = document.getElementById(n ? 'soglie-blocco' : 'soglie-ok'); if (t && t.focus) { t.tabIndex = -1; t.focus(); }
+      }
+    };
     /* Destinatari degli avvisi: le singole persone, raggruppate per tipo di delega, compresi i delegati attivi
        nominati in U (dtp-deleghe.js). Ai delegati operativi vanno solo gli avvisi sui consumi. */
     var DLG = window.DTPDeleghe, actives = DLG.active();
@@ -489,8 +549,8 @@ class Component extends DCLogic {
       signal: function () { set({ signaled: true }); },
       signalLabel: st.signaled ? 'Segnalazione inviata' : 'Segnala agli amministrativi',
       services: services, families: fam, months: months, alerts: alerts,
-      sogliaSub: money ? 'Puoi cambiare le soglie per singolo servizio: valgono dal giorno successivo.' : 'Le soglie le impostano i delegati amministrativi; qui puoi consultarle.',
-      thresholds: thresholds, recipientGroups: recipientGroups, invoices: invoices
+      sogliaSub: money ? 'Puoi cambiare le soglie per tutti i servizi o per singolo servizio: valgono dal giorno successivo.' : 'Le soglie le impostano i delegati amministrativi; qui puoi consultarle.',
+      thresholds: thresholds, soglie: soglie, recipientGroups: recipientGroups, invoices: invoices
     };
   }
 }

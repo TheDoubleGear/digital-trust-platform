@@ -12,7 +12,9 @@
   var LEGACY_LOCAL_KEYS = ['dtp-demo-lr-setup'];
   /* Dati dimostrativi condivisi tra le pagine: richieste di modifica (dtp-modifiche.js), codici di configurazione
      e codici sconto (V-02), cambio del legale rappresentante (dtp-subentro.js) e delegati nominati in U (dtp-deleghe.js). */
-  var DEMO_DATA_KEYS = ['dtp-demo-modifiche', 'dtp-demo-config-codes', 'dtp-demo-discount-codes', 'dtp-demo-subentro', 'dtp-demo-deleghe'];
+  var DEMO_DATA_KEYS = ['dtp-demo-modifiche', 'dtp-demo-config-codes', 'dtp-demo-discount-codes', 'dtp-demo-subentro', 'dtp-demo-deleghe', 'dtp-demo-lr-tour'];
+  /* Visita guidata della homepage del legale rappresentante (dtp-tour.js): azzerata da «Ripristina la visita guidata» e da «Ripristina dati demo». */
+  var TOUR_KEY = 'dtp-demo-lr-tour';
   /* Bozza del percorso di attivazione V-02, account simulato (V-06), pagamento di una fattura con «Paga ora» e stato dimostrativo dei pagamenti (dtp-pagamenti.js), in sessionStorage. */
   var DEMO_SESSION_KEYS = ['dtp-demo-v02-bozza', 'dtp-demo-account', 'dtp-demo-pagamento-fattura', 'dtp-demo-stato-pagamenti'];
   var FLASH_KEY = 'dtp-demo-flash';
@@ -149,6 +151,7 @@
 
   /* "Ripristina dati demo": riporta modifiche, codici di configurazione e sconto, subentro e delegati allo stato iniziale,
      azzera bozza di V-02 e account simulato e toglie lo stato del vecchio primo setup. */
+  function resetTour() { drop('localStorage', TOUR_KEY); }
   function resetDemoData() {
     DEMO_DATA_KEYS.concat(LEGACY_LOCAL_KEYS).forEach(function (k) { drop('localStorage', k); });
     DEMO_SESSION_KEYS.forEach(function (k) { drop('sessionStorage', k); });
@@ -186,7 +189,7 @@
     ROLES: ROLES, ACCOUNTS: ACCOUNTS, PAGES: PAGES, LOGIN: LOGIN, LEGACY_KEYS: LEGACY_KEYS, LEGACY_LOCAL_KEYS: LEGACY_LOCAL_KEYS,
     KEYS: { role: ROLE_KEY, flash: FLASH_KEY }, DEMO_DATA_KEYS: DEMO_DATA_KEYS, DEMO_SESSION_KEYS: DEMO_SESSION_KEYS,
     authenticate: authenticate, login: login, clearSession: clearSession, getRole: getRole,
-    resetDemoData: resetDemoData,
+    resetDemoData: resetDemoData, resetTour: resetTour, TOUR_KEY: TOUR_KEY,
     homeFor: homeFor, decide: decide, destinationAfterLogin: destinationAfterLogin, reasonText: reasonText,
     isStorageError: isStorageError,
     /* Messaggio di cortesia: se non si può salvare si rinuncia al messaggio, non è stato di sessione. */

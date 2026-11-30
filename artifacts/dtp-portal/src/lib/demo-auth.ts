@@ -18,6 +18,8 @@ interface DemoAuthApi {
   getRole(): DemoRole | null;
   /** Azzera richieste di modifica, codici di configurazione e sconto, bozza di V-02 e account simulato, subentro e delegati (e lo stato del vecchio primo setup, se presente). */
   resetDemoData(): void;
+  /** Azzera lo stato della visita guidata della homepage del legale rappresentante: alla prossima apertura di H riparte. */
+  resetTour(): void;
   homeFor(role: DemoRole): string;
   decide(file: string, role: DemoRole | null): Decision;
   destinationAfterLogin(role: DemoRole, next?: string | null): string;
