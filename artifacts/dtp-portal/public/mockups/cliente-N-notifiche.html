@@ -17,6 +17,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <script src="dtp-auth.js"></script>
 <script src="dtp-modifiche.js"></script>
 <script src="dtp-pagamenti.js"></script>
+<script src="dtp-deleghe.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -307,6 +308,11 @@ class Component extends DCLogic {
       modN.unshift(['fattura', ps === 'sospeso' ? 'Tenant sospeso per mancato pagamento' : 'Sollecito di pagamento · ' + pst.label + ' · ' + PG.INVOICE.num,
         pn.text + ' Ne abbiamo informato anche il commerciale e il controllo di gestione di Postel.', pst.date, 'e-mail, PEC, in-app', 'cliente-M4-fatture.html', 'Paga la fattura', true, ['lr', 'amm']]);
     }
+    /* Deleghe attivate dopo l'accettazione dell'atto da parte del delegato (dtp-deleghe.js): notifica al legale rappresentante. */
+    var DLG = window.DTPDeleghe;
+    if (DLG) DLG.activated().sort(function (a, b) { return b.accepted - a.accepted; }).forEach(function (d) {
+      modN.unshift(['delega', 'Delega attivata: ' + DLG.nameOf(d), DLG.nameOf(d) + ' ha accettato l’atto di delega: la delega ' + DLG.TYPES[d.key].short + ' è attiva.', MOD.when(d.accepted), 'e-mail, in-app', 'cliente-U-utenze.html', 'Vai alle deleghe', true, ['lr']]);
+    });
     var N = modN.concat([
       ['soglia', 'Document Composition (contratti e atti) in soglia critica', 'Consumato il 92,2% della quantità inclusa; esaurimento previsto il 13 nov.', 'oggi 08:00', 'e-mail, in-app', 'cliente-M1-panoramica.html', 'Vedi i consumi', true, ['lr', 'amm', 'op', 'tec']],
       ['ticket', 'Aggiornamento sulla richiesta TCK-20418', 'La richiesta è passata agli specialisti Postel.', 'oggi 11:20', 'e-mail, in-app', 'cliente-A-assistenza.html', 'Apri la richiesta', false, ['lr', 'op']],

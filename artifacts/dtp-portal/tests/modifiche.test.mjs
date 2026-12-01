@@ -215,7 +215,7 @@ test('U: deleghe gerarchiche per nomina e modifica dei poteri; sostituzione e re
     assert.equal(u.buttons('Sostituisci').length, role === 'lr' ? 4 : 0, role + ' sostituisci');
     u.click('Nomina delegato');
     assert.deepEqual(types(u), expect[role], role + ' tipi di delega');
-    assert.match(u.text(), /Firmatario dell’atto: \[DA DEFINIRE\]/);
+    assert.match(u.text(), role === 'lr' ? /L’atto di delega è generato dalla piattaforma e firmato da te/ : /Firmatario dell’atto: \[DA DEFINIRE\]/);
   }
   const t = openPage('cliente-U-utenze.html', 'lr').text();
   assert.match(t, /Nominare e modificare i poteri dei delegati tutti operativi e tecnici tecnici —/);

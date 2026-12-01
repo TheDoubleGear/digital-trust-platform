@@ -44,7 +44,7 @@
       { id: 'gm', key: 'amm', nome: 'Giulia', cognome: 'Marchetti', email: 'g.marchetti@aurora.example', state: 'active', g: 'f',
         nominated: at(2026, 3, 2, 12, 0), act: 'atto firmato il 2 mar, accettato il 2 mar', last: 'oggi' },
       { id: 'lb', key: 'amm', nome: 'Laura', cognome: 'Bianchi', email: 'l.bianchi@aurora.example', state: 'invited', g: 'f',
-        nominated: at(2026, 11, 28, 10, 20), invited: at(2026, 11, 28, 10, 20), by: 'Paolo Ferretti' },
+        nominated: at(2026, 11, 28, 10, 20), invited: at(2026, 11, 28, 10, 20), by: 'Paolo Ferretti', signed: { by: 'Paolo Ferretti', at: at(2026, 11, 28, 10, 20) } },
       { id: 'ds', key: 'op', nome: 'Davide', cognome: 'Sala', email: 'd.sala@aurora.example', state: 'active', g: 'm',
         nominated: at(2026, 3, 2, 12, 0), act: 'atto firmato il 2 mar, accettato il 3 mar', last: 'ieri' },
       { id: 'sg', key: 'op', nome: 'Stefano', cognome: 'Galli', email: 's.galli@aurora.example', state: 'active', g: 'm',
@@ -55,7 +55,7 @@
   }
   /* Attività di esempio legate ai delegati, per il registro di U. */
   var BASE_EVENTS = [
-    { ts: at(2026, 11, 28, 10, 20), who: 'Paolo Ferretti', what: 'ha nominato Laura Bianchi delegato amministrativo e inviato l’invito' },
+    { ts: at(2026, 11, 28, 10, 20), who: 'Paolo Ferretti', what: 'ha nominato Laura Bianchi delegato amministrativo e firmato l’atto di delega' },
     { ts: at(2026, 9, 15, 9, 30), who: 'Stefano Galli', what: 'ha firmato l’accettazione della delega operativa' },
     { ts: at(2026, 9, 14, 11, 0), who: 'Paolo Ferretti', what: 'ha nominato Stefano Galli delegato operativo' }
   ];
@@ -116,7 +116,9 @@
     return err;
   }
 
-  /* Nomina: il delegato compare nel suo gruppo come «Invito in attesa» e la nomina va nel registro. */
+  /* Nomina: il delegato compare nel suo gruppo come «Invito in attesa» e la nomina va nel registro.
+     Quando nomina il legale rappresentante, firma lui l'atto di delega generato dalla piattaforma (RF-C29, PA-20):
+     la firma è simulata e verificata in automatico. Quando nomina un delegato, il firmatario è [DA DEFINIRE]. */
   function nominate(role, o, now) {
     var err = validate(role, o);
     if (Object.keys(err).length) return { ok: false, errors: err };
@@ -125,9 +127,15 @@
     var d = { id: 'n' + ts.toString(36) + cur.list.length, key: o.key, nome: str(o.nome), cognome: str(o.cognome), email: str(o.email).toLowerCase(),
       cf: str(o.cf).toUpperCase(), state: 'invited', nominated: ts, invited: ts, by: PEOPLE[role].name,
       funcs: (o.funcs || []).filter(function (f) { return allowed.indexOf(f) >= 0; }) };
+    if (role === 'lr') d.signed = { by: PEOPLE.lr.name, at: ts };
     var next = copy(cur);
     next.list.push(d);
-    next.events.push({ ts: ts, who: PEOPLE[role].name, what: 'ha nominato ' + nameOf(d) + ' ' + TYPES[o.key].one + ' e inviato l’invito' });
+    if (role === 'lr') {
+      next.events.push({ ts: ts, who: PEOPLE.lr.name, what: 'ha nominato ' + nameOf(d) + ' ' + TYPES[o.key].one + ' e firmato l’atto di delega' });
+      next.events.push({ ts: ts + 1, who: 'Piattaforma', what: 'ha verificato in automatico la firma dell’atto di delega di ' + nameOf(d) + ': esito positivo' });
+    } else {
+      next.events.push({ ts: ts, who: PEOPLE[role].name, what: 'ha nominato ' + nameOf(d) + ' ' + TYPES[o.key].one + ' e inviato l’invito' });
+    }
     save(next);
     return { ok: true, delegate: copy(d) };
   }
@@ -151,12 +159,30 @@
     save(next);
     return true;
   }
-  /* Modifica dei poteri di un delegato attivo, con l'atto di modifica (firmatario dell'atto: [DA DEFINIRE]). */
+  /* Accettazione dell'atto da parte del delegato (azione dimostrativa sull'invito in attesa): la delega diventa attiva
+     e il legale rappresentante riceve in N «Delega attivata». */
+  function accept(role, id, now) {
+    var d = find(id);
+    if (!d || d.state !== 'invited' || !canNominate(role, d.key)) return false;
+    var next = copy(load()), ts = now || Date.now();
+    next.list.forEach(function (x) {
+      if (x.id !== id) return;
+      x.state = 'active'; x.accepted = ts; x.last = 'non ancora effettuato';
+      x.act = (x.signed ? 'atto firmato da ' + x.signed.by + ' il ' + short(x.signed.at) : 'atto generato il ' + short(x.nominated) + ' · firmatario [DA DEFINIRE]') + ', accettato il ' + short(ts);
+    });
+    next.events.push({ ts: ts, who: nameOf(d), what: 'ha accettato l’atto di delega: la delega ' + TYPES[d.key].short + ' è attiva' });
+    save(next);
+    return true;
+  }
+  function activated() { return list().filter(function (d) { return d.accepted; }); }
+  function short(ts) { var x = full(ts).split(' '); return x[0] + ' ' + x[1]; }
+  /* Modifica dei poteri di un delegato attivo, con l'atto di modifica: se modifica il legale rappresentante firma lui l'atto;
+     se modifica un delegato, il firmatario è [DA DEFINIRE]. */
   function editPowers(role, id, now) {
     var d = find(id);
     if (!d || d.state !== 'active' || !canNominate(role, d.key)) return false;
     var next = copy(load()), ts = now || Date.now();
-    next.list.forEach(function (x) { if (x.id === id) x.edited = { ts: ts, who: PEOPLE[role].name }; });
+    next.list.forEach(function (x) { if (x.id === id) x.edited = { ts: ts, who: PEOPLE[role].name, lr: role === 'lr' }; });
     next.events.push({ ts: ts, who: PEOPLE[role].name, what: 'ha modificato i poteri della delega ' + TYPES[d.key].short + ' di ' + nameOf(d) + ' e firmato l’atto di modifica' });
     save(next);
     return true;
@@ -166,7 +192,7 @@
     KEY: KEY, ORDER: ORDER, TYPES: TYPES, CAN: CAN, PEOPLE: PEOPLE,
     list: list, byType: byType, active: active, events: events, nameOf: nameOf, full: full,
     canNominate: canNominate, nominable: nominable, funcsFor: funcsFor, validate: validate,
-    nominate: nominate, resend: resend, cancel: cancel, editPowers: editPowers,
+    nominate: nominate, resend: resend, cancel: cancel, editPowers: editPowers, accept: accept, activated: activated,
     /* Solo per i test: rilegge lo stato salvato. */
     _reload: function () { memory = null; }
   };
