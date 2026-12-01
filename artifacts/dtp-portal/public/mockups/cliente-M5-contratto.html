@@ -10,6 +10,49 @@
 body{margin:0;background:#F3F7FC}
 *{box-sizing:border-box}
 a{color:#0047BB}a:hover{color:#003A99}
+/* Finestre di rinnovo e recesso: stessi componenti della finestra «Nomina un delegato» di U-02. */
+#app .u-del{--blue:#0047BB;--blue-d:#003A99;--blue-l:#E5EFFF;--pale:#F2F8FF;--yellow-b:#FFEC00;--ink:#1A1C1E;--card:#FFFFFF;--line:#D9E1EC;--line2:#EAEFF5;--field:#B8C2CF;--mut:#4D5762;--txt2:#3A424C;--ok-d:#1A6B4A;--ok-l:#E3F3EA;--err:#B42318}
+#app .u-del .eyebrow{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:600}
+#app .u-del .btn{min-height:44px;padding:0 22px;border-radius:30px;border:1px solid transparent;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+#app .u-del .btn:active{transform:translateY(1px)}
+#app .u-del .btn-p{background:var(--blue);color:#fff}#app .u-del .btn-p:hover{background:var(--blue-d);color:#fff}
+#app .u-del .btn-o{background:var(--card);border-color:var(--field);color:var(--ink)}#app .u-del .btn-o:hover{border-color:var(--blue);color:var(--blue)}
+#app .u-del .btn-x{background:#A3201A;color:#fff}#app .u-del .btn-x:hover{background:#861A15;color:#fff}
+#app .u-del .u-overlay{position:fixed;inset:0;z-index:50;background:rgba(11,31,77,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+#app .u-del .dlg{width:100%;max-width:720px;background:var(--card);border-radius:8px;border-top:6px solid var(--yellow-b);padding:28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 60px rgba(11,31,77,.30)}
+#app .u-del .dlg h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.015em}
+#app .u-del .dlg h2:focus{outline:0}
+#app .u-del .dlg .lead{margin:-6px 0 0;font-size:14px;color:var(--txt2);line-height:1.5}
+#app .u-del .choices{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px;border:0;margin:0;padding:0}
+#app .u-del .choices legend{margin-bottom:8px;padding:0}
+#app .u-del .choice{position:relative;flex:1 1 220px;display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--field);border-radius:6px;background:var(--card);cursor:pointer}
+#app .u-del .choice:hover{border-color:var(--blue)}
+#app .u-del .choice input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blue);flex:0 0 20px}
+#app .u-del .choice .b{display:flex;flex-direction:column;gap:4px}
+#app .u-del .choice b{font-size:15px}
+#app .u-del .choice small{font-size:13px;color:var(--mut);line-height:1.4}
+#app .u-del .choice:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--pale)}
+#app .u-del .err{font-size:12px;color:var(--err);font-weight:600}
+#app .u-del .info{padding:12px 14px;border-radius:6px;background:var(--pale);border:1px solid #CFE0FA;color:#0B2A5B;font-size:13px;line-height:1.45}
+#app .u-del .info.ok{background:var(--ok-l);border-color:#B7DEC8;color:#0F4A32}
+#app .u-del .actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid var(--line2);padding-top:18px}
+#app .u-del .u-scroll{overflow-x:auto}
+#app .u-del .tbl{display:table;width:100%;min-width:520px;border-collapse:collapse;font-size:14px}
+#app .u-del .tbl .thead{display:table-header-group}#app .u-del .tbl .tbody{display:table-row-group}#app .u-del .tbl .tr{display:table-row}
+#app .u-del .tbl .th,#app .u-del .tbl .td{display:table-cell}
+#app .u-del .tbl .th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+#app .u-del .tbl .td{padding:9px 6px;border-bottom:1px solid var(--line2);vertical-align:middle}
+#app .u-del .tbl .r{text-align:right}
+#app .u-del .tbl .td small{display:block;color:var(--mut);font-size:12px}
+#app .u-del .step{display:inline-flex;align-items:center;gap:6px}
+#app .u-del .step button{width:36px;height:36px;border-radius:18px;border:1px solid var(--field);background:var(--card);font:inherit;font-size:18px;font-weight:600;color:var(--blue);cursor:pointer}
+#app .u-del .step button:disabled{color:#9AA6B8;cursor:not-allowed;background:#F4F6F9}
+#app .u-del .facts{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#app .u-del .facts div{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+#app .u-del .facts dt{font-size:12px;color:var(--mut);font-weight:500}
+#app .u-del .facts dd{margin:0;font-size:15px;font-weight:600}
+#app .u-del .facts dd + dd{font-size:12px;font-weight:400;color:var(--mut)}
+#app .u-del .effects{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--txt2);display:flex;flex-direction:column;gap:4px}
 </style>
 <link rel="stylesheet" href="dtp-theme.css">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -17,6 +60,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <script src="dtp-auth.js"></script>
 <script src="dtp-catalogo.js"></script>
 <script src="dtp-modifiche.js"></script>
+<script src="dtp-pagamenti.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -88,6 +132,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <a class="dtp-btn dtp-btn-o" href="#contratto-pdf" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #1A1C1E; text-decoration: none; display: flex; align-items: center">Scarica il contratto firmato</a>
 </div>
 
+<sc-if value="{{live}}" hint-placeholder-val="{{ true }}">
 <section aria-label="Riepilogo del contratto" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
 <sc-for list="{{tiles}}" as="k" hint-placeholder-count="4">
 <div class="dtp-card" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
@@ -130,9 +175,38 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </dl>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
-<button class="dtp-btn dtp-btn-p" type="button" id="rinnovo" onClick="{{exp.renew}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{exp.btn}}</button>
+<sc-if value="{{exp.canRenew}}" hint-placeholder-val="{{ true }}"><button class="dtp-btn dtp-btn-p" type="button" id="rinnovo" onClick="{{exp.renew}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{exp.btn}}</button></sc-if>
 <span style="font-size: 13px; color: #3A424C">{{exp.note}}</span>
 </div>
+</section>
+</sc-if>
+
+<section class="dtp-card" id="recesso" aria-labelledby="titolo-recesso" style="background: #FFFFFF; border: 1px solid {{rec.border}}; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div>
+<h2 id="titolo-recesso" style="margin: 0; font-size: 18px; font-weight: 600">Recesso dal contratto</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762; max-width: 760px">{{rec.intro}}</p>
+</div>
+<div role="group" aria-label="Stato dimostrativo del recesso" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #4D5762">
+<span>Stato dimostrativo:</span>
+<sc-for list="{{rec.modes}}" as="m" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{rec.notice}}" hint-placeholder-val="{{ false }}">
+<div class="notice {{rec.notice.cls}}" role="status" data-testid="notice-recesso"><span class="ic" aria-hidden="true">{{rec.notice.ic}}</span><div class="b"><strong>{{rec.notice.title}}</strong><p>{{rec.notice.text}}</p><div class="acts"><button class="nbtn p" type="button" onClick="{{rec.download}}">Scarica la comunicazione di recesso</button><sc-if value="{{rec.notice.invoices}}" hint-placeholder-val="{{ false }}"><a class="nbtn" href="cliente-M4-fatture.html">Consulta le fatture</a></sc-if></div></div></div>
+</sc-if>
+<sc-if value="{{rec.pending}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #3A424C" data-testid="recesso-in-corso">{{rec.pending}}</p></sc-if>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<sc-for list="{{rec.facts}}" as="x" hint-placeholder-count="4">
+<div style="border: 1px solid #D9E1EC; border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<dt style="font-size: 13px; color: #4D5762; font-weight: 500">{{x.k}}</dt>
+<dd style="margin: 0; font-size: 20px; font-weight: 600; color: {{x.color}}">{{x.v}}</dd>
+<dd style="margin: 0; font-size: 12px; color: #4D5762">{{x.sub}}</dd>
+</div>
+</sc-for>
+</dl>
 </section>
 
 <section class="dtp-card" aria-labelledby="titolo-offerta" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
@@ -154,6 +228,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 </section>
 
+<sc-if value="{{live}}" hint-placeholder-val="{{ true }}">
 <section class="dtp-card" aria-labelledby="titolo-azioni" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h2 id="titolo-azioni" style="margin: 0; font-size: 18px; font-weight: 600">Cosa puoi fare sul contratto</h2>
@@ -167,7 +242,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <h3 style="margin: 0; font-size: 15px; font-weight: 600">{{a.title}}</h3>
 </div>
 <p style="margin: 0; font-size: 13px; color: #3A424C; line-height: 1.45; flex: 1">{{a.text}}</p>
-<button class="dtp-btn" type="button" onClick="{{a.act}}" style="min-height: 44px; border-radius: 999px; border: 1px solid {{a.border}}; background: {{a.bg}}; color: {{a.fg}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{a.btn}}</button>
+<button class="dtp-btn" type="button" id="azione-{{a.key}}" onClick="{{a.act}}" style="min-height: 44px; border-radius: 999px; border: 1px solid {{a.border}}; background: {{a.bg}}; color: {{a.fg}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{a.btn}}</button>
 </article>
 </sc-for>
 </div>
@@ -177,7 +252,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h2 id="titolo-richieste" style="margin: 0; font-size: 18px; font-weight: 600">Richieste di modifica</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Il primo contratto lo firma solo il legale rappresentante. Ogni modifica dell'offerta avviata da un delegato amministrativo richiede l'approvazione del legale rappresentante, conservata come evidenza in piattaforma; poi il delegato firma l'atto di modifica, la piattaforma verifica la firma in automatico e la modifica si attiva, senza controfirma di Postel. Il legale rappresentante può avviare e firmare direttamente.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Il primo contratto lo firma solo il legale rappresentante; anche rinnovo e recesso li firma sempre lui, dopo la verifica dei poteri di rappresentanza. Ogni modifica dell'offerta avviata da un delegato amministrativo richiede l'approvazione del legale rappresentante, conservata come evidenza in piattaforma; poi il delegato firma l'atto di modifica, la piattaforma verifica la firma in automatico e la modifica si attiva, senza controfirma di Postel. Il legale rappresentante può avviare e firmare direttamente.</p>
 </div>
 </div>
 <ol aria-label="Percorso di una modifica" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px">
@@ -220,6 +295,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 </div>
 </section>
+</sc-if>
 
 <section class="dtp-card" aria-labelledby="titolo-documenti" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <h2 id="titolo-documenti" style="margin: 0; font-size: 18px; font-weight: 600">Documenti contrattuali</h2>
@@ -234,6 +310,88 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </ul>
 </section>
+
+<sc-if value="{{rin.open}}" hint-placeholder-val="{{ false }}">
+<div class="u-del"><div class="u-overlay" onKeydown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="titolo-rinnova" data-testid="dlg-rinnovo">
+<h2 id="titolo-rinnova" tabindex="-1">Rinnova il contratto</h2>
+<sc-if value="{{rin.form}}" hint-placeholder-val="{{ true }}">
+<p class="lead">Il rinnovo non è tacito: scegli come proseguire dal {{rin.dal}}, alla scadenza del periodo in corso. Importi e quantità sono valori d’esempio.</p>
+<fieldset class="choices"><legend class="eyebrow">Come vuoi rinnovare</legend>
+<sc-for list="{{rin.opts}}" as="o" hint-placeholder-count="2">
+<label class="choice"><input type="radio" name="rinnovo-opzione" value="{{o.key}}" defaultChecked="{{o.checked}}" onChange="{{o.pick}}"><span class="b"><b>{{o.label}}</b><small>{{o.text}}</small></span></label>
+</sc-for>
+</fieldset>
+<sc-if value="{{rin.err}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">{{rin.err}}</span></sc-if>
+<sc-if value="{{rin.chosen}}" hint-placeholder-val="{{ false }}">
+<div><span class="eyebrow">{{rin.tableTitle}}</span>
+<div class="u-scroll"><div class="tbl" role="table" aria-label="{{rin.tableTitle}}">
+<div class="thead" role="rowgroup"><div class="tr" role="row"><span class="th" role="columnheader">Servizio</span><span class="th r" role="columnheader">Quantità</span><span class="th r" role="columnheader">Componente variabile</span></div></div>
+<div class="tbody" role="rowgroup">
+<sc-for list="{{rin.rows}}" as="x" hint-placeholder-count="6">
+<div class="tr" role="row"><span class="td" role="cell">{{x.name}}<small>{{x.sub}}</small></span>
+<span class="td r" role="cell"><sc-if value="{{x.edit}}" hint-placeholder-val="{{ false }}"><span class="step"><button type="button" aria-label="Togli {{x.step}} unità a {{x.name}}" disabled="{{x.atMin}}" onClick="{{x.less}}">−</button><strong>{{x.qty}}</strong><button type="button" aria-label="Aggiungi {{x.step}} unità a {{x.name}}" onClick="{{x.more}}">+</button></span></sc-if><sc-if value="{{x.ro}}" hint-placeholder-val="{{ true }}"><strong>{{x.qty}}</strong></sc-if></span>
+<span class="td r" role="cell">{{x.amount}}</span></div>
+</sc-for>
+</div></div></div>
+<sc-if value="{{rin.change}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 12px; color: #4D5762">Composizione di servizi e quantità come negli upgrade e nelle modifiche dell’offerta, con il prezzo ricalcolato. Riduzione di servizi o quantità: [DA DEFINIRE].</p></sc-if>
+</div>
+<dl class="facts">
+<sc-for list="{{rin.facts}}" as="f" hint-placeholder-count="5"><div><dt>{{f.k}}</dt><dd>{{f.v}}</dd><dd>{{f.sub}}</dd></div></sc-for>
+</dl>
+<sc-if value="{{rin.lr}}" hint-placeholder-val="{{ true }}">
+<div class="info ok" role="status" data-testid="poteri-rinnovo"><strong>Poteri di rappresentanza verificati</strong> · esito simulato: {{rin.lrName}} risulta legale rappresentante di Assicurazioni Aurora S.p.A.</div>
+<div class="info" data-testid="accettazione-rinnovo">{{rin.accept}}</div>
+</sc-if>
+<sc-if value="{{rin.amm}}" hint-placeholder-val="{{ false }}"><div class="info">La richiesta va a {{rin.lrName}} per l’approvazione e resta «In approvazione» finché non decide. Dopo l’approvazione il legale rappresentante firma la nuova accettazione e la piattaforma verifica la firma in automatico.</div></sc-if>
+</sc-if>
+<div class="actions"><button type="button" class="btn btn-o" onClick="{{closeDlg}}">Annulla</button><button type="button" class="btn btn-p" onClick="{{rin.confirm}}">{{rin.confirmLabel}}</button></div>
+</sc-if>
+<sc-if value="{{rin.done}}" hint-placeholder-val="{{ false }}">
+<div class="notice {{rin.done.cls}}" role="status" data-testid="esito-rinnovo"><span class="ic" aria-hidden="true">{{rin.done.ic}}</span><div class="b"><strong>{{rin.done.title}}</strong><p>{{rin.done.text}}</p></div></div>
+<div class="actions"><span></span><button type="button" class="btn btn-p" onClick="{{closeDlg}}">Chiudi</button></div>
+</sc-if>
+</div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{exitDlg.open}}" hint-placeholder-val="{{ false }}">
+<div class="u-del"><div class="u-overlay" onKeydown="{{dlgKey}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="titolo-dlg-recesso" data-testid="dlg-recesso">
+<h2 id="titolo-dlg-recesso" tabindex="-1">Recesso dal contratto</h2>
+<sc-if value="{{exitDlg.form}}" hint-placeholder-val="{{ true }}">
+<p class="lead">Contratto DTP-2026-0418 · Assicurazioni Aurora S.p.A. Controlla preavviso, data di efficacia, obblighi residui ed effetti prima di procedere.</p>
+<dl class="facts">
+<sc-for list="{{exitDlg.facts}}" as="f" hint-placeholder-count="2"><div><dt>{{f.k}}</dt><dd>{{f.v}}</dd><dd>{{f.sub}}</dd></div></sc-for>
+</dl>
+<div><span class="eyebrow">Obblighi residui</span>
+<div class="u-scroll"><div class="tbl" role="table" aria-label="Obblighi residui">
+<div class="thead" role="rowgroup"><div class="tr" role="row"><span class="th" role="columnheader">Voce</span><span class="th" role="columnheader">Stato</span><span class="th r" role="columnheader">Importo</span></div></div>
+<div class="tbody" role="rowgroup">
+<sc-for list="{{exitDlg.dues}}" as="d" hint-placeholder-count="2">
+<div class="tr" role="row"><span class="td" role="cell">{{d.what}}<small>{{d.sub}}</small></span><span class="td" role="cell">{{d.state}}</span><span class="td r" role="cell">{{d.amount}}</span></div>
+</sc-for>
+</div></div></div>
+</div>
+<div><span class="eyebrow">Effetti alla data di efficacia</span>
+<ul class="effects">
+<sc-for list="{{exitDlg.effects}}" as="e" hint-placeholder-count="3"><li>{{e}}</li></sc-for>
+</ul>
+</div>
+<sc-if value="{{exitDlg.lr}}" hint-placeholder-val="{{ true }}">
+<div class="info ok" role="status" data-testid="poteri-recesso"><strong>Poteri di rappresentanza verificati</strong> · esito simulato: {{exitDlg.lrName}} risulta legale rappresentante di Assicurazioni Aurora S.p.A.</div>
+<div class="info">La comunicazione di recesso è generata dalla piattaforma: la firmi tu (firma simulata) e la piattaforma la verifica in automatico, senza controfirma di Postel.</div>
+</sc-if>
+<sc-if value="{{exitDlg.amm}}" hint-placeholder-val="{{ false }}"><div class="info">Il recesso lo firma il legale rappresentante: la richiesta va a {{exitDlg.lrName}} per l’approvazione e resta «In approvazione» finché non decide.</div></sc-if>
+<div class="actions"><button type="button" class="btn btn-o" onClick="{{closeDlg}}">Annulla</button><button type="button" class="btn btn-x" onClick="{{exitDlg.confirm}}">{{exitDlg.confirmLabel}}</button></div>
+</sc-if>
+<sc-if value="{{exitDlg.done}}" hint-placeholder-val="{{ false }}">
+<div class="notice {{exitDlg.done.cls}}" role="status" data-testid="esito-recesso"><span class="ic" aria-hidden="true">{{exitDlg.done.ic}}</span><div class="b"><strong>{{exitDlg.done.title}}</strong><p>{{exitDlg.done.text}}</p><sc-if value="{{exitDlg.done.file}}" hint-placeholder-val="{{ false }}"><div class="acts"><button class="nbtn p" type="button" onClick="{{rec.download}}">Scarica la comunicazione di recesso</button></div></sc-if></div></div>
+<div class="actions"><span></span><button type="button" class="btn btn-p" onClick="{{closeDlg}}">Chiudi</button></div>
+</sc-if>
+</div>
+</div></div>
+</sc-if>
 
 </div>
 </sc-if>
@@ -369,29 +527,48 @@ class Component extends DCLogic {
       exit: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9'
     };
     var MOD = window.DTPModifiche, LR = MOD.PEOPLE.lr.name, AMM = MOD.PEOPLE.amm.name;
+    var RC = MOD.RECESSO, RN = MOD.RINNOVO, E = DTP.esempio, VE = ' (valore d’esempio)';
     var made = st.made || [];
-    /* "Cosa puoi fare": il legale rappresentante avvia e firma; il delegato amministrativo invia per approvazione. */
+    /* Rinnovo e recesso (issue #55): richieste nel modulo condiviso delle modifiche, ultime non rifiutate. */
+    var renewRec = MOD.latest('rinnovo'), exitRec = MOD.latest('recesso');
+    var exitDone = !!(exitRec && exitRec.state === 'done');
+    /* Stato dimostrativo del recesso: contratto in corso, recesso registrato, cessato dopo la data di efficacia. */
+    var rmode = st.rmode || (exitDone ? 'recesso' : 'active');
+    var live = rmode !== 'cessato', canExit = rmode === 'active';
+    var dlg = st.dlg || null;
+    var focusLater = function (id) { setTimeout(function () { var el = document.getElementById(id); if (el) el.focus(); }, 0); };
+    var openDlg = function (kind, back) {
+      self.back = back;
+      set({ dlg: kind, opt: null, cfg: Object.assign({}, E.config), dlgErr: '', outcome: null });
+      focusLater(kind === 'rinnovo' ? 'titolo-rinnova' : 'titolo-dlg-recesso');
+    };
+    var closeDlg = function () { set({ dlg: null, outcome: null, dlgErr: '' }); if (self.back) focusLater(self.back); };
+    /* "Cosa puoi fare": il legale rappresentante avvia e firma; il delegato amministrativo invia per approvazione.
+       Rinnova e Recesso aprono le rispettive finestre. */
     var A = [
-      ['renew', 'Rinnova', 'Conferma il rinnovo alle condizioni attuali o con servizi e quantità diversi, entro la finestra di preavviso.', '#E5EFFF', '#0047BB', 'Rinnovo del contratto'],
+      ['renew', 'Rinnova', 'Rinnova alle stesse condizioni o cambia l’offerta, con verifica dei poteri di rappresentanza e firma della nuova accettazione.', '#E5EFFF', '#0047BB', 'Rinnovo del contratto'],
       ['swap', 'Upgrade o riduzione', 'Aumenta o riduci le quantità dei servizi configurati: subito con calcolo pro rata, oppure dal prossimo rinnovo.', '#E5EFFF', '#0047BB', 'Upgrade o riduzione delle quantità'],
       ['edit', 'Modifica', 'Aggiunta o rimozione di servizi e dati di fatturazione.', '#E5EFFF', '#0047BB', 'Modifica dell’offerta'],
       ['contact', 'Referente amministrativo', 'Variazione del referente amministrativo per la fatturazione: riservata al legale rappresentante, che la avvia e la firma.', '#E5EFFF', '#0047BB', 'Variazione del referente amministrativo', 'referente'],
-      ['exit', 'Recesso', 'Disattivazione dei servizi alla data indicata e conguaglio finale in fattura.', '#FBE3E1', '#A3201A', 'Recesso dal contratto']
-    ].filter(function (a) { return P === 'lr' || MOD.LR_ONLY.indexOf(a[6]) < 0; });
+      ['exit', 'Recesso', 'Preavviso, data di efficacia, obblighi residui ed effetti; poi la comunicazione di recesso firmata dal legale rappresentante.', '#FBE3E1', '#A3201A', 'Recesso dal contratto']
+    ].filter(function (a) { return (P === 'lr' || MOD.LR_ONLY.indexOf(a[6]) < 0) && (canExit || (a[0] !== 'renew' && a[0] !== 'exit')); });
     var actions = A.map(function (a) {
-      var done = made.indexOf(a[1]) >= 0;
-      return { title: a[1], text: a[2], icon: IC[a[0]], iconBg: a[3], iconFg: a[4],
-        btn: done ? 'Richiesta creata' : (isLr ? (a[0] === 'exit' ? 'Avvia il recesso' : 'Procedi e firma') : 'Invia per approvazione'),
+      var rec = a[0] === 'renew' ? renewRec : (a[0] === 'exit' ? exitRec : null);
+      var done = rec ? true : made.indexOf(a[1]) >= 0;
+      var doneLabel = rec && rec.state === 'done' ? (a[0] === 'renew' ? 'Rinnovo confermato' : 'Recesso registrato') : 'Richiesta creata';
+      return { key: a[0], title: a[1], text: a[2], icon: IC[a[0]], iconBg: a[3], iconFg: a[4],
+        btn: done ? doneLabel : (isLr ? (a[0] === 'exit' ? 'Avvia il recesso' : 'Procedi e firma') : 'Invia per approvazione'),
         bg: done ? '#E5EFFF' : '#FFFFFF', fg: a[0] === 'exit' ? '#A3201A' : '#0047BB', border: done ? '#0047BB' : '#B8C2CF',
         act: function () {
           if (done) return;
+          if (a[0] === 'renew') { openDlg('rinnovo', 'azione-renew'); return; }
+          if (a[0] === 'exit') { openDlg('recesso', 'azione-exit'); return; }
           if (MOD.create({ role: P, kind: a[6], what: a[5], detail: 'creata da «Cosa puoi fare sul contratto» · dettaglio da completare' })) set({ made: made.concat([a[1]]) });
         } };
     });
-    /* M5-05: "Rinnova" segue lo stesso percorso dell'azione Rinnova: il LR firma, il DA invia per approvazione. */
-    var renewDone = made.indexOf('Rinnova') >= 0;
+    /* M5-05: "Rinnova" apre la stessa finestra dell'azione Rinnova. */
     var exp = {
-      expired: expired, soon: soon, border: expired ? '#F2BDB8' : '#D9E1EC',
+      expired: expired, soon: soon, border: expired ? '#F2BDB8' : '#D9E1EC', canRenew: canExit,
       modes: [['active', 'Contratto in corso'], ['soon', 'In scadenza tra 30 giorni'], ['expired', 'Contratto scaduto']].map(function (m) {
         var on = m[0] === (st.mode || 'active');
         return { label: m[1], pressed: on ? 'true' : 'false', bg: on ? '#0047BB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1A1C1E', border: on ? '#0047BB' : '#B8C2CF', pick: function () { set({ mode: m[0] }); } };
@@ -405,34 +582,162 @@ class Component extends DCLogic {
         ['Finestre di preavviso', '[DA DEFINIRE]', 'avvisi via e-mail, PEC e in-app al legale rappresentante e ai delegati amministrativi', '#1A1C1E'],
         ['Decisione sul rinnovo', 'entro 30 nov 2026', 'senza rinnovo, alla scadenza il servizio viene disabilitato', '#B03A0B']
       ]).map(function (x) { return { k: x[0], v: x[1], sub: x[2], color: x[3] }; }),
-      btn: renewDone ? 'Richiesta di rinnovo creata' : 'Rinnova',
-      note: (isLr ? 'Come legale rappresentante avvii e firmi il rinnovo direttamente.' : 'Il rinnovo arriva al legale rappresentante per l’approvazione; dopo l’approvazione firmi tu l’atto.') + (expired ? ' Possibilità di rinnovare durante la conservazione: [DA DEFINIRE].' : ''),
-      renew: function () {
-        if (renewDone) return;
-        if (MOD.create({ role: P, what: 'Rinnovo del contratto', detail: 'creata da «Scadenza e conservazione dei dati» · dettaglio da completare' })) set({ made: made.concat(['Rinnova']) });
+      btn: renewRec ? (renewRec.state === 'done' ? 'Rinnovo confermato' : 'Richiesta di rinnovo creata') : 'Rinnova',
+      note: !canExit ? 'Recesso registrato: il contratto termina il ' + RC.efficacia + ' e non viene rinnovato.'
+        : (renewRec && renewRec.state === 'done' ? 'Rinnovo ' + renewRec.id + ' confermato: il nuovo periodo va dal ' + RN.dal + ' al ' + RN.al + '.'
+        : (isLr ? 'Come legale rappresentante scegli come rinnovare e firmi tu la nuova accettazione.' : 'Il rinnovo arriva al legale rappresentante per l’approvazione; dopo l’approvazione lo firma lui.') + (expired ? ' Possibilità di rinnovare durante la conservazione: [DA DEFINIRE].' : '')),
+      renew: function () { if (!renewRec) openDlg('rinnovo', 'rinnovo'); }
+    };
+    if (renewRec) {
+      var rs = MOD.stateOf(renewRec);
+      tiles[2] = renewRec.state === 'done'
+        ? { label: 'Decisione sul rinnovo', value: 'Confermato', sub: 'nuovo periodo dal ' + RN.dal + ' al ' + RN.al, color: '#1A6B4A' }
+        : { label: 'Decisione sul rinnovo', value: 'In corso', sub: renewRec.id + ' · ' + rs.label, color: '#855800' };
+    }
+    /* Finestra «Rinnova il contratto»: stesse condizioni o cambio dell'offerta, con prezzo ricalcolato. */
+    var opt = st.opt || null, cfg = st.cfg || E.config, outcome = st.outcome || null;
+    var before = E.contratto(), after = DTP.price(opt === 'cambia' ? cfg : E.config, { fee: false });
+    var changed = DTP.services.filter(function (sv) { return (cfg[sv.id] || 0) > (E.config[sv.id] || 0); });
+    var rin = {
+      open: dlg === 'rinnovo', form: dlg === 'rinnovo' && !outcome, done: dlg === 'rinnovo' ? outcome : null,
+      dal: RN.dal, lrName: LR, lr: isLr, amm: !isLr, err: dlg === 'rinnovo' ? st.dlgErr : '',
+      chosen: !!opt, change: opt === 'cambia',
+      tableTitle: opt === 'cambia' ? 'Nuova composizione dell’offerta' : 'Servizi e quantità del nuovo periodo',
+      opts: [['stesse', 'Rinnova alle stesse condizioni', 'Stessi servizi e quantità per un nuovo periodo di ' + RN.durata + '.'],
+        ['cambia', 'Cambia offerta', 'Componi servizi e quantità del nuovo periodo: il prezzo viene ricalcolato.']].map(function (o) {
+        return { key: o[0], label: o[1], text: o[2], checked: opt === o[0], pick: function () { set({ opt: o[0], dlgErr: '' }); } };
+      }),
+      rows: DTP.services.map(function (sv) {
+        var from = E.config[sv.id] || 0, q = opt === 'cambia' ? (cfg[sv.id] || 0) : from;
+        var setQ = function (v) { var c = Object.assign({}, cfg); c[sv.id] = v; set({ cfg: c, dlgErr: '' }); };
+        return { name: sv.name, step: DTP.num(sv.step), qty: DTP.num(q), amount: DTP.eur(Math.round(q * sv.unit * 100) / 100),
+          sub: opt === 'cambia' && q !== from ? 'da ' + DTP.num(from) + ' a ' + DTP.num(q) + ' unità' : (from ? 'come nel periodo in corso' : 'non attivo'),
+          edit: opt === 'cambia', ro: opt !== 'cambia', atMin: q <= from,
+          less: function () { if (q > from) setQ(q - sv.step); }, more: function () { setQ(q + sv.step); } };
+      }),
+      facts: [
+        ['Nuovo periodo', 'dal ' + RN.dal, 'al ' + RN.al],
+        ['Durata', RN.durata, 'valore d’esempio · decorre dal ' + RN.dal],
+        ['Componente variabile', DTP.eur(after.variabile), opt === 'cambia' ? 'periodo in corso ' + DTP.eur(before.variabile) : 'invariata · valore d’esempio'],
+        ['Canone mensile del tenant', DTP.eur(after.canone), DTP.SEGNAPOSTO],
+        ['Valore del nuovo periodo', DTP.eur(after.totale) + ' / anno', 'valore d’esempio · fatturazione aggiornata dal ' + RN.dal]
+      ].map(function (f) { return { k: f[0], v: f[1], sub: f[2] }; }),
+      accept: 'Nuova accettazione richiesta: l’atto di rinnovo, generato dalla piattaforma, recepisce ' + (opt === 'cambia' ? 'la nuova composizione dell’offerta e ' : '') + 'le condizioni generali in vigore dal 1 dic 2026. La firmi tu (firma simulata, come nelle modifiche dell’offerta) e la piattaforma la verifica in automatico.',
+      confirmLabel: isLr ? 'Firma e conferma il rinnovo' : 'Invia per approvazione',
+      confirm: function () {
+        if (!opt) { set({ dlgErr: 'Scegli se rinnovare alle stesse condizioni o cambiare offerta.' }); return; }
+        if (opt === 'cambia' && !changed.length) { set({ dlgErr: 'Aumenta almeno una quantità, oppure scegli «Rinnova alle stesse condizioni».' }); return; }
+        var detail = 'nuovo periodo dal ' + RN.dal + ' al ' + RN.al + ' · ' + (opt === 'cambia'
+          ? changed.map(function (sv) { return sv.name + ' da ' + DTP.num(E.config[sv.id] || 0) + ' a ' + DTP.num(cfg[sv.id]) + ' unità'; }).join(', ')
+          : 'stessi servizi e quantità');
+        var r = MOD.create({ role: P, kind: 'rinnovo', what: opt === 'cambia' ? 'Rinnovo del contratto con cambio dell’offerta' : 'Rinnovo del contratto alle stesse condizioni',
+          detail: detail, amount: after.totale, data: { opzione: opt, config: opt === 'cambia' ? cfg : E.config, dal: RN.dal, al: RN.al } });
+        if (!r) return;
+        set({ dlgErr: '', outcome: isLr
+          ? { cls: 'info-n', ic: '✓', title: 'Rinnovo confermato · ' + r.id,
+              text: 'Poteri di rappresentanza verificati e firma della nuova accettazione verificata in automatico, senza controfirma di Postel. Dal ' + RN.dal + ' inizia il nuovo periodo: i consumi si azzerano e durata, fatturazione, quantità e soglie sono aggiornate. La decisione è comunicata al commerciale.' }
+          : { cls: 'info-n', ic: 'i', title: 'Richiesta di rinnovo ' + r.id + ' inviata per approvazione',
+              text: 'La richiesta va a ' + LR + ': dopo l’approvazione il legale rappresentante firma la nuova accettazione e la piattaforma verifica la firma in automatico.' } });
+        focusLater('titolo-rinnova');
       }
+    };
+    /* Finestra «Recesso dal contratto»: preavviso, data di efficacia, obblighi residui, effetti, comunicazione firmata. */
+    var PG = window.DTPPagamenti, INV = PG.INVOICE, invPaid = PG.isPaid(INV.num);
+    var exitDlg = {
+      open: dlg === 'recesso', form: dlg === 'recesso' && !outcome, done: dlg === 'recesso' ? outcome : null,
+      lrName: LR, lr: isLr, amm: !isLr,
+      facts: [
+        ['Preavviso', RC.preavviso, 'termine di preavviso da definire a cura di Postel'],
+        ['Data di efficacia proposta', RC.efficacia, 'valore d’esempio · rispetta il preavviso'],
+        ['Conservazione dei dati', '90 giorni', 'valore d’esempio · fino al ' + RC.cancellazione]
+      ].map(function (f) { return { k: f[0], v: f[1], sub: f[2] }; }),
+      dues: [
+        { what: 'Fattura ' + INV.num, sub: 'scadenza ' + INV.dueShort, state: invPaid ? 'Pagata' : 'Da pagare', amount: DTP.eur(E.overageOra()) },
+        { what: 'Conguaglio finale', sub: 'in fattura dopo la data di efficacia · importo d’esempio', state: 'Da emettere', amount: DTP.eur(RC.conguaglio) }
+      ],
+      effects: [
+        'Disattivazione dei servizi dal ' + RC.efficacia + ': le chiamate ai servizi non vengono più elaborate.',
+        'Disattivazione delle utenze e del tenant; restano consultabili solo fatture e documenti.',
+        'Conservazione dei dati per 90 giorni' + VE + ', fino al ' + RC.cancellazione + ', poi cancellazione.'
+      ],
+      confirmLabel: isLr ? 'Firma la comunicazione di recesso' : 'Invia per approvazione',
+      confirm: function () {
+        var r = MOD.create({ role: P, kind: 'recesso', what: 'Recesso dal contratto', detail: 'efficace dal ' + RC.efficacia + VE + ' · preavviso ' + RC.preavviso,
+          data: { efficacia: RC.efficacia, cancellazione: RC.cancellazione } });
+        if (!r) return;
+        set({ rmode: null, outcome: isLr
+          ? { cls: 'warn-n', ic: '!', file: true, title: 'Recesso registrato · efficace dal ' + RC.efficacia,
+              text: 'Comunicazione di recesso ' + r.id + ' firmata e verificata in automatico, senza controfirma di Postel. Alla data di efficacia servizi, utenze e tenant vengono disattivati; i dati restano conservati per 90 giorni' + VE + ', fino al ' + RC.cancellazione + ', poi vengono cancellati.' }
+          : { cls: 'info-n', ic: 'i', file: false, title: 'Richiesta di recesso ' + r.id + ' inviata per approvazione',
+              text: 'La richiesta va a ' + LR + ': dopo l’approvazione il legale rappresentante firma la comunicazione di recesso e la piattaforma verifica la firma in automatico.' } });
+        focusLater('titolo-dlg-recesso');
+      }
+    };
+    /* Comunicazione di recesso scaricabile: documento dimostrativo generato nel browser, nessuna firma reale. */
+    var download = function () {
+      var r = MOD.latest('recesso'), signedTxt = r && r.signed ? MOD.full(r.signed.at) : '[data della firma]';
+      var txt = ['COMUNICAZIONE DI RECESSO · Prototipo dimostrativo, documento senza valore', '',
+        'Contratto DTP-2026-0418 · Assicurazioni Aurora S.p.A.', 'Richiesta: ' + (r ? r.id : 'esempio'),
+        'Data di efficacia: ' + RC.efficacia + VE, 'Preavviso: ' + RC.preavviso,
+        'Effetti: disattivazione di servizi, utenze e tenant; conservazione dei dati per 90 giorni' + VE + ', fino al ' + RC.cancellazione + ', poi cancellazione.',
+        'Obblighi residui: fatture da pagare e conguaglio finale (importi d’esempio).', '',
+        'Firmata da ' + LR + ' (legale rappresentante) il ' + signedTxt + ' · firma simulata, verificata in automatico dalla piattaforma.'].join('\n');
+      try {
+        var url = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+        var a = document.createElement('a'); a.href = url; a.download = 'comunicazione-recesso-' + (r ? r.id : 'esempio') + '.txt';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      } catch (e) {}
+    };
+    var recPending = exitRec && exitRec.state !== 'done' ? exitRec : null;
+    var rec = {
+      border: rmode === 'cessato' ? '#B8C2CF' : (rmode === 'recesso' ? '#E6C77A' : '#D9E1EC'),
+      intro: rmode === 'active'
+        ? 'Il recesso si avvia da «Cosa puoi fare sul contratto»: lo avvia e lo firma il legale rappresentante, il delegato amministrativo lo invia per approvazione. Preavviso: ' + RC.preavviso + '.'
+        : 'Comunicazione di recesso firmata dal legale rappresentante e verificata in automatico, senza controfirma di Postel.',
+      modes: [['active', 'Contratto in corso'], ['recesso', 'Recesso registrato'], ['cessato', 'Cessato']].map(function (m) {
+        var on = m[0] === rmode;
+        return { label: m[1], pressed: on ? 'true' : 'false', bg: on ? '#0047BB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1A1C1E', border: on ? '#0047BB' : '#B8C2CF', pick: function () { set({ rmode: m[0] }); } };
+      }),
+      notice: rmode === 'recesso'
+        ? { cls: 'warn-n', ic: '!', invoices: false, title: 'Recesso registrato · efficace dal ' + RC.efficacia,
+            text: 'Fino alla data di efficacia i servizi restano attivi. Poi servizi, utenze e tenant vengono disattivati e il conguaglio finale arriva in fattura (importo d’esempio).' }
+        : (rmode === 'cessato' ? { cls: 'off-n', ic: '■', invoices: true, title: 'Contratto cessato dal ' + RC.efficacia + ' · servizi disattivati',
+            text: 'Servizi, utenze e tenant sono disattivati: restano consultabili solo fatture e documenti. I dati sono conservati per 90 giorni' + VE + ', fino al ' + RC.cancellazione + ', poi vengono cancellati.' } : null),
+      pending: rmode === 'active' && recPending ? 'Richiesta di recesso ' + recPending.id + ' · ' + MOD.stateOf(recPending).label + ' · ' + (recPending.state === 'approval' ? 'in attesa dell’approvazione di ' + LR : 'in attesa della firma di ' + LR) : '',
+      facts: (rmode === 'recesso' ? [
+        ['Data di efficacia', RC.efficacia, 'valore d’esempio · preavviso ' + RC.preavviso, '#B03A0B'],
+        ['Conguaglio finale', DTP.eur(RC.conguaglio), 'importo d’esempio · in fattura dopo la data di efficacia', '#1A1C1E'],
+        ['Conservazione dei dati', '90 giorni', 'valore d’esempio · dopo la data di efficacia', '#1A1C1E'],
+        ['Data di cancellazione', RC.cancellazione, RC.efficacia + ' più 90 giorni di conservazione (valore d’esempio)', '#1A1C1E']
+      ] : (rmode === 'cessato' ? [
+        ['Servizi', 'Disattivati', 'dal ' + RC.efficacia + ', per recesso', '#5B6573'],
+        ['Conservazione dei dati', '90 giorni', 'valore d’esempio · giorni residui prima della cancellazione', '#B03A0B'],
+        ['Data di cancellazione', RC.cancellazione, RC.efficacia + ' più 90 giorni di conservazione (valore d’esempio)', '#1A1C1E']
+      ] : [])).map(function (x) { return { k: x[0], v: x[1], sub: x[2], color: x[3] }; }),
+      download: download
     };
     /* M5-03: percorso avvio -> approvazione del LR -> firma dell'AMM -> verifica automatica della firma -> modifica attiva. */
     var rejecting = st.rejecting || null;
     var focus = (location.hash || '').replace('#richiesta-', '');
     var requests = MOD.list().map(function (r) {
-      var s = r.state, M = MOD.STATES[s];
-      var lrApprove = isLr && s === 'approval', ammSign = P === 'amm' && s === 'sign';
-      var hasAct = lrApprove || ammSign;
+      var s = r.state, M = MOD.stateOf(r), byLr = MOD.signer(r) === 'lr';
+      var lrApprove = isLr && s === 'approval', lrSign = isLr && s === 'sign' && byLr, ammSign = P === 'amm' && s === 'sign' && !byLr;
+      var hasAct = lrApprove || lrSign || ammSign;
+      var outcomeTxt = { rinnovo: 'rinnovo confermato', recesso: 'recesso registrato' }[r.kind] || 'modifica attiva';
       var ev = '', evFg = '#4D5762';
       if (r.approval) { ev = (r.approval.outcome === 'approved' ? 'Approvata da ' : 'Rifiutata da ') + LR + ' il ' + MOD.full(r.approval.at) + (r.approval.reason ? ' · motivazione: ' + r.approval.reason : '') + ' · evidenza conservata'; evFg = r.approval.outcome === 'approved' ? '#1A6B4A' : '#A3201A'; }
       else if (r.by === 'lr') ev = 'Avviata e firmata dal legale rappresentante il ' + MOD.full(r.created);
       var wait = {
         approval: 'In attesa dell’approvazione di ' + LR,
         rejected: 'Modifica non attivata',
-        sign: 'In attesa della firma di ' + AMM,
-        done: r.verified ? 'Firma verificata in automatico il ' + MOD.full(r.verified.at).replace(' alle ', ', ore ') + ' · modifica attiva' : 'Firma verificata in automatico · modifica attiva'
+        sign: 'In attesa della firma di ' + (byLr ? LR : AMM),
+        done: (byLr && r.powers ? 'Poteri di rappresentanza verificati · ' : '') + (r.verified ? 'Firma verificata in automatico il ' + MOD.full(r.verified.at).replace(' alle ', ', ore ') + ' · ' + outcomeTxt : 'Firma verificata in automatico · ' + outcomeTxt)
       }[s];
-      return { id: r.id, what: r.what, detail: r.detail + (r.amount != null ? ' · prezzo ricalcolato ' + DTP.eur(r.amount) : ''), by: MOD.PEOPLE[r.by].name,
+      return { id: r.id, what: r.what, detail: r.detail + (r.amount != null ? (r.kind === 'rinnovo' ? ' · valore del nuovo periodo ' : ' · prezzo ricalcolato ') + DTP.eur(r.amount) : ''), by: MOD.PEOPLE[r.by].name,
         state: M.label, bg: M.bg, fg: M.fg, evidence: ev, evFg: evFg, rowBg: focus === r.id ? '#F2F8FF' : 'transparent',
         hasAct: hasAct, hasAlt: lrApprove, noAct: !hasAct,
-        btn: lrApprove ? 'Approva' : 'Firma l\'atto di modifica',
-        act: function () { if (lrApprove) MOD.approve(r.id); else if (ammSign) MOD.sign(r.id); set({ rejecting: null }); },
+        btn: lrApprove ? 'Approva' : (lrSign ? (r.kind === 'recesso' ? 'Firma la comunicazione di recesso' : 'Firma il rinnovo') : 'Firma l\'atto di modifica'),
+        act: function () { if (lrApprove) MOD.approve(r.id); else if (lrSign) MOD.sign(r.id, 'lr'); else if (ammSign) MOD.sign(r.id, 'amm'); set({ rejecting: null, rmode: null }); },
         alt: function () { set({ rejecting: r.id, reasonErr: false }); },
         rejecting: lrApprove && rejecting === r.id, reason: '', reasonErr: rejecting === r.id && !!st.reasonErr,
         confirmReject: function () {
@@ -451,7 +756,8 @@ class Component extends DCLogic {
         'Evidenza conservata', ok ? '#E3F3EA' : '#FBE3E1', ok ? '#1A6B4A' : '#A3201A', 'Scarica'];
     });
     var acts = all.filter(function (r) { return r.state === 'done' && r.signed; }).map(function (r) {
-      return ['Atto di modifica ' + r.id, 'Firmato da ' + MOD.PEOPLE[r.signed.by].name + ' il ' + MOD.full(r.signed.at) + (r.approval ? ' dopo l’approvazione del LR' : '') + ', firma verificata in automatico', 'Conservato', '#E3F3EA', '#1A6B4A', 'Scarica'];
+      var name = { rinnovo: 'Atto di rinnovo ', recesso: 'Comunicazione di recesso ' }[r.kind] || 'Atto di modifica ';
+      return [name + r.id, (r.kind === 'recesso' ? 'Firmata da ' : 'Firmato da ') + MOD.PEOPLE[r.signed.by].name + ' il ' + MOD.full(r.signed.at) + (r.approval ? ' dopo l’approvazione del LR' : '') + ', firma verificata in automatico', 'Conservato', '#E3F3EA', '#1A6B4A', 'Scarica'];
     });
     var docs = [
       ['Contratto DTP-2026-0418', 'Firma elettronica avanzata del LR, verifica automatica della firma, marca temporale · conservato a norma', 'Conservato', '#E3F3EA', '#1A6B4A', 'Scarica'],
@@ -461,7 +767,8 @@ class Component extends DCLogic {
     ]).map(function (d) { return { name: d[0], meta: d[1], state: d[2], bg: d[3], fg: d[4], link: d[5] }; });
     return { navTec: P === 'lr',
       who: WHO[P], subtabs: subtabs, money: money, noMoney: !money,
-      tiles: tiles, actions: actions, exp: exp,
+      tiles: tiles, actions: actions, exp: exp, live: live, rec: rec, rin: rin, exitDlg: exitDlg, closeDlg: closeDlg,
+      dlgKey: function (ev) { if (ev.key === 'Escape') closeDlg(); },
       config: DTP.price(DTP.esempio.config).lines.map(function (l) { return { name: l.name, family: l.family, qty: l.qty.toLocaleString('it-IT'), amount: DTP.eur(l.amount) }; }),
       offerLine: (function (c) { return 'componente variabile ' + DTP.eur(c.variabile) + ' · canone mensile del tenant ' + DTP.eur(c.canone) + ' (' + DTP.SEGNAPOSTO + ')'; })(DTP.esempio.contratto()),
       actionsNote: isLr ? 'Come legale rappresentante avvii e firmi direttamente ogni operazione, senza passaggio di approvazione.' : 'Le tue richieste arrivano al legale rappresentante per l\'approvazione e restano «In approvazione» finché non decide; dopo l\'approvazione firmi tu l\'atto di modifica.',
