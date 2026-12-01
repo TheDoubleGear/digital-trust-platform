@@ -15,6 +15,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="dtp-auth.css">
 <script src="dtp-auth.js"></script>
+<script src="dtp-catalogo.js"></script>
 <script src="dtp-modifiche.js"></script>
 <script src="dtp-pagamenti.js"></script>
 <script src="dtp-deleghe.js"></script>
@@ -285,11 +286,17 @@ class Component extends DCLogic {
     var KN = { rinnovo: 'Rinnovo del contratto', recesso: 'Recesso dal contratto' };
     MOD.list().forEach(function (r) {
       var href = 'cliente-M5-contratto.html#richiesta-' + r.id, kn = KN[r.kind];
-      if (r.state === 'approval') {
+      var com = MOD.fromCom(r);
+      /* Atto di modifica predisposto dal commerciale: nuova proposta per LR e DA, poi l'eventuale invio per approvazione del DA. */
+      if (com) {
+        modN.push([r.created, ['contratto', 'Nuova proposta di modifica dal commerciale', MOD.PEOPLE.com.name + ' (commerciale Postel) ha predisposto ' + r.id + ': ' + r.what + ' (' + r.detail + ')' + (r.amount != null ? ', differenza di prezzo ' + DTP.eur(r.amount) : '') + '. Scadenza della proposta: [DA DEFINIRE].', MOD.when(r.created), 'e-mail, in-app', href, 'Apri la proposta', r.state === 'proposed', ['lr', 'amm']]]);
+        if (r.forwarded && r.state === 'approval') modN.push([r.forwarded.at, ['contratto', 'Proposta del commerciale da approvare', MOD.PEOPLE.amm.name + ' ti ha inviato per l’approvazione la proposta ' + r.id + ': ' + r.what + '. Approva o rifiuta.', MOD.when(r.forwarded.at), 'e-mail, in-app', href, 'Apri la richiesta', true, ['lr']]]);
+      }
+      if (r.state === 'approval' && !com) {
         modN.push([r.created, ['contratto', kn ? kn + ' da approvare' : 'Modifica dell’offerta da approvare', MOD.PEOPLE[r.by].name + ' ha avviato ' + r.id + ': ' + r.what + '. Approva o rifiuta con motivazione.', MOD.when(r.created), 'e-mail, in-app', href, 'Apri la richiesta', true, ['lr']]]);
         if (r.by === 'amm') modN.push([r.created, ['contratto', kn ? kn + ': richiesta inviata per approvazione' : 'Modifica dell’offerta inviata per approvazione', 'La tua richiesta ' + r.id + ' è in approvazione di ' + LR + '.', MOD.when(r.created), 'in-app', href, 'Apri la richiesta', true, ['amm']]]);
       }
-      if (r.approval && r.by === 'amm' && (r.state === 'sign' || r.state === 'rejected')) {
+      if (r.approval && (r.by === 'amm' || r.forwarded) && r.approval.by !== 'amm' && (r.state === 'sign' || r.state === 'rejected')) {
         var ok = r.approval.outcome === 'approved';
         var okText = kn ? '. Approvata da ' + LR + ', che firma ' + (r.kind === 'recesso' ? 'la comunicazione di recesso.' : 'la nuova accettazione.') : '. Approvata da ' + LR + ': ora puoi firmare l’atto di modifica.';
         modN.push([r.approval.at, ['contratto', 'Esito dell’approvazione: ' + r.id + (ok ? ' approvata' : ' rifiutata'),

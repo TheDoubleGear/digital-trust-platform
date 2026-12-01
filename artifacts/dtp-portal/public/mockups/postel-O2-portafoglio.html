@@ -543,7 +543,18 @@ class Component extends DCLogic {
     /* Rinnovo e recesso decisi nel portale (M5): stato del rinnovo, recesso in «Recesso · conguaglio da emettere»
        finché il conguaglio non è emesso; i dettagli non riportano importi. */
     var modPratiche = MOD.list().filter(function (r) { return r.state !== 'done' || r.kind === 'recesso' || (r.verified && r.verified.at > recent); }).map(function (r) {
-      var s = MOD.stateOf(r), special = r.kind === 'rinnovo' || r.kind === 'recesso';
+      var s = MOD.stateOf(r), special = r.kind === 'rinnovo' || r.kind === 'recesso', com = MOD.fromCom(r);
+      /* Atto di modifica predisposto dal commerciale (O5): origine «Commerciale», esito della validazione della piattaforma
+         e, dopo la decisione del cliente, l'esito per il commerciale. Lo sconto è nascosto a chi non vede dati economici. */
+      if (com) {
+        var d = r.data || {};
+        return { client: 'Assicurazioni Aurora S.p.A.', what: r.id + ' · Atto di modifica dell’offerta · ' + r.what,
+          detail: r.detail + ' · predisposto da ' + MOD.PEOPLE.com.name + ' · esito della validazione della piattaforma: ' + (r.validation ? r.validation.outcome : 'Atto validato') +
+            (money && d.sconto ? ' · sconto ' + DTP.num(d.sconto) + '% sulla differenza di prezzo' : '') + ' · ' + MOD.approvalText(r) +
+            (r.verified ? ' · firma verificata in automatico il ' + MOD.full(r.verified.at) + ': esito positivo' : ''),
+          origin: 'Commerciale', state: s.postel, bg: s.bg, fg: s.fg, hasAct: false, noAct: true,
+          note: r.state === 'rejected' ? 'esito comunicato al commerciale' + (r.approval && r.approval.reason ? ' · motivo: ' + r.approval.reason : '') : (r.state === 'done' ? 'esito comunicato al commerciale · modifica attiva' : 'in attesa del cliente') };
+      }
       return { client: 'Assicurazioni Aurora S.p.A.', what: r.id + ' · ' + r.what,
         detail: (special ? r.detail + ' · ' : '') + 'avviata da ' + MOD.PEOPLE[r.by].name + ' (' + MOD.PEOPLE[r.by].role + ') · ' + MOD.approvalText(r) +
           (r.powers ? ' · poteri di rappresentanza verificati' : '') +

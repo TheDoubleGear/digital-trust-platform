@@ -255,6 +255,9 @@ a{color:#0047BB}a:hover{color:#003A99}
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Il primo contratto lo firma solo il legale rappresentante; anche rinnovo e recesso li firma sempre lui, dopo la verifica dei poteri di rappresentanza. Ogni modifica dell'offerta avviata da un delegato amministrativo richiede l'approvazione del legale rappresentante, conservata come evidenza in piattaforma; poi il delegato firma l'atto di modifica, la piattaforma verifica la firma in automatico e la modifica si attiva, senza controfirma di Postel. Il legale rappresentante può avviare e firmare direttamente.</p>
 </div>
 </div>
+<sc-for list="{{proposals}}" as="pp" hint-placeholder-count="1">
+<div class="notice info-n" role="status" data-testid="proposta-commerciale"><span class="ic" aria-hidden="true">i</span><div class="b"><strong>Modifica dell’offerta proposta dal commerciale · {{pp.id}}</strong><p>{{pp.text}}</p><div class="acts"><a class="nbtn p" href="#richiesta-{{pp.id}}">Vai alla proposta</a></div></div></div>
+</sc-for>
 <ol aria-label="Percorso di una modifica" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px">
 <sc-for list="{{flow}}" as="f" hint-placeholder-count="5">
 <li style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 6px; background: #F3F7FC; font-size: 13px"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 12px; background: #0B2A5B; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: 0 0 24px">{{f.n}}</span><span style="display: flex; flex-direction: column"><strong style="font-weight: 600">{{f.what}}</strong><span style="color: #4D5762">{{f.who}}</span></span></li>
@@ -273,16 +276,16 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span role="cell"><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; background: {{r.bg}}; color: {{r.fg}}; font-size: 12px; font-weight: 600">{{r.state}}</span></span>
 <span role="cell" style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-if value="{{r.hasAct}}" hint-placeholder-val="{{ true }}"><button class="dtp-btn dtp-btn-p" type="button" onClick="{{r.act}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{r.btn}}</button></sc-if>
-<sc-if value="{{r.hasAlt}}" hint-placeholder-val="{{ false }}"><button class="dtp-btn dtp-btn-o" type="button" onClick="{{r.alt}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; color: #A3201A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Rifiuta</button></sc-if>
+<sc-if value="{{r.hasAlt}}" hint-placeholder-val="{{ false }}"><button class="dtp-btn dtp-btn-o" type="button" onClick="{{r.alt}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; color: #A3201A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{r.altLabel}}</button></sc-if>
 <sc-if value="{{r.noAct}}" hint-placeholder-val="{{ false }}"><span style="color: #4D5762">{{r.wait}}</span></sc-if>
 </span>
 </div>
 <sc-if value="{{r.rejecting}}" hint-placeholder-val="{{ false }}">
 <div role="row" style="padding: 14px 12px; border-bottom: 1px solid #EAEFF5; background: #FFF8F7">
 <div role="cell" style="display: flex; flex-direction: column; gap: 8px; max-width: 640px">
-<label for="motivo-{{r.id}}" style="font-size: 13px; font-weight: 600">Motivazione del rifiuto di {{r.id}} (obbligatoria)</label>
+<label for="motivo-{{r.id}}" style="font-size: 13px; font-weight: 600">{{r.reasonLabel}}</label>
 <textarea id="motivo-{{r.id}}" rows="3" aria-describedby="motivo-nota-{{r.id}}" style="padding: 10px 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px; resize: vertical">{{r.reason}}</textarea>
-<span id="motivo-nota-{{r.id}}" style="font-size: 12px; color: #4D5762">La motivazione arriva al delegato amministrativo che ha avviato la richiesta e resta conservata con l'evidenza del rifiuto.</span>
+<span id="motivo-nota-{{r.id}}" style="font-size: 12px; color: #4D5762">{{r.reasonNote}}</span>
 <sc-if value="{{r.reasonErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; color: #A3201A; font-weight: 500">Indica la motivazione del rifiuto.</p></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <button class="dtp-btn" type="button" onClick="{{r.confirmReject}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #A3201A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Conferma il rifiuto</button>
@@ -720,28 +723,43 @@ class Component extends DCLogic {
     var rejecting = st.rejecting || null;
     var focus = (location.hash || '').replace('#richiesta-', '');
     var requests = MOD.list().map(function (r) {
-      var s = r.state, M = MOD.stateOf(r), byLr = MOD.signer(r) === 'lr';
+      var s = r.state, M = MOD.stateOf(r), byLr = MOD.signer(r) === 'lr', com = MOD.fromCom(r);
       var lrApprove = isLr && s === 'approval', lrSign = isLr && s === 'sign' && byLr, ammSign = P === 'amm' && s === 'sign' && !byLr;
-      var hasAct = lrApprove || lrSign || ammSign;
+      /* Proposta del commerciale: il LR approva e firma direttamente, il DA la invia per approvazione; entrambi possono rifiutarla. */
+      var lrAccept = isLr && s === 'proposed', ammForward = P === 'amm' && s === 'proposed';
+      var canReject = lrApprove || lrAccept || ammForward;
+      var hasAct = lrApprove || lrSign || ammSign || lrAccept || ammForward;
       var outcomeTxt = { rinnovo: 'rinnovo confermato', recesso: 'recesso registrato' }[r.kind] || 'modifica attiva';
       var ev = '', evFg = '#4D5762';
-      if (r.approval) { ev = (r.approval.outcome === 'approved' ? 'Approvata da ' : 'Rifiutata da ') + LR + ' il ' + MOD.full(r.approval.at) + (r.approval.reason ? ' · motivazione: ' + r.approval.reason : '') + ' · evidenza conservata'; evFg = r.approval.outcome === 'approved' ? '#1A6B4A' : '#A3201A'; }
+      if (r.approval) { ev = (r.approval.outcome === 'approved' ? 'Approvata da ' : 'Rifiutata da ') + MOD.PEOPLE[r.approval.by || 'lr'].name + ' il ' + MOD.full(r.approval.at) + (r.approval.reason ? ' · motivazione: ' + r.approval.reason : '') + ' · evidenza conservata'; evFg = r.approval.outcome === 'approved' ? '#1A6B4A' : '#A3201A'; }
       else if (r.by === 'lr') ev = 'Avviata e firmata dal legale rappresentante il ' + MOD.full(r.created);
+      else if (com) ev = 'Atto predisposto da ' + MOD.PEOPLE.com.name + ' (commerciale Postel) il ' + MOD.full(r.created) + ' · Atto validato dalla piattaforma' + (r.forwarded ? ' · inviato per approvazione da ' + AMM : '');
       var wait = {
+        proposed: 'In attesa della decisione del cliente',
         approval: 'In attesa dell’approvazione di ' + LR,
-        rejected: 'Modifica non attivata',
+        rejected: com ? 'Proposta rifiutata · esito comunicato al commerciale' : 'Modifica non attivata',
         sign: 'In attesa della firma di ' + (byLr ? LR : AMM),
         done: (byLr && r.powers ? 'Poteri di rappresentanza verificati · ' : '') + (r.verified ? 'Firma verificata in automatico il ' + MOD.full(r.verified.at).replace(' alle ', ', ore ') + ' · ' + outcomeTxt : 'Firma verificata in automatico · ' + outcomeTxt)
       }[s];
-      return { id: r.id, what: r.what, detail: r.detail + (r.amount != null ? (r.kind === 'rinnovo' ? ' · valore del nuovo periodo ' : ' · prezzo ricalcolato ') + DTP.eur(r.amount) : ''), by: MOD.PEOPLE[r.by].name,
+      var detail = com
+        ? r.detail + (r.amount != null ? ' · differenza di prezzo ' + DTP.eur(r.amount) + (r.data && r.data.sconto ? ' (sconto ' + DTP.num(r.data.sconto) + '% del commerciale)' : '') : '') + ' · scadenza della proposta [DA DEFINIRE]'
+        : r.detail + (r.amount != null ? (r.kind === 'rinnovo' ? ' · valore del nuovo periodo ' : ' · prezzo ricalcolato ') + DTP.eur(r.amount) : '');
+      return { id: r.id, what: (com ? 'Modifica dell’offerta proposta dal commerciale · ' : '') + r.what, detail: detail, by: com ? MOD.PEOPLE.com.name + ' (commerciale Postel)' : MOD.PEOPLE[r.by].name,
         state: M.label, bg: M.bg, fg: M.fg, evidence: ev, evFg: evFg, rowBg: focus === r.id ? '#F2F8FF' : 'transparent',
-        hasAct: hasAct, hasAlt: lrApprove, noAct: !hasAct,
-        btn: lrApprove ? 'Approva' : (lrSign ? (r.kind === 'recesso' ? 'Firma la comunicazione di recesso' : 'Firma il rinnovo') : 'Firma l\'atto di modifica'),
-        act: function () { if (lrApprove) MOD.approve(r.id); else if (lrSign) MOD.sign(r.id, 'lr'); else if (ammSign) MOD.sign(r.id, 'amm'); set({ rejecting: null, rmode: null }); },
+        hasAct: hasAct, hasAlt: canReject, noAct: !hasAct, altLabel: com ? 'Rifiuta la proposta' : 'Rifiuta',
+        btn: lrAccept ? 'Approva e firma' : (ammForward ? 'Invia per approvazione' : (lrApprove ? 'Approva' : (lrSign ? (r.kind === 'recesso' ? 'Firma la comunicazione di recesso' : 'Firma il rinnovo') : 'Firma l\'atto di modifica'))),
+        act: function () {
+          if (lrAccept) MOD.acceptProposal(r.id, 'lr'); else if (ammForward) MOD.forwardProposal(r.id, 'amm');
+          else if (lrApprove) MOD.approve(r.id); else if (lrSign) MOD.sign(r.id, 'lr'); else if (ammSign) MOD.sign(r.id, 'amm');
+          set({ rejecting: null, rmode: null });
+        },
+        reasonLabel: com ? 'Motivo del rifiuto della proposta ' + r.id + ' (facoltativo)' : 'Motivazione del rifiuto di ' + r.id + ' (obbligatoria)',
+        reasonNote: com ? 'Il motivo arriva al commerciale con l’esito e resta conservato con l’evidenza del rifiuto.' : 'La motivazione arriva al delegato amministrativo che ha avviato la richiesta e resta conservata con l\'evidenza del rifiuto.',
         alt: function () { set({ rejecting: r.id, reasonErr: false }); },
-        rejecting: lrApprove && rejecting === r.id, reason: '', reasonErr: rejecting === r.id && !!st.reasonErr,
+        rejecting: canReject && rejecting === r.id, reason: '', reasonErr: rejecting === r.id && !!st.reasonErr,
         confirmReject: function () {
           var el = document.getElementById('motivo-' + r.id);
+          if (com) { if (MOD.rejectProposal(r.id, P, el ? el.value : '')) set({ rejecting: null, reasonErr: false }); return; }
           if (MOD.reject(r.id, el ? el.value : '')) set({ rejecting: null, reasonErr: false }); else set({ reasonErr: true });
         },
         cancelReject: function () { set({ rejecting: null, reasonErr: false }); },
@@ -752,7 +770,7 @@ class Component extends DCLogic {
     var evidences = all.filter(function (r) { return r.approval; }).map(function (r) {
       var ok = r.approval.outcome === 'approved';
       return [(ok ? 'Evidenza di approvazione ' : 'Evidenza di rifiuto ') + r.id + ' · ' + r.what,
-        (ok ? 'Approvata da ' : 'Rifiutata da ') + LR + ' (legale rappresentante) il ' + MOD.full(r.approval.at) + (r.approval.reason ? ' · motivazione: ' + r.approval.reason : '') + ' · data, ora e autore registrati',
+        (ok ? 'Approvata da ' : 'Rifiutata da ') + MOD.PEOPLE[r.approval.by || 'lr'].name + ' (' + MOD.PEOPLE[r.approval.by || 'lr'].role + ') il ' + MOD.full(r.approval.at) + (r.approval.reason ? ' · motivazione: ' + r.approval.reason : '') + ' · data, ora e autore registrati',
         'Evidenza conservata', ok ? '#E3F3EA' : '#FBE3E1', ok ? '#1A6B4A' : '#A3201A', 'Scarica'];
     });
     var acts = all.filter(function (r) { return r.state === 'done' && r.signed; }).map(function (r) {
@@ -779,7 +797,11 @@ class Component extends DCLogic {
         { n: '4', what: 'Verifica della firma', who: 'automatica, senza controfirma di Postel' },
         { n: '5', what: 'Attivazione', who: 'subito dopo la verifica' }
       ],
-      requests: requests, docs: docs
+      requests: requests, docs: docs,
+      proposals: MOD.list().filter(function (r) { return MOD.fromCom(r) && r.state === 'proposed'; }).map(function (r) {
+        return { id: r.id, text: r.what + ' · ' + r.detail + (r.amount != null ? ' · differenza di prezzo ' + DTP.eur(r.amount) + ' IVA esclusa' : '') + ' · da ' + MOD.PEOPLE.com.name + ' (commerciale Postel) · scadenza della proposta [DA DEFINIRE]. ' +
+          (isLr ? 'Puoi approvarla e firmarla direttamente, oppure rifiutarla.' : 'Puoi inviarla per approvazione a ' + LR + ', che la approva; poi firmi tu l’atto. Puoi anche rifiutarla.') };
+      })
     };
   }
 }

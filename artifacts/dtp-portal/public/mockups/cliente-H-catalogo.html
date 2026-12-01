@@ -476,7 +476,7 @@ class Component extends DCLogic {
     var mods = MOD.list().filter(function (r) { return r.state !== 'done' || (r.verified && r.verified.at > recent); });
     var orders = mods.map(function (r) {
       var s = MOD.stateOf(r);
-      return { what: r.what, meta: r.id + ' · ' + MOD.when(r.created) + ' · avviata da ' + MOD.PEOPLE[r.by].name + (r.state === 'rejected' && r.approval.reason ? ' · motivazione: ' + r.approval.reason : ''),
+      return { what: (MOD.fromCom(r) ? 'Proposta del commerciale · ' : '') + r.what, meta: r.id + ' · ' + MOD.when(r.created) + (MOD.fromCom(r) ? ' · proposta da ' + MOD.PEOPLE.com.name + ' (commerciale Postel)' : ' · avviata da ' + MOD.PEOPLE[r.by].name) + (r.state === 'rejected' && r.approval.reason ? ' · motivazione: ' + r.approval.reason : ''),
         state: s.label, bg: s.bg, fg: s.fg, amount: money && r.amount != null ? eur(r.amount) : '' };
     }).concat([
       { what: 'Upgrade Firma FEQ / FEA · +5.000 unità', meta: 'ORD-2026-1187 · 24 ott 2026 · avviato da Giulia Marchetti', state: 'In attivazione', bg: '#FDF1D6', fg: '#855800', amount: money ? eur(E.upgradeInCorsoPrezzo()) : '' },
@@ -507,7 +507,11 @@ class Component extends DCLogic {
     });
     var famOpts = [{ v: 'all', label: 'Tutte' }].concat(C.families.map(function (f) { return { v: f, label: f }; })).map(function (o) { o.sel = o.v === fam; return o; });
     /* H-10 "Da decidere": modifiche avviate dal delegato amministrativo in attesa di approvazione, con link a M5-03. */
-    var decide = MOD.list().filter(function (r) { return r.state === 'approval'; }).map(function (r) {
+    var decide = MOD.list().filter(function (r) { return r.state === 'approval' || r.state === 'proposed'; }).map(function (r) {
+      /* Atto di modifica predisposto dal commerciale: servizi e quantità, differenza di prezzo e scadenza della proposta. */
+      if (r.state === 'proposed') return { kind: 'Modifica dell’offerta proposta dal commerciale', what: r.what,
+        meta: r.id + ' · ' + r.detail + ' · da ' + MOD.PEOPLE.com.name + ' (commerciale Postel)' + (money && r.amount != null ? ' · differenza di prezzo ' + eur(r.amount) + ' IVA esclusa' : '') + ' · scadenza della proposta [DA DEFINIRE]',
+        btn: 'Apri la proposta', act: function () { location.href = 'cliente-M5-contratto.html#richiesta-' + r.id; } };
       return { kind: { rinnovo: 'Rinnovo da approvare', recesso: 'Recesso da approvare' }[r.kind] || 'Modifica da approvare', what: r.what, meta: r.id + ' · avviata da ' + MOD.PEOPLE[r.by].name + ' ' + MOD.when(r.created) + (money && r.amount != null ? ' · ' + eur(r.amount) + ' IVA esclusa' : ''),
         btn: 'Apri la richiesta', act: function () { location.href = 'cliente-M5-contratto.html#richiesta-' + r.id; } };
     }).concat([
