@@ -546,8 +546,8 @@ class Component extends DCLogic {
     var log = MOD.events().map(function (e) {
       return { ts: e.ts, who: MOD.PEOPLE[e.by].name, what: e.text, when: MOD.when(e.ts) };
     }).concat(SUB.events().map(function (e) { e.when = MOD.when(e.ts); return e; }), [
-      { ts: at(2026, 10, 24, 11, 30), who: 'Giulia Marchetti', what: 'ha avviato l’upgrade di 500 Nuovi Certificati FEA' },
-      { ts: at(2026, 10, 15, 9, 47), who: 'Giulia Marchetti', what: 'ha modificato la soglia di attenzione di Apposizioni FEA con COD' },
+      { ts: at(2026, 10, 24, 11, 30), who: 'Giulia Marchetti', what: 'ha avviato l’upgrade di 500 Firma FEQ / FEA' },
+      { ts: at(2026, 10, 15, 9, 47), who: 'Giulia Marchetti', what: 'ha modificato la soglia di attenzione di Notifiche e Business Communication' },
       { ts: at(2026, 10, 9, 16, 5), who: 'Davide Sala', what: 'ha aggiornato il journey di onboarding del canale app' },
       { ts: at(2026, 10, 1, 8, 50), who: 'Giulia Marchetti', what: 'ha esportato il report mensile dei consumi' },
       { ts: at(2026, 3, 11, 9, 2), who: 'Andrea Colombo', what: 'ha firmato l’accettazione della delega tecnica' },

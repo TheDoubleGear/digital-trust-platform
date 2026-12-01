@@ -469,16 +469,16 @@ class Component extends DCLogic {
       'In linea': ['#EAEFF5', '#3A424C'], 'Sotto-utilizzo': ['#E5EFFF', '#0047BB']
     };
     var cRaw = [
-      ['Assicurazioni Aurora S.p.A.', DTP.eur(DTP.esempio.contratto().totale), 'M. Rinaldi', '28/02/2027', 124, 'Nuovi Certificati FEA', '105,6%', '1,60', 'Esaurito (17/10)', 82, 'Overage', 'Proporre upgrade FEA e identificazioni'],
-      ['Logistica Adriatica S.r.l.', '€ 5.400', 'S. Greco', '31/03/2027', 155, 'Fatture Elettroniche', '112%', '1,95', 'Esaurito (02/10)', 74, 'Overage', 'Proporre upgrade Fatture Elettroniche'],
-      ['Banca Levante S.p.A.', '€ 72.300', 'L. Conti', '31/12/2026', 65, 'Ident. Full Prospect', '94%', '1,31', '02/12/2026', 78, 'Upsell', 'Anticipare il rinnovo con upgrade'],
-      ['Immobiliare Tevere S.r.l.', '€ 6.200', 'M. Rinaldi', '20/12/2026', 54, 'Apposizioni FEA con COD', '88%', '1,09', '05/12/2026', 69, 'Upsell', 'Proporre upgrade'],
-      ['Gruppo Scaligero Assicurazioni', '€ 186.000', 'S. Greco', '31/01/2027', 96, 'Verifiche Contatti', '83%', '1,12', '20/01/2027', 80, 'Upsell', 'Rinnovo con quantità riviste'],
-      ['Energia Verde Soc. Coop.', '€ 4.600', 'M. Rinaldi', '10/11/2026', 14, 'Fatture Elettroniche', '21%', '0,24', '—', 22, 'Sotto-utilizzo', 'Il cliente ha comunicato che non rinnoverà: call di recupero'],
-      ['Credito Alpino S.p.A.', '€ 21.500', 'L. Conti', '30/11/2026', 34, 'Contratti', '52%', '0,55', '—', 36, 'Sotto-utilizzo', 'Business review prima del rinnovo'],
-      ['Utility Nordest Energia S.p.A.', '€ 58.700', 'M. Rinaldi', '15/01/2027', 80, 'Verifiche Contatti', '38%', '0,47', '—', 41, 'Sotto-utilizzo', 'Valutare riduzione guidata delle quantità'],
-      ['Telco Mediterranea S.p.A.', '€ 214.000', 'S. Greco', '30/06/2027', 246, 'Apposizioni FEA con COD', '71%', '1,02', '—', 88, 'In linea', 'Nessuna'],
-      ['Farmacie Riunite Sud S.r.l.', '€ 18.300', 'L. Conti', '31/05/2027', 216, 'Doc Composition Contratti', '64%', '0,98', '—', 85, 'In linea', 'Nessuna']
+      ['Assicurazioni Aurora S.p.A.', DTP.eur(DTP.esempio.contratto().totale), 'M. Rinaldi', '28/02/2027', 124, 'Firma FEQ / FEA', '105,6%', '1,60', 'Esaurito (17/10)', 82, 'Overage', 'Proporre upgrade di Firma FEQ / FEA e Document Composition'],
+      ['Logistica Adriatica S.r.l.', '€ 5.400', 'S. Greco', '31/03/2027', 155, 'Fatturazione elettronica', '112%', '1,95', 'Esaurito (02/10)', 74, 'Overage', 'Proporre upgrade Fatturazione elettronica'],
+      ['Banca Levante S.p.A.', '€ 72.300', 'L. Conti', '31/12/2026', 65, 'Document Composition', '94%', '1,31', '02/12/2026', 78, 'Upsell', 'Anticipare il rinnovo con upgrade'],
+      ['Immobiliare Tevere S.r.l.', '€ 6.200', 'M. Rinaldi', '20/12/2026', 54, 'Firma FEQ / FEA', '88%', '1,09', '05/12/2026', 69, 'Upsell', 'Proporre upgrade'],
+      ['Gruppo Scaligero Assicurazioni', '€ 186.000', 'S. Greco', '31/01/2027', 96, 'Notifiche e Business Communication', '83%', '1,12', '20/01/2027', 80, 'Upsell', 'Rinnovo con quantità riviste'],
+      ['Energia Verde Soc. Coop.', '€ 4.600', 'M. Rinaldi', '10/11/2026', 14, 'Fatturazione elettronica', '21%', '0,24', '—', 22, 'Sotto-utilizzo', 'Il cliente ha comunicato che non rinnoverà: call di recupero'],
+      ['Credito Alpino S.p.A.', '€ 21.500', 'L. Conti', '30/11/2026', 34, 'Conservazione a norma', '52%', '0,55', '—', 36, 'Sotto-utilizzo', 'Business review prima del rinnovo'],
+      ['Utility Nordest Energia S.p.A.', '€ 58.700', 'M. Rinaldi', '15/01/2027', 80, 'Notifiche e Business Communication', '38%', '0,47', '—', 41, 'Sotto-utilizzo', 'Valutare riduzione guidata delle quantità'],
+      ['Telco Mediterranea S.p.A.', '€ 214.000', 'S. Greco', '30/06/2027', 246, 'Firma FEQ / FEA', '71%', '1,02', '—', 88, 'In linea', 'Nessuna'],
+      ['Farmacie Riunite Sud S.r.l.', '€ 18.300', 'L. Conti', '31/05/2027', 216, 'Document Composition (contratti e atti)', '64%', '0,98', '—', 85, 'In linea', 'Nessuna']
     ];
     var clients = cRaw.map(function (r) {
       var hc = r[9] >= 70 ? '#2E8B62' : (r[9] >= 40 ? '#E0A100' : '#C7322A');
@@ -526,7 +526,7 @@ class Component extends DCLogic {
       ['p3', 'Tipografia Emiliana S.r.l.', 'Nuovo contratto · 4 servizi configurati', 'firmato dal LR il 17 nov 2026 · firma e dati verificati: esito positivo · e-mail con la prima fattura e il collegamento di pagamento inviata il 17 nov 2026', 'Vetrina', 'invoice'],
       ['p2', 'Ottica Riviera S.r.l.', 'Nuovo contratto · offerta componibile, 6 servizi', 'configurazione assistita di S. Greco', 'Commerciale', 'client', 8],
       ['p4', 'Energia Verde Soc. Coop.', 'Recesso al 10/11/2026', 'disattivazione dei servizi alla data', 'Portale cliente', 'conguaglio'],
-      ['p5', 'Logistica Adriatica S.r.l.', 'Upgrade Verifiche Contatti: +10.000 unità', 'firma verificata in automatico, attivato il 26 ott 2026', 'Portale cliente', 'active']
+      ['p5', 'Logistica Adriatica S.r.l.', 'Upgrade Notifiche e Business Communication: +10.000 unità', 'firma verificata in automatico, attivato il 26 ott 2026', 'Portale cliente', 'active']
     ].map(function (r) {
       var k = r[5], s = PS[k];
       /* Richieste nate da una configurazione assistita (O2-09): origine "Commerciale" e sconto applicato, nascosto a chi non vede dati economici. */

@@ -64,7 +64,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `public/mockups/`: le 22 schermate come pagine HTML indipendenti, più i moduli condivisi
     (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-deleghe.js`, `dtp-pagamenti.js`, `dtp-tour.js`, `dtp-theme.css`, `dtp-acquisto.css`,
     `dtp-vetrina.css` e `dtp-vetrina.js` per testata, banner, card e modulo di contatto dell'area pubblica).
-    Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per servizio).
+    Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per ciascuno dei sei servizi: `doc`, `firma`, `fat`, `not`, `cons`, `pix`).
     `dtp-postel-ext.css` dà l'aspetto ai sistemi esterni di Postel simulati (accesso e registrazione V-06, pagamento V-07)
     e `dtp-postel-ext.js` ne gestisce il comportamento: l'account simulato va in `sessionStorage` `dtp-demo-account`
     senza password, il pagamento si registra nella bozza di V-02.
@@ -92,7 +92,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
-    soglie di M1-07 e visita guidata della homepage.
+    soglie di M1-07, visita guidata della homepage e catalogo dei sei servizi.
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
 - `.github/workflows/pages.yml` — pubblicazione su GitHub Pages.
@@ -138,7 +138,8 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   sceglie servizi e quantità; il prezzo è calcolato dalla piattaforma come componente variabile, fee di attivazione
   e canone mensile, riferito al tenant e non ai servizi. Ogni variazione è un upgrade o una modifica dell'offerta e del
   contratto. Base, Medium, Pro e Integrator sono solo tipologie con cui Postel raggrupperà i clienti, non pacchetti.
-  L'offerta è venduta per workflow: i servizi oggi a catalogo sono esempi, finché Postel non fornisce quelli definitivi.
+  L'offerta è venduta per workflow. I servizi in perimetro sono sei: Document Composition, Firma FEQ / FEA, Fatturazione elettronica, Notifiche e Business Communication, Conservazione a norma, Assistenza (PIX); prezzi e quantità sono valori d'esempio
+  (l'unità di misura dell'Assistenza è `[DA DEFINIRE]`; dipendenze tra servizi `[DA DEFINIRE]`, per ora nessuna).
 - Un'azienda può avere più tenant, cioè più configurazioni tecnico-commerciali distinte; il primo tenant è abilitato
   dopo il pagamento della prima fattura. Creazione dei tenant aggiuntivi e scelta del tenant nel portale sono `[DA DEFINIRE]`.
 - V-01 è la pagina iniziale del sito, in sola consultazione e senza carrello: testata con le aree di offerta, banner

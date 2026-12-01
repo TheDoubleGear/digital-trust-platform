@@ -1,22 +1,22 @@
 /* Catalogo DTP condiviso. Offerta componibile: il cliente sceglie servizi e quantità, la piattaforma calcola il prezzo.
-   Prezzi unitari di listino invariati; fee di attivazione e canone mensile del tenant sono valori segnaposto da definire. */
+   Prezzi unitari e passi di quantità sono valori d'esempio; fee di attivazione e canone mensile del tenant sono valori segnaposto da definire. */
 (function () {
   var DOC = '[DOCUMENTAZIONE DA FORNIRE]';
   var TERMS = 'Conteggio per unità utilizzata nel periodo contrattuale. Oltre la quantità configurata si applica l\'overage al prezzo unitario di listino.';
-  // [id, famiglia, nome, descrizione, finalità, dipendenze, prezzo unitario di listino, passo di quantità]
+  /* I sei servizi DTP in perimetro. Prezzi unitari e passi di quantità sono valori d'esempio; l'unità di misura
+     dell'Assistenza è da definire. Dipendenze tra servizi: [DA DEFINIRE], per ora nessuna (il meccanismo resta attivo). */
+  var ESEMPIO = 'valore d’esempio';
+  // [id, famiglia, nome, descrizione, finalità, dipendenze, prezzo unitario di listino, passo di quantità, unità di misura]
   var S = [
-    ['cert', 'Firma elettronica', 'Nuovi Certificati FEA', 'Emissione del certificato di firma elettronica avanzata per ciascun firmatario.', 'Abilitare i firmatari alla firma elettronica avanzata dei documenti.', [], 3.00, 500],
-    ['app', 'Firma elettronica', 'Apposizioni FEA con COD', 'Firma elettronica avanzata di un documento, confermata con codice dal firmatario.', 'Far firmare documenti con firma elettronica avanzata confermata da codice.', ['cert'], 0.15, 2500],
-    ['fp', 'Identità e verifica', 'Identificazioni Full Prospect', 'Identificazione da remoto di un nuovo cliente con verifica del documento di identità.', 'Identificare da remoto nuovi clienti in fase di acquisizione.', [], 1.20, 1000],
-    ['fun', 'Identità e verifica', 'Full Prospect con funnel completato', 'Identificazione Full Prospect conteggiata solo quando l\'utente completa il percorso.', 'Pagare l\'identificazione solo per i percorsi portati a termine.', [], 0.80, 1000],
-    ['pro', 'Identità e verifica', 'Identificazioni Proprietarie', 'Identificazione con il metodo proprietario della piattaforma.', 'Identificare i clienti con il metodo proprietario della piattaforma.', [], 0.90, 500],
-    ['ver', 'Identità e verifica', 'Verifiche Contatti', 'Verifica di indirizzo e-mail e numero di telefono con codice di conferma.', 'Accertare che e-mail e cellulare indicati appartengano al cliente.', [], 0.05, 5000],
-    ['doc', 'Contratti e documenti', 'Doc Composition Contratti', 'Composizione automatica dei contratti a partire da modelli e dati.', 'Generare contratti personalizzati a partire da modelli e dati del cliente.', ['con'], 0.20, 1000],
-    ['con', 'Contratti e documenti', 'Contratti', 'Gestione del contratto digitale: invio, raccolta delle firme e archiviazione.', 'Gestire l\'intero ciclo del contratto digitale, dall\'invio all\'archiviazione.', [], 0.50, 1000],
-    ['fat', 'Fatturazione', 'Fatture Elettroniche', 'Emissione e invio delle fatture elettroniche al Sistema di Interscambio.', 'Emettere e trasmettere le fatture elettroniche al Sistema di Interscambio.', [], 0.10, 2000]
+    ['doc', 'Contratti e documenti', 'Document Composition (contratti e atti)', 'Composizione automatica di contratti e atti a partire da modelli e dati.', 'Generare contratti e atti personalizzati a partire da modelli e dati del cliente.', [], 0.20, 1000, 'documento generato'],
+    ['firma', 'Firma elettronica', 'Firma FEQ / FEA', 'Firma elettronica qualificata o avanzata dei documenti, con verifica del firmatario.', 'Far firmare documenti con firma elettronica qualificata o avanzata.', [], 0.30, 1000, 'firma apposta'],
+    ['fat', 'Fatturazione', 'Fatturazione elettronica', 'Emissione e invio delle fatture elettroniche al Sistema di Interscambio.', 'Emettere e trasmettere le fatture elettroniche al Sistema di Interscambio.', [], 0.10, 2000, 'fattura'],
+    ['not', 'Comunicazioni', 'Notifiche e Business Communication', 'Invio di notifiche e comunicazioni ai clienti su e-mail, SMS e altri canali.', 'Comunicare con i clienti lungo il processo, con notifiche tracciate.', [], 0.05, 5000, 'comunicazione inviata'],
+    ['cons', 'Contratti e documenti', 'Conservazione a norma', 'Conservazione digitale a norma di contratti, atti e fatture.', 'Conservare i documenti con valore legale per la durata prevista.', [], 0.02, 5000, 'documento conservato'],
+    ['pix', 'Assistenza', 'Assistenza (PIX)', 'Servizio di assistenza dedicato sui processi digitali del cliente.', 'Avere un supporto specialistico sull’uso dei servizi della piattaforma.', [], 1.00, 100, '[DA DEFINIRE]']
   ];
   var services = S.map(function (s) {
-    return { id: s[0], family: s[1], name: s[2], desc: s[3], purpose: s[4], deps: s[5], terms: TERMS, unit: s[6], step: s[7], doc: DOC, img: 'img/servizi/' + s[0] + '.svg' };
+    return { id: s[0], family: s[1], name: s[2], desc: s[3], purpose: s[4], deps: s[5], terms: TERMS, unit: s[6], step: s[7], measure: s[8], doc: DOC, img: 'img/servizi/' + s[0] + '.svg' };
   });
   var index = {};
   services.forEach(function (s) { index[s.id] = s; });
@@ -85,12 +85,14 @@
      consumi[id] = [usato ad oggi, consumo previsto a fine periodo, stato]. */
   var esempio = {
     cliente: 'Assicurazioni Aurora S.p.A.',
-    config: { cert: 2500, app: 12500, fp: 5000, fun: 4000, pro: 2500, ver: 25000, doc: 5000, con: 5000, fat: 6000 },
+    /* Stati dimostrabili: Firma FEQ / FEA esaurita (overage attivo), Document Composition critica,
+       Notifiche in attenzione, gli altri regolari. */
+    config: { doc: 10000, firma: 20000, fat: 6000, not: 50000, cons: 25000, pix: 500 },
     consumi: {
-      cert: [2640, 4302, 'out'], fp: [4610, 7505, 'crit'], fun: [3320, 5402, 'warn'], ver: [19850, 32307, 'warn'],
-      doc: [3610, 5871, 'warn'], app: [8920, 14514, 'warn'], con: [3480, 5659, 'ok'], pro: [1140, 1857, 'ok'], fat: [2380, 3869, 'ok']
+      firma: [21120, 34400, 'out'], doc: [9220, 15010, 'crit'], not: [39700, 64614, 'warn'],
+      fat: [2380, 3869, 'ok'], cons: [11400, 18570, 'ok'], pix: [160, 260, 'ok']
     },
-    upgradeInCorso: { id: 'cert', qty: 500, ordine: 'ORD-2026-1187' }
+    upgradeInCorso: { id: 'firma', qty: 5000, ordine: 'ORD-2026-1187' }
   };
   // Valore annuo del contratto in corso (rinnovo: senza fee di attivazione) e primo contratto (con fee).
   esempio.contratto = function () { return price(esempio.config, { fee: false }); };
@@ -118,7 +120,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.DTP = {
     services: services, byId: byId,
-    families: ['Identità e verifica', 'Firma elettronica', 'Contratti e documenti', 'Fatturazione'],
+    families: ['Contratti e documenti', 'Firma elettronica', 'Fatturazione', 'Comunicazioni', 'Assistenza'], ESEMPIO: ESEMPIO,
     feeAttivazione: feeAttivazione, canonePeriodico: canonePeriodico, periodicita: periodicita, SEGNAPOSTO: SEGNAPOSTO,
     lines: lines, price: price, prezzoMinimo: prezzoMinimo, missingDeps: missingDeps, esempio: esempio,
     sogliaSconto: sogliaSconto, SOGLIA_SCONTO_STATO: SOGLIA_SCONTO_STATO, applySconto: applySconto, checkSconto: checkSconto,

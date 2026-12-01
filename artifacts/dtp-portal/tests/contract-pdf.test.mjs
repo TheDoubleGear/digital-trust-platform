@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
 import { jsPDF } from 'jspdf';
@@ -38,6 +38,8 @@ function setup(opts = {}) {
   w.HTMLAnchorElement.prototype.click = function () { downloads.at(-1).filename = this.download; };
   for (const file of ['dtp-catalogo.js', 'dtp-contract-pdf.js', 'vetrina-V02.js']) {
     w.eval(readFileSync(new URL(file, mockups), 'utf8'));
+    /* Dipendenze di prova: nel catalogo reale nessun servizio ne ha (dipendenze [DA DEFINIRE]). */
+    if (file === 'dtp-catalogo.js') for (const [id, d] of Object.entries(opts.deps || {})) w.DTP.byId(id).deps = d;
   }
   const $ = selector => w.document.querySelector(selector);
   // Passo 1: un clic su "+" per ogni indice, poi «Acquista»; con l'account Postel si prosegue ai dati (passo 3).
@@ -97,20 +99,29 @@ test('price calculation returns variable component, activation fee, periodic fee
     const D = w.DTP;
     assert.equal(D.bundles, undefined);
     assert.equal(D.ENT_DISC, undefined);
-    const p = D.price({ cert: 1000, ver: 20000 });
-    assert.equal(p.variabile, 1000 * 3 + 20000 * 0.05);
+    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.id))), ['doc', 'firma', 'fat', 'not', 'cons', 'pix'], 'i sei servizi in perimetro');
+    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.img))), ['doc', 'firma', 'fat', 'not', 'cons', 'pix'].map(id => 'img/servizi/' + id + '.svg'));
+    for (const s of D.services) assert.ok(existsSync(new URL(s.img, mockups)), s.img);
+    assert.equal(D.byId('pix').measure, '[DA DEFINIRE]');
+    assert.ok(D.services.every(s => s.deps.length === 0), 'dipendenze [DA DEFINIRE]: nessuna per ora');
+    for (const old of ['cert', 'app', 'fp', 'fun', 'pro', 'ver', 'con']) assert.equal(D.byId(old), null, old);
+    assert.deepEqual(readdirSync(new URL('img/servizi/', mockups)).sort(), ['cons.svg', 'doc.svg', 'fat.svg', 'firma.svg', 'not.svg', 'pix.svg'], 'immagini dei servizi usciti eliminate');
+    const p = D.price({ firma: 1000, not: 20000 });
+    assert.equal(p.variabile, 1000 * 0.3 + 20000 * 0.05);
     assert.equal(p.fee, D.feeAttivazione);
     assert.equal(p.canone, D.canonePeriodico);
     assert.equal(p.totale, p.variabile + p.fee + p.canone);
-    assert.equal(p.lines.map(l => l.id).join(), 'cert,ver');
-    assert.equal(D.price({ cert: 500 }, { fee: false }).fee, 0);
+    assert.equal(p.lines.map(l => l.id).join(), 'firma,not');
+    assert.equal(D.price({ firma: 1000 }, { fee: false }).fee, 0);
     for (const s of D.services) {
       for (const key of ['family', 'name', 'desc', 'purpose', 'terms', 'doc']) assert.ok(s[key], s.id + ' ' + key);
       assert.ok(Array.isArray(s.deps));
       assert.ok(s.unit > 0 && s.step > 0);
     }
-    assert.equal(D.missingDeps({ app: 5000 }).map(m => m.id).join(), 'app');
-    assert.equal(D.missingDeps({ app: 5000, cert: 500 }).length, 0);
+    D.byId('doc').deps = ['cons']; /* dipendenza di prova */
+    assert.equal(D.missingDeps({ doc: 1000 }).map(m => m.id).join(), 'doc');
+    assert.equal(D.missingDeps({ doc: 1000, cons: 5000 }).length, 0);
+    D.byId('doc').deps = [];
   } finally { dom.window.close(); }
 });
 
@@ -225,29 +236,37 @@ test('configuration comes before data: access, data and contract stay locked unt
     assert.equal($('#s2').hidden, false);
   } finally { dom.window.close(); }
 });
-test('a service with dependencies adds the required one with the minimum quantity and keeps it until removed', () => {
-  const { w, $, dom } = setup();
+test('a service with dependencies adds the required one with the minimum quantity and keeps it until removed (dati di prova)', () => {
+  const { w, $, dom } = setup({ deps: { doc: ['cons'] } });
   try {
-    const D = w.DTP, app = D.services.findIndex(s => s.id === 'app'), cert = D.services.findIndex(s => s.id === 'cert');
-    const certStep = D.byId('cert').step;
-    $(`[data-act="inc"][data-i="${app}"]`).click();
+    const D = w.DTP, docI = D.services.findIndex(s => s.id === 'doc'), consI = D.services.findIndex(s => s.id === 'cons');
+    const consStep = D.byId('cons').step;
+    $(`[data-act="inc"][data-i="${docI}"]`).click();
     const out = i => $(`[data-act="inc"][data-i="${i}"]`).parentElement.querySelector('output').textContent;
-    assert.equal(out(cert), D.num(certStep));
-    assert.match($('#cat').textContent, /Aggiunto Nuovi Certificati FEA: è necessario per Apposizioni FEA con COD/);
-    assert.equal($(`[data-act="dec"][data-i="${cert}"]`).disabled, true, 'il servizio richiesto non scende sotto il minimo');
-    assert.equal($('[data-rm="cert"]'), null, 'il servizio richiesto non si toglie dal carrello');
-    assert.match($('#side').textContent, /Necessario per Apposizioni FEA con COD/);
-    $(`[data-act="inc"][data-i="${cert}"]`).click();
-    assert.equal(out(cert), D.num(certStep * 2), 'la quantità aggiunta resta modificabile');
-    $(`[data-act="dec"][data-i="${cert}"]`).click();
-    assert.equal($(`[data-act="dec"][data-i="${cert}"]`).disabled, true);
-    $('[data-rm="app"]').click();
-    assert.equal($(`[data-act="dec"][data-i="${cert}"]`).disabled, false, 'senza Apposizioni il servizio si può togliere');
-    assert.ok($('[data-rm="cert"]'));
-    assert.doesNotMatch($('#cat').textContent, /Aggiunto Nuovi Certificati FEA/);
+    assert.equal(out(consI), D.num(consStep));
+    assert.match($('#cat').textContent, /Aggiunto Conservazione a norma: è necessario per Document Composition \(contratti e atti\)/);
+    assert.equal($(`[data-act="dec"][data-i="${consI}"]`).disabled, true, 'il servizio richiesto non scende sotto il minimo');
+    assert.equal($('[data-rm="cons"]'), null, 'il servizio richiesto non si toglie dal carrello');
+    assert.match($('#side').textContent, /Necessario per Document Composition/);
+    $(`[data-act="inc"][data-i="${consI}"]`).click();
+    assert.equal(out(consI), D.num(consStep * 2), 'la quantità aggiunta resta modificabile');
+    $(`[data-act="dec"][data-i="${consI}"]`).click();
+    assert.equal($(`[data-act="dec"][data-i="${consI}"]`).disabled, true);
+    $('[data-rm="doc"]').click();
+    assert.equal($(`[data-act="dec"][data-i="${consI}"]`).disabled, false, 'senza Document Composition il servizio si può togliere');
+    assert.ok($('[data-rm="cons"]'));
+    assert.doesNotMatch($('#cat').textContent, /Aggiunto Conservazione a norma/);
   } finally { dom.window.close(); }
 });
 
+test('senza dipendenze nel catalogo reale non compare alcun testo di dipendenza automatica', () => {
+  const { w, $, dom } = setup();
+  try {
+    $('#select-all').click();
+    assert.doesNotMatch($('#cat').textContent, /richiede|Aggiunto|Necessario per/);
+    assert.equal(w.document.querySelectorAll('#cat h2').length, 5, 'i sei servizi raggruppati nelle cinque famiglie');
+  } finally { dom.window.close(); }
+});
 test('configuration code saves the current cart and restores it later', () => {
   const { w, $, dom } = setup();
   try {
@@ -403,7 +422,7 @@ test('extremely long fields paginate without dropping the final content', async 
     const blob = w.DTPContractPDF({
       data: { ...data, sede: ('Indirizzo molto lungo '.repeat(1200)) + 'FINE INDIRIZZO' },
       contract: { id: 'DTP-BOZZA-TEST', date: new Date('2026-11-16') },
-      config: { cert: 411.52 },
+      config: { firma: 4115.2 },
     });
     const text = await extract(blob, 'long-fields');
     assert.ok(text.includes('FINE INDIRIZZO'));
@@ -417,7 +436,7 @@ test('discount helpers apply the percentage to every component and block values 
   try {
     const D = w.DTP;
     assert.equal(D.SOGLIA_SCONTO_STATO, 'SOGLIA_SCONTO = [DA DEFINIRE]');
-    const p = D.price({ cert: 1000, ver: 20000 });
+    const p = D.price({ firma: 1000, not: 20000 });
     const s = D.applySconto(p, 10);
     assert.equal(s.variabile.listino, p.variabile);
     assert.equal(s.variabile.sconto, Math.round(p.variabile * 10) / 100);
@@ -528,7 +547,7 @@ test('the legal representative restores the sales configuration, applies the dis
     $('#code-apply').click();
     assert.match($('#cat').textContent, new RegExp('Configurazione ripristinata dal codice ' + code));
     assert.doesNotMatch($('#cat').textContent, /Ottica Riviera|Marco Rinaldi/);
-    const full = D.price({ cert: D.byId('cert').step });
+    const full = D.price({ doc: D.byId('doc').step });
     assert.ok($('#side').textContent.includes(D.eur(full.totale)), 'il codice di configurazione non porta lo sconto');
     $('#coupon-in').value = 'xx';
     $('#coupon-apply').click();
@@ -562,10 +581,10 @@ test('the legal representative restores the sales configuration, applies the dis
 });
 
 test('il codice sconto si applica solo alla configurazione per cui è stato rilasciato', () => {
-  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { cert: 500 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
+  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { firma: 1000 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
   const { w, $, dom } = setup({ storage: { 'dtp-demo-discount-codes': JSON.stringify(coupons) } });
   try {
-    const i = w.DTP.services.findIndex(s => s.id === 'cert');
+    const i = w.DTP.services.findIndex(s => s.id === 'firma');
     $(`[data-act="inc"][data-i="${i}"]`).click();
     $(`[data-act="inc"][data-i="${i}"]`).click();
     $('#coupon-in').value = 'SC-AAAA-BBBB';
@@ -581,8 +600,8 @@ test('il codice sconto si applica solo alla configurazione per cui è stato rila
   } finally { dom.window.close(); }
 });
 test('changing the configuration after applying the discount code drops the discount with an explanation', () => {
-  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { cert: 500 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
-  const codes = { 'DTP-AAAA-BBBB': { qty: { cert: 500 }, at: '2026-11-30T10:00:00Z' } };
+  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { firma: 1000 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
+  const codes = { 'DTP-AAAA-BBBB': { qty: { firma: 1000 }, at: '2026-11-30T10:00:00Z' } };
   const { w, $, dom, draft } = setup({ storage: { 'dtp-demo-config-codes': JSON.stringify(codes), 'dtp-demo-discount-codes': JSON.stringify(coupons) } });
   try {
     $('#code-in').value = 'DTP-AAAA-BBBB';
@@ -599,46 +618,46 @@ test('changing the configuration after applying the discount code drops the disc
 });
 test('da V-04, ?servizio=<id> apre la configurazione con il servizio alla quantità minima e i servizi richiesti', () => {
   const qty = $ => Object.fromEntries([...$('#side').querySelectorAll('.citems li')].map(li => [li.querySelector('strong').textContent, li.querySelector('small').textContent]));
-  let t = setup({ query: '?servizio=app' });
+  let t = setup({ query: '?servizio=doc', deps: { doc: ['cons'] } });
   try {
-    const D = t.w.DTP, app = D.byId('app'), cert = D.byId('cert');
+    const D = t.w.DTP, doc = D.byId('doc'), cons = D.byId('cons');
     assert.deepEqual(qty(t.$), {
-      [cert.name]: D.num(cert.step) + ' unità × ' + D.unit3(cert.unit) + ' €',
-      [app.name]: D.num(app.step) + ' unità × ' + D.unit3(app.unit) + ' €',
+      [doc.name]: D.num(doc.step) + ' unità × ' + D.unit3(doc.unit) + ' €',
+      [cons.name]: D.num(cons.step) + ' unità × ' + D.unit3(cons.unit) + ' €',
     });
-    assert.match(t.$('#cat').textContent, /Aggiunto Nuovi Certificati FEA: è necessario per Apposizioni FEA con COD/);
-    assert.equal(t.$('[data-rm="cert"]'), null, 'il servizio richiesto non si toglie');
+    assert.match(t.$('#cat').textContent, /Aggiunto Conservazione a norma: è necessario per Document Composition/);
+    assert.equal(t.$('[data-rm="cons"]'), null, 'il servizio richiesto non si toglie');
     assert.equal(t.$('#s1').hidden, false, 'si parte dalla configurazione');
   } finally { t.dom.window.close(); }
 
-  for (const q of ['?servizio=sconosciuto', '?servizio=__proto__', '?servizio=', '']) {
+  for (const q of ['?servizio=sconosciuto', '?servizio=cert', '?servizio=fp', '?servizio=__proto__', '?servizio=', '']) {
     t = setup({ query: q });
     try { assert.equal(t.w.document.querySelectorAll('.citems li').length, 0, q || 'senza parametro'); } finally { t.dom.window.close(); }
   }
 
   // Un codice di configurazione inserito dopo sostituisce il carrello preselezionato.
-  t = setup({ query: '?servizio=fp' });
+  t = setup({ query: '?servizio=not' });
   let code;
   try {
-    t.$('[data-rm="fp"]').click();
+    t.$('[data-rm="not"]').click();
     t.$('[data-act="inc"][data-i="0"]').click();
     t.$('#gen-code').click();
     code = t.$('#code-value').textContent;
     var storage = { 'dtp-demo-config-codes': t.w.localStorage.getItem('dtp-demo-config-codes') };
   } finally { t.dom.window.close(); }
-  t = setup({ query: '?servizio=fp', storage });
+  t = setup({ query: '?servizio=not', storage });
   try {
-    assert.deepEqual(Object.keys(qty(t.$)), [t.w.DTP.byId('fp').name]);
+    assert.deepEqual(Object.keys(qty(t.$)), [t.w.DTP.byId('not').name]);
     t.$('#code-in').value = code;
     t.$('#code-apply').click();
     assert.deepEqual(Object.keys(qty(t.$)), [t.w.DTP.services[0].name]);
   } finally { t.dom.window.close(); }
 
   // Convive con la modalità assistita del commerciale.
-  t = setup({ query: '?cliente=Azienda%20Demo&servizio=fp', role: 'com' });
+  t = setup({ query: '?cliente=Azienda%20Demo&servizio=not', role: 'com' });
   try {
     assert.equal(t.$('#assist-band').hidden, false);
-    assert.deepEqual(Object.keys(qty(t.$)), [t.w.DTP.byId('fp').name]);
+    assert.deepEqual(Object.keys(qty(t.$)), [t.w.DTP.byId('not').name]);
   } finally { t.dom.window.close(); }
 });
 
@@ -709,13 +728,13 @@ test('modalità assistita: nessun «Acquista», né nel riepilogo né in fondo; 
 test('«Seleziona tutto» porta ogni servizio almeno alla quantità minima senza ridurre le quantità più alte', () => {
   const { w, $, dom } = setup();
   try {
-    const D = w.DTP, i = D.services.findIndex(s => s.id === 'ver'), ver = D.services[i];
+    const D = w.DTP, i = D.services.findIndex(s => s.id === 'not'), ver = D.services[i];
     for (let k = 0; k < 3; k++) $(`[data-act="inc"][data-i="${i}"]`).click();
     const btn = $('#select-all');
     assert.equal(btn.textContent, 'Seleziona tutto');
     assert.ok(btn.compareDocumentPosition($('#cat')) & w.Node.DOCUMENT_POSITION_FOLLOWING, 'sopra l\'elenco dei servizi');
     btn.click();
-    const atteso = Object.fromEntries(D.services.map(s => [s.id, s.id === 'ver' ? 3 * ver.step : s.step]));
+    const atteso = Object.fromEntries(D.services.map(s => [s.id, s.id === 'not' ? 3 * ver.step : s.step]));
     const outs = D.services.map((s, j) => $(`[data-act="inc"][data-i="${j}"]`).parentElement.querySelector('output').textContent);
     assert.deepEqual(outs, D.services.map(s => D.num(atteso[s.id])));
     assert.equal($('#side').querySelectorAll('.citems li').length, D.services.length, 'riepilogo aggiornato');
@@ -728,8 +747,8 @@ test('«Seleziona tutto» porta ogni servizio almeno alla quantità minima senza
 });
 
 test('«Seleziona tutto» dopo il codice sconto fa decadere lo sconto; il pulsante c\'è anche in modalità assistita', () => {
-  const codes = { 'DTP-AAAA-BBBB': { qty: { cert: 500 }, at: '2026-11-30T10:00:00Z' } };
-  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { cert: 500 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
+  const codes = { 'DTP-AAAA-BBBB': { qty: { firma: 1000 }, at: '2026-11-30T10:00:00Z' } };
+  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { firma: 1000 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
   let t = setup({ storage: { 'dtp-demo-config-codes': JSON.stringify(codes), 'dtp-demo-discount-codes': JSON.stringify(coupons) } });
   try {
     t.$('#code-in').value = 'DTP-AAAA-BBBB';
@@ -753,12 +772,12 @@ test('«Seleziona tutto» dopo il codice sconto fa decadere lo sconto; il pulsan
 });
 
 test('accesso simulato (V-06): «Accedi» e «Registrati» tornano a V-02 con carrello e codici intatti e i dati precompilati, senza password', () => {
-  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { cert: 500 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
+  const coupons = { 'SC-AAAA-BBBB': { pct: 5, qty: { firma: 1000 }, commerciale: 'Marco Rinaldi', at: '2026-11-30T10:00:00Z' } };
   const storage = { 'dtp-demo-discount-codes': JSON.stringify(coupons) };
   const a = setup({ account: false, storage });
   let session;
   try {
-    const i = a.w.DTP.services.findIndex(s => s.id === 'cert');
+    const i = a.w.DTP.services.findIndex(s => s.id === 'firma');
     a.$(`[data-act="inc"][data-i="${i}"]`).click();
     a.$('#coupon-in').value = 'SC-AAAA-BBBB';
     a.$('#coupon-apply').click();
@@ -797,7 +816,7 @@ test('accesso simulato (V-06): «Accedi» e «Registrati» tornano a V-02 con ca
     assert.match(b.$('[data-testid="box-account"]').textContent, /Mario Rossi.*mario\.rossi@example\.com · Azienda Demo S\.r\.l\./);
     assert.ok(b.$('#acc-out'));
     assert.equal(b.draft().coupon.code, 'SC-AAAA-BBBB', 'codice sconto intatto');
-    assert.deepEqual(b.draft().qty, { cert: 500 }, 'carrello intatto');
+    assert.deepEqual(b.draft().qty, { firma: 1000 }, 'carrello intatto');
     b.$('#acc-continue').click();
     assert.equal(b.$('#ragione').value, 'Azienda Demo S.r.l.');
     assert.equal(b.$('#cf').value, 'RSSMRA80A01H501U');

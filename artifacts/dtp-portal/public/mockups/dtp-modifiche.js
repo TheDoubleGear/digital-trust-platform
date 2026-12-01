@@ -30,9 +30,9 @@
 
   function seed() {
     return [
-      { id: 'RM-014', what: 'Upgrade Identificazioni Full Prospect: +3.000 unità', detail: 'da 5.000 a 8.000 unità', amount: 3600,
+      { id: 'RM-014', what: 'Upgrade Document Composition (contratti e atti): +6.000 unità', detail: 'da 10.000 a 16.000 unità', amount: 1200,
         by: 'amm', created: at(0, 9, 14), state: 'approval', approval: null, signed: null, verified: null },
-      { id: 'RM-013', what: 'Upgrade Verifiche Contatti: +10.000 unità', detail: 'da 25.000 a 35.000 unità', amount: 500,
+      { id: 'RM-013', what: 'Upgrade Notifiche e Business Communication: +10.000 unità', detail: 'da 50.000 a 60.000 unità', amount: 500,
         by: 'amm', created: at(1, 10, 20), state: 'sign',
         approval: { outcome: 'approved', by: 'lr', at: at(1, 17, 5), reason: '' }, signed: null, verified: null },
       /* La variazione del referente amministrativo per la fatturazione è riservata al legale rappresentante:

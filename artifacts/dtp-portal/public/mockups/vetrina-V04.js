@@ -33,7 +33,10 @@
   $('h-fam').textContent = s.family;
   $('titolo-servizio').textContent = s.name;
   $('h-desc').textContent = s.desc;
-  $('h-price').innerHTML = '<b>' + D.unit3(s.unit) + ' €</b><span>per unità · quantità minima ' + D.num(s.step) + ' unità</span>';
+  /* Prezzi e passi di quantità sono valori d'esempio; l'unità di misura dell'Assistenza è da definire. */
+  var VE = D.ESEMPIO || 'valore d’esempio';
+  var per = s.measure && s.measure !== '[DA DEFINIRE]' ? s.measure : 'unità';
+  $('h-price').innerHTML = '<b>' + D.unit3(s.unit) + ' €</b><span>per ' + e(per) + ' · quantità minima ' + D.num(s.step) + ' unità · ' + VE + '</span>';
   ['h-buy', 't-buy', 'b-buy'].forEach(function (k) { $(k).href = buyUrl; $(k).setAttribute('aria-label', 'Acquista ' + s.name); });
   ['h-ask', 'b-ask'].forEach(function (k) { $(k).href = askUrl; });
   var utilAsk = document.querySelector('.pv-util-r > a'); if (utilAsk) utilAsk.href = askUrl;
@@ -58,10 +61,11 @@
   /* Offerta e prezzi */
   $('price-card').innerHTML =
     '<span class="eyebrow">Prezzo unitario di listino</span>' +
-    '<div class="pv-amount"><b>' + D.unit3(s.unit) + ' €</b><span>per unità, IVA esclusa</span></div>' +
+    '<div class="pv-amount"><b>' + D.unit3(s.unit) + ' €</b><span>per ' + e(per) + ', IVA esclusa · ' + VE + '</span></div>' +
     '<ul class="pv-facts">' +
-    '<li><span>Quantità minima acquistabile</span><strong>' + D.num(s.step) + ' unità</strong></li>' +
-    '<li><span>Quantità acquistabili</span><strong>multipli di ' + D.num(s.step) + ' unità</strong></li>' +
+    '<li><span>Unità di misura</span><strong data-testid="unita-misura">' + e(s.measure || 'unità') + '</strong></li>' +
+    '<li><span>Quantità minima acquistabile</span><strong>' + D.num(s.step) + ' unità · ' + VE + '</strong></li>' +
+    '<li><span>Quantità acquistabili</span><strong>multipli di ' + D.num(s.step) + ' unità · ' + VE + '</strong></li>' +
     '<li><span>Componente variabile alla quantità minima</span><strong class="nw">' + D.eur(minPrice.variabile) + '</strong></li>' +
     '<li><span>Fee di attivazione</span><strong>[DA DEFINIRE]</strong></li>' +
     '<li><span>Canone mensile del tenant</span><strong>[DA DEFINIRE]</strong></li>' +

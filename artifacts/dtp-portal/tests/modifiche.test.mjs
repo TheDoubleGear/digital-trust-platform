@@ -90,7 +90,7 @@ test('solo LR e delegato amministrativo avviano modifiche; lo stato sopravvive a
 
 test('percorso nelle pagine: DA invia da H, LR vede H-10 e approva in M5-03, evidenza in M5-04 e nel registro', () => {
   const amm = openPage('cliente-H-catalogo.html', 'amm');
-  amm.click('Aggiungi upgrade +2.000');
+  amm.click('Aggiungi upgrade +15.000');
   assert.match(amm.text(), /Riepilogo della modifica.*Componente variabile.*Nuovo valore del contratto.*Decorrenza/);
   amm.click('Invia per approvazione');
   assert.match(amm.text(), /Modifica RM-015 inviata a Paolo Ferretti per l’approvazione/);
@@ -98,7 +98,7 @@ test('percorso nelle pagine: DA invia da H, LR vede H-10 e approva in M5-03, evi
   assert.match(openPage('cliente-H-catalogo.html', 'amm', stored).text(), /RM-015 .*In approvazione del LR/);
 
   const lrH = openPage('cliente-H-catalogo.html', 'lr', stored);
-  assert.match(lrH.text(), /Da decidere · 5 .*Modifica da approvare Upgrade Nuovi Certificati FEA: \+2.000 unità/);
+  assert.match(lrH.text(), /Da decidere · 5 .*Modifica da approvare Upgrade Firma FEQ \/ FEA: \+15.000 unità/);
 
   const lrM5 = openPage('cliente-M5-contratto.html', 'lr', stored);
   assert.equal(lrM5.buttons('Approva').length, 2);
@@ -159,7 +159,7 @@ test('rifiuto in M5-03 senza motivazione bloccato, con motivazione registrato', 
 
 test('con LR la modifica da H si conferma e firma direttamente', () => {
   const lr = openPage('cliente-H-catalogo.html', 'lr');
-  lr.click('Aggiungi upgrade +2.000');
+  lr.click('Aggiungi upgrade +15.000');
   lr.click('Conferma e firma');
   assert.match(lr.text(), /Modifica RM-015 confermata e firmata/);
   assert.match(lr.text(), /RM-015 .*Firmata e attiva/);
