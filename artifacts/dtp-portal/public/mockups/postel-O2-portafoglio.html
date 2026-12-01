@@ -540,14 +540,17 @@ class Component extends DCLogic {
        dell'approvazione del legale rappresentante. Dopo la firma la verifica è automatica e la modifica si attiva:
        nessuna azione del commerciale. */
     var MOD = window.DTPModifiche, recent = Date.now() - 7 * 24 * 3600 * 1000;
-    var modPratiche = MOD.list().filter(function (r) { return r.state !== 'done' || (r.verified && r.verified.at > recent); }).map(function (r) {
-      var s = MOD.STATES[r.state];
+    /* Rinnovo e recesso decisi nel portale (M5): stato del rinnovo, recesso in «Recesso · conguaglio da emettere»
+       finché il conguaglio non è emesso; i dettagli non riportano importi. */
+    var modPratiche = MOD.list().filter(function (r) { return r.state !== 'done' || r.kind === 'recesso' || (r.verified && r.verified.at > recent); }).map(function (r) {
+      var s = MOD.stateOf(r), special = r.kind === 'rinnovo' || r.kind === 'recesso';
       return { client: 'Assicurazioni Aurora S.p.A.', what: r.id + ' · ' + r.what,
-        detail: 'avviata da ' + MOD.PEOPLE[r.by].name + ' (' + MOD.PEOPLE[r.by].role + ') · ' + MOD.approvalText(r) +
+        detail: (special ? r.detail + ' · ' : '') + 'avviata da ' + MOD.PEOPLE[r.by].name + ' (' + MOD.PEOPLE[r.by].role + ') · ' + MOD.approvalText(r) +
+          (r.powers ? ' · poteri di rappresentanza verificati' : '') +
           (r.verified ? ' · firma verificata in automatico il ' + MOD.full(r.verified.at) + ': esito positivo' : ''),
         origin: 'Portale cliente', state: s.postel, bg: s.bg, fg: s.fg,
         hasAct: false, noAct: true,
-        note: r.state === 'approval' || r.state === 'sign' ? 'in attesa del cliente' : (r.state === 'done' ? 'verifica automatica' : '—') };
+        note: r.state === 'approval' || r.state === 'sign' ? 'in attesa del cliente' : (r.state === 'done' ? (r.kind === 'recesso' ? 'a cura di rating e fatturazione' : (r.kind === 'rinnovo' ? 'decisione ricevuta dal commerciale' : 'verifica automatica')) : '—') };
     });
     /* O2-07: subentro del legale rappresentante. Esiti di firma digitale e visura camerale; il commerciale approva
        solo a verifiche positive, poi la nuova utenza è attiva e la precedente revocata. Fino ad allora il cliente

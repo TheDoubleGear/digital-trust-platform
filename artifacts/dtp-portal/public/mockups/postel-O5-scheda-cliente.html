@@ -355,7 +355,7 @@ class Component extends DCLogic {
     /* O5-05: modifiche dell'offerta dal portale cliente (dtp-modifiche.js) con lo stato dell'approvazione del LR. */
     var MOD = window.DTPModifiche;
     var mods = MOD.list().map(function (r) {
-      var s = MOD.STATES[r.state];
+      var s = MOD.stateOf(r);
       return { ts: r.created, date: MOD.when(r.created).replace(/, \d\d:\d\d$/, ''), what: r.what, meta: r.id + ' · avviata da ' + MOD.PEOPLE[r.by].name + ' (' + MOD.PEOPLE[r.by].role + ') · ' + MOD.approvalText(r) + (r.verified ? ' · firma verificata in automatico' : ''),
         state: s.postel, bg: s.bg, fg: s.fg, amount: money && r.amount != null ? DTP.eur(r.amount) : '' };
     });
@@ -396,7 +396,7 @@ class Component extends DCLogic {
     var pagamenti = { label: 'Pagamenti', value: PAY[0], sub: PAY[1], color: PAY[2] };
     return { adminNote: money ? 'Stato dei pagamenti e delle modifiche contrattuali richieste dal portale cliente.' : 'Per Operations lo stato dei pagamenti è indicato senza importi.',
       admin: [
-        inCorso ? { label: 'Richiesta in corso', value: inCorso.what, sub: inCorso.id + " · " + MOD.STATES[inCorso.state].postel + " · " + MOD.approvalText(inCorso), color: '#855800' }
+        inCorso ? { label: 'Richiesta in corso', value: inCorso.what, sub: inCorso.id + " · " + MOD.stateOf(inCorso).postel + " · " + MOD.approvalText(inCorso), color: '#855800' }
           : { label: 'Richiesta in corso', value: 'Nessuna', sub: 'nessuna modifica dell’offerta in corso', color: '#1A1C1E' },
         { label: 'Origine del contratto', value: 'Commerciale', sub: 'stesso percorso della vetrina: firma del LR, verifica automatica, prima fattura pagata, attivazione', color: '#1A1C1E' },
         pagamenti,

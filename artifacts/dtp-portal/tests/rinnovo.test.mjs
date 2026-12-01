@@ -88,15 +88,19 @@ test('O2-06 e O5: conservazione di 90 giorni (valore d’esempio) e avviso di sc
   }
 });
 
-test('«Rinnova» in M5-05: il DA invia per approvazione, il LR firma direttamente', () => {
+test('«Rinnova» in M5-05 apre la finestra di rinnovo: il DA invia per approvazione, il LR firma direttamente', () => {
   const amm = openPage(M5, 'amm');
   amm.click('Rinnova');
-  const r = amm.w.DTPModifiche.list().find(x => x.what === 'Rinnovo del contratto');
-  assert.equal(r.state, 'approval');
+  amm.app.querySelector('input[value="stesse"]').dispatchEvent(new amm.w.Event('change'));
+  [...amm.app.querySelectorAll('[role=dialog] button')].find(b => b.textContent.trim() === 'Invia per approvazione').click();
+  assert.equal(amm.w.DTPModifiche.latest('rinnovo').state, 'approval');
+  amm.click('Chiudi');
   assert.match(amm.text(), /Richiesta di rinnovo creata/);
   const lr = openPage(M5, 'lr');
   lr.click('Rinnova');
-  assert.equal(lr.w.DTPModifiche.list().find(x => x.what === 'Rinnovo del contratto').state, 'done');
+  lr.app.querySelector('input[value="stesse"]').dispatchEvent(new lr.w.Event('change'));
+  lr.click('Firma e conferma il rinnovo');
+  assert.equal(lr.w.DTPModifiche.latest('rinnovo').state, 'done');
 });
 
 test('testate, notifiche e console usano scadenza e conservazione', () => {

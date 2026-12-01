@@ -75,6 +75,12 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     non fanno parte della navigazione e non vanno modificate; si integrano nelle pagine indicate dalle issue.
     `dtp-modifiche.js` tiene le richieste di modifica dell'offerta del cliente di esempio (avvio, approvazione del
     legale rappresentante, firma, verifica automatica della firma) in `localStorage` `dtp-demo-modifiche`, condivise da H, M5, U, N, O2 e O5.
+    Nello stesso archivio stanno il rinnovo e il recesso di M5 (`kind` `rinnovo` e `recesso`): finestre «Rinnova il contratto»
+    (stesse condizioni o cambio dell'offerta con prezzo ricalcolato) e «Recesso dal contratto» (preavviso `[DA DEFINIRE]`, data di
+    efficacia, obblighi residui ed effetti d'esempio), poteri di rappresentanza verificati e firma simulata del legale rappresentante,
+    esiti «Rinnovo confermato» e «Recesso registrato» in M5, N e O2 (pratica «Recesso · conguaglio da emettere»); il delegato
+    amministrativo li invia per approvazione e li firma il legale rappresentante. In M5 il selettore dimostrativo
+    «Contratto in corso / Recesso registrato / Cessato» mostra anche il contratto cessato.
     `dtp-subentro.js` tiene il cambio del legale rappresentante del cliente di esempio (invito da U-02, richiesta in V-03,
     esiti e approvazione in O2-07) in `localStorage` `dtp-demo-subentro`.
     `dtp-deleghe.js` tiene i delegati del cliente di esempio, più di uno per tipo (nomine, inviti in attesa, reinvio e annullamento
@@ -93,7 +99,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
-    soglie di M1-07, visita guidata della homepage e catalogo dei sei servizi.
+    soglie di M1-07, visita guidata della homepage, catalogo dei sei servizi, rinnovo con due opzioni e recesso guidato di M5.
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
 - `.github/workflows/pages.yml` — pubblicazione su GitHub Pages.
@@ -186,7 +192,10 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   generato dalla piattaforma (firma simulata e verificata in automatico); quando nomina un delegato il firmatario è `[DA DEFINIRE]`.
   La delega si attiva quando il delegato accetta l'atto e il legale rappresentante ne riceve notifica in N.
 - Il rinnovo non è tacito ed è manuale, con avvisi e solleciti di scadenza: alla scadenza senza rinnovo il servizio è
-  disabilitato e i dati sono conservati per 90 giorni (valore d'esempio), poi cancellati.
+  disabilitato e i dati sono conservati per 90 giorni (valore d'esempio), poi cancellati. Si rinnova alle stesse condizioni o
+  cambiando offerta; recesso con preavviso `[DA DEFINIRE]`, data di efficacia, obblighi residui e comunicazione firmata.
+  Rinnovo e recesso li avvia e li firma il legale rappresentante, dopo la verifica simulata dei poteri di rappresentanza;
+  il delegato amministrativo li invia per approvazione.
 - Pagamenti: nessun addebito automatico; ogni fattura si paga con «Paga ora» o con bonifico; l'approvazione della fattura
   è una presa visione che non blocca il pagamento. A fattura scaduta la DTP invia al cliente solleciti a 7, 15 e 30 giorni
   e ne informa commerciale e controllo di gestione; a 45 giorni il tenant è sospeso fino al pagamento (valori d'esempio).

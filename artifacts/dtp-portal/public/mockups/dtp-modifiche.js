@@ -3,6 +3,9 @@
    -> firma dell'atto da parte del delegato amministrativo -> verifica automatica della firma -> modifica attiva.
    Postel non controfirma: la verifica è automatica e viene registrata, senza azioni in console.
    Il legale rappresentante può avviare e firmare direttamente: la sua modifica è subito verificata e attiva.
+   Rinnovo e recesso (M5) usano lo stesso archivio: li avvia e li firma il legale rappresentante, dopo la verifica
+   simulata dei poteri di rappresentanza; il delegato amministrativo li invia per approvazione e, dopo l'approvazione,
+   li firma il legale rappresentante. Esiti: «Rinnovo confermato» e «Recesso registrato».
    Dati dimostrativi salvati in localStorage "dtp-demo-modifiche" di questo browser, così il percorso prosegue
    cambiando utenza demo. Se il browser non consente di salvare, lo stato vive solo nella pagina aperta. */
 (function (root) {
@@ -22,6 +25,27 @@
     done: { label: 'Firmata e attiva', postel: 'Attivata', bg: '#E3F3EA', fg: '#1A6B4A' }
   };
   var PENDING = ['approval', 'sign'];
+  /* Rinnovo e recesso: firmati sempre dal legale rappresentante, con stati propri dopo l'approvazione e la firma. */
+  var LR_SIGN = ['rinnovo', 'recesso'];
+  var KIND_STATES = {
+    rinnovo: {
+      sign: { label: 'Approvato, in firma del LR', postel: 'Rinnovo approvato, in firma del LR del cliente', bg: '#E5EFFF', fg: '#0047BB' },
+      done: { label: 'Rinnovo confermato', postel: 'Rinnovo confermato · decisione comunicata al commerciale', bg: '#E3F3EA', fg: '#1A6B4A' }
+    },
+    recesso: {
+      sign: { label: 'Approvato, in firma del LR', postel: 'Recesso approvato, in firma del LR del cliente', bg: '#E5EFFF', fg: '#0047BB' },
+      /* Stato già presente nelle pratiche di O2-07. */
+      done: { label: 'Recesso registrato', postel: 'Recesso · conguaglio da emettere', bg: '#EAEFF5', fg: '#3A424C' }
+    }
+  };
+  function stateOf(r) { var k = r && KIND_STATES[r.kind]; return (k && k[r.state]) || STATES[r && r.state] || STATES.approval; }
+  /* Nome della richiesta nei testi: "la modifica", "il rinnovo", "il recesso". */
+  var NOUN = { rinnovo: 'il rinnovo', recesso: 'il recesso' };
+  function noun(r) { return NOUN[r.kind] || 'la modifica'; }
+  /* Valori d'esempio del recesso e del rinnovo del cliente di esempio (contratto in corso dal 1 mar 2026 al 28 feb 2027).
+     Il preavviso è da definire: la data di efficacia proposta è un valore d'esempio. */
+  var RECESSO = { preavviso: '[DA DEFINIRE]', efficacia: '31 gen 2027', cancellazione: '1 mag 2027', conguaglio: 480 };
+  var RINNOVO = { dal: '1 mar 2027', al: '29 feb 2028', durata: '12 mesi' };
 
   function at(daysAgo, h, m) {
     var d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(h, m, 0, 0); return d.getTime();
@@ -94,7 +118,11 @@
     var all = load().slice(), now = Date.now();
     var r = { id: nextId(all), kind: o.kind ? String(o.kind) : 'offerta', what: String(o.what), detail: String(o.detail || ''), amount: typeof o.amount === 'number' ? o.amount : null,
       by: o.role, created: now, state: 'approval', approval: null, signed: null, verified: null };
-    if (o.role === 'lr') { r.state = 'done'; r.signed = { by: 'lr', at: now }; r.verified = { at: now }; }
+    if (o.data && typeof o.data === 'object') r.data = JSON.parse(JSON.stringify(o.data));
+    if (o.role === 'lr') {
+      r.state = 'done'; r.signed = { by: 'lr', at: now }; r.verified = { at: now };
+      if (LR_SIGN.indexOf(r.kind) >= 0) r.powers = { at: now };
+    }
     all.push(r); save(all);
     return copy(r);
   }
@@ -113,24 +141,37 @@
     if (!why) return null;
     return change(id, 'approval', function (r) { r.approval = { outcome: 'rejected', by: 'lr', at: Date.now(), reason: why }; r.state = 'rejected'; });
   }
-  /* Firma dell'atto di modifica da parte del delegato amministrativo, dopo l'approvazione. La piattaforma verifica
-     subito la firma in modo automatico e la modifica diventa attiva. */
-  function sign(id) {
+  /* Firmatario dopo l'approvazione: il delegato amministrativo per le modifiche dell'offerta, il legale rappresentante
+     per rinnovo e recesso. */
+  function signer(r) { return r && LR_SIGN.indexOf(r.kind) >= 0 ? 'lr' : 'amm'; }
+  /* Firma dopo l'approvazione. La piattaforma verifica subito la firma in modo automatico e la richiesta diventa
+     attiva; per rinnovo e recesso registra anche la verifica simulata dei poteri di rappresentanza.
+     role, se indicato, deve essere il firmatario previsto. */
+  function sign(id, role) {
     var cur = find(load(), id);
-    if (cur && LR_ONLY.indexOf(cur.kind) >= 0) return null;
-    return change(id, 'sign', function (r) { var now = Date.now(); r.signed = { by: 'amm', at: now }; r.verified = { at: now }; r.state = 'done'; });
+    if (!cur || LR_ONLY.indexOf(cur.kind) >= 0) return null;
+    var by = signer(cur);
+    if (role && role !== by) return null;
+    return change(id, 'sign', function (r) {
+      var now = Date.now(); r.signed = { by: by, at: now }; r.verified = { at: now }; r.state = 'done';
+      if (by === 'lr') r.powers = { at: now };
+    });
   }
+  /* Ultima richiesta di un tipo (rinnovo, recesso), esclusi i rifiuti. */
+  function latest(kind) { return list().filter(function (r) { return r.kind === kind && r.state !== 'rejected'; })[0] || null; }
   function reset() { memory = null; var s = storage(); if (s) { try { s.removeItem(KEY); } catch (e) {} } return list(); }
 
   /* Registro: avvio, approvazione o rifiuto, firma e verifica automatica, dal più recente. */
   function events() {
     var out = [];
     load().forEach(function (r) {
-      out.push({ ts: r.created, by: r.by, kind: 'avvio', id: r.id, text: (r.by === 'lr' ? 'ha avviato e firmato la modifica ' : 'ha avviato la modifica ') + r.id + ': ' + r.what + (r.state === 'approval' ? ' (in approvazione del legale rappresentante)' : '') });
+      var nn = noun(r), nm = nn.replace(/^(la|il) /, ''), del = r.kind === 'rinnovo' || r.kind === 'recesso' ? 'del ' + nm : 'della ' + nm;
+      var outcome = { rinnovo: 'rinnovo confermato', recesso: 'recesso registrato' }[r.kind] || 'modifica attiva';
+      out.push({ ts: r.created, by: r.by, kind: 'avvio', id: r.id, text: (r.by === 'lr' ? 'ha avviato e firmato ' : 'ha avviato ') + nn + ' ' + r.id + ': ' + r.what + (r.state === 'approval' ? ' (in approvazione del legale rappresentante)' : '') });
       if (r.approval) out.push({ ts: r.approval.at, by: 'lr', kind: r.approval.outcome === 'approved' ? 'approvazione' : 'rifiuto', id: r.id,
-        text: (r.approval.outcome === 'approved' ? 'ha approvato la modifica ' : 'ha rifiutato la modifica ') + r.id + ': ' + r.what + (r.approval.reason ? ' · motivazione: ' + r.approval.reason : '') + ' · evidenza conservata' });
-      if (r.signed && r.by !== 'lr') out.push({ ts: r.signed.at, by: r.signed.by, kind: 'firma', id: r.id, text: 'ha firmato l’atto di modifica ' + r.id + ': ' + r.what });
-      if (r.verified) out.push({ ts: r.verified.at, by: 'sistema', kind: 'verifica', id: r.id, text: 'ha verificato in automatico la firma della modifica ' + r.id + ': esito positivo, modifica attiva' });
+        text: (r.approval.outcome === 'approved' ? 'ha approvato ' : 'ha rifiutato ') + nn + ' ' + r.id + ': ' + r.what + (r.approval.reason ? ' · motivazione: ' + r.approval.reason : '') + ' · evidenza conservata' });
+      if (r.signed && r.by !== 'lr') out.push({ ts: r.signed.at, by: r.signed.by, kind: 'firma', id: r.id, text: ({ rinnovo: 'ha firmato l’atto di rinnovo ', recesso: 'ha firmato la comunicazione di recesso ' }[r.kind] || 'ha firmato l’atto di modifica ') + r.id + ': ' + r.what });
+      if (r.verified) out.push({ ts: r.verified.at, by: 'sistema', kind: 'verifica', id: r.id, text: 'ha verificato in automatico la firma ' + del + ' ' + r.id + ': esito positivo, ' + outcome });
     });
     /* A parità di orario la verifica automatica segue la firma (e l'avvio diretto del legale rappresentante). */
     var ORDER = { avvio: 0, approvazione: 1, rifiuto: 1, firma: 2, verifica: 3 };
@@ -159,8 +200,9 @@
   }
 
   root.DTPModifiche = {
-    KEY: KEY, PEOPLE: PEOPLE, STATES: STATES, PENDING: PENDING, LR_ONLY: LR_ONLY,
+    KEY: KEY, PEOPLE: PEOPLE, STATES: STATES, PENDING: PENDING, LR_ONLY: LR_ONLY, LR_SIGN: LR_SIGN, RECESSO: RECESSO, RINNOVO: RINNOVO,
     canStart: canStart, list: list, get: get, pending: pending, create: create, approve: approve, reject: reject, sign: sign,
+    signer: signer, stateOf: stateOf, noun: noun, latest: latest,
     reset: reset, events: events, approvalText: approvalText, full: full, when: when
   };
 })(typeof window !== 'undefined' ? window : globalThis);

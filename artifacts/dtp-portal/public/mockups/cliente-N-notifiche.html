@@ -281,19 +281,30 @@ class Component extends DCLogic {
        automatica della firma (ultimi 7 giorni) per entrambi. Postel non controfirma. */
     var MOD = window.DTPModifiche, LR = MOD.PEOPLE.lr.name;
     var modN = [], recent = Date.now() - 7 * 24 * 3600 * 1000;
+    /* Rinnovo e recesso (M5): titoli propri; dopo l'approvazione firma il legale rappresentante. */
+    var KN = { rinnovo: 'Rinnovo del contratto', recesso: 'Recesso dal contratto' };
     MOD.list().forEach(function (r) {
-      var href = 'cliente-M5-contratto.html#richiesta-' + r.id;
+      var href = 'cliente-M5-contratto.html#richiesta-' + r.id, kn = KN[r.kind];
       if (r.state === 'approval') {
-        modN.push([r.created, ['contratto', 'Modifica dell’offerta da approvare', MOD.PEOPLE[r.by].name + ' ha avviato ' + r.id + ': ' + r.what + '. Approva o rifiuta con motivazione.', MOD.when(r.created), 'e-mail, in-app', href, 'Apri la richiesta', true, ['lr']]]);
-        if (r.by === 'amm') modN.push([r.created, ['contratto', 'Modifica dell’offerta inviata per approvazione', 'La tua richiesta ' + r.id + ' è in approvazione di ' + LR + '.', MOD.when(r.created), 'in-app', href, 'Apri la richiesta', true, ['amm']]]);
+        modN.push([r.created, ['contratto', kn ? kn + ' da approvare' : 'Modifica dell’offerta da approvare', MOD.PEOPLE[r.by].name + ' ha avviato ' + r.id + ': ' + r.what + '. Approva o rifiuta con motivazione.', MOD.when(r.created), 'e-mail, in-app', href, 'Apri la richiesta', true, ['lr']]]);
+        if (r.by === 'amm') modN.push([r.created, ['contratto', kn ? kn + ': richiesta inviata per approvazione' : 'Modifica dell’offerta inviata per approvazione', 'La tua richiesta ' + r.id + ' è in approvazione di ' + LR + '.', MOD.when(r.created), 'in-app', href, 'Apri la richiesta', true, ['amm']]]);
       }
       if (r.approval && r.by === 'amm' && (r.state === 'sign' || r.state === 'rejected')) {
         var ok = r.approval.outcome === 'approved';
+        var okText = kn ? '. Approvata da ' + LR + ', che firma ' + (r.kind === 'recesso' ? 'la comunicazione di recesso.' : 'la nuova accettazione.') : '. Approvata da ' + LR + ': ora puoi firmare l’atto di modifica.';
         modN.push([r.approval.at, ['contratto', 'Esito dell’approvazione: ' + r.id + (ok ? ' approvata' : ' rifiutata'),
-          r.what + (ok ? '. Approvata da ' + LR + ': ora puoi firmare l’atto di modifica.' : '. Rifiutata da ' + LR + ' · motivazione: ' + r.approval.reason + '.'),
-          MOD.when(r.approval.at), 'e-mail, in-app', href, ok ? 'Firma l’atto' : 'Apri la richiesta', true, ['amm']]]);
+          r.what + (ok ? okText : '. Rifiutata da ' + LR + ' · motivazione: ' + r.approval.reason + '.'),
+          MOD.when(r.approval.at), 'e-mail, in-app', href, ok && !kn ? 'Firma l’atto' : 'Apri la richiesta', true, ['amm']]]);
       }
-      if (r.state === 'done' && r.verified && r.verified.at > recent) {
+      if (r.state === 'done' && r.verified && r.kind === 'recesso') {
+        modN.push([r.verified.at, ['contratto', 'Recesso registrato · efficace dal ' + MOD.RECESSO.efficacia,
+          'Comunicazione di recesso ' + r.id + ' firmata da ' + LR + ' e verificata in automatico. Alla data di efficacia servizi, utenze e tenant vengono disattivati; i dati restano conservati per 90 giorni (valore d’esempio), poi vengono cancellati.',
+          MOD.when(r.verified.at), 'e-mail, PEC, in-app', 'cliente-M5-contratto.html#recesso', 'Apri il contratto', true, ['lr', 'amm']]]);
+      } else if (r.state === 'done' && r.verified && r.kind === 'rinnovo' && r.verified.at > recent) {
+        modN.push([r.verified.at, ['contratto', 'Rinnovo confermato: ' + r.id,
+          r.what + '. Nuovo periodo dal ' + MOD.RINNOVO.dal + ' al ' + MOD.RINNOVO.al + ': i consumi si azzerano e durata, fatturazione, quantità e soglie sono aggiornate. La decisione è comunicata al commerciale.',
+          MOD.when(r.verified.at), 'e-mail, in-app', href, 'Apri la richiesta', true, ['lr', 'amm']]]);
+      } else if (r.state === 'done' && r.verified && r.verified.at > recent) {
         modN.push([r.verified.at, ['contratto', 'Modifica dell’offerta attiva: ' + r.id,
           r.what + '. Firma dell’atto verificata in automatico con esito positivo: la modifica è attiva.',
           MOD.when(r.verified.at), 'e-mail, in-app', href, 'Apri la richiesta', true, ['lr', 'amm']]]);
