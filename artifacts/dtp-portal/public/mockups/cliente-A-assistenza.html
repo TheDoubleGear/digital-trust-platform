@@ -293,7 +293,7 @@ class Component extends DCLogic {
     var base = [
       ['TCK-20418', 'Documento non generato', 'Davide Sala', 'Transazione TRX-7F3A-…-0039', 'Specialisti Postel (L2)', 'work', 'oggi 11:20 · passata agli specialisti', ['lr', 'op']],
       ['TCK-20391', 'Webhook non consegnati verso il nostro endpoint', 'Andrea Colombo', 'Servizio Fatturazione elettronica', 'Supporto Postel', 'wait', 'ieri 17:45 · richiesti i log dell\'endpoint', ['lr', 'tec']],
-      ['TCK-20355', 'Overage di settembre: chiarimento', 'Giulia Marchetti', 'Fattura FT-2026-09044', 'Supporto Postel', 'closed', '2 ott · risolta con nota di dettaglio', ['lr', 'amm']],
+      ['TCK-20355', 'Componente variabile del 3° trimestre: chiarimento', 'Giulia Marchetti', 'Fattura FT-2026-09044', 'Supporto Postel', 'closed', '2 ott · risolta con nota di dettaglio', ['lr', 'amm']],
       ['TCK-20302', 'Il delegato non ha ricevuto l\'invito', 'Paolo Ferretti', 'Delega operativa', 'Supporto Postel', 'closed', '12 set · invito inviato di nuovo', ['lr']]
     ];
     var tickets = sent.map(function (t, i) { return ['TCK-' + (20430 + i), DR[t][0], WHO[P].name, t === 'Integrazione tecnica' ? 'Servizio Fatturazione elettronica' : 'Transazione TRX-7F3A-…-0042', 'Supporto Postel', 'open', 'adesso · presa in carico entro 4 ore lavorative', [P, 'lr']]; }).reverse().concat(base)

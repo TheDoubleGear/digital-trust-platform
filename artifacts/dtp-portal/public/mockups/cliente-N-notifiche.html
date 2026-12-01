@@ -318,13 +318,13 @@ class Component extends DCLogic {
       }
     });
     modN = modN.sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; });
-    /* Solleciti di pagamento e sospensione del tenant (dtp-pagamenti.js), secondo lo stato dimostrativo dei pagamenti:
+    /* Fattura scaduta, con solleciti e sospensione del tenant (dtp-pagamenti.js), secondo lo stato dimostrativo dei pagamenti:
        al legale rappresentante e al delegato amministrativo; la DTP ne informa anche commerciale e controllo di gestione. */
     var PG = window.DTPPagamenti, ps = PG.effectiveState(), pn = PG.notice(ps, {});
     if (pn && ps !== 'scadenza') {
       var pst = PG.STATES.filter(function (x) { return x.key === ps; })[0];
-      modN.unshift(['fattura', ps === 'sospeso' ? 'Tenant sospeso per mancato pagamento' : 'Sollecito di pagamento · ' + pst.label + ' · ' + PG.INVOICE.num,
-        pn.text + ' Ne abbiamo informato anche il commerciale e il controllo di gestione di Postel.', pst.date, 'e-mail, PEC, in-app', 'cliente-M4-fatture.html', 'Paga la fattura', true, ['lr', 'amm']]);
+      modN.unshift(['fattura', 'Fattura scaduta · ' + PG.INVOICE.num,
+        pn.text.replace(' Abbiamo informato anche il tuo referente commerciale.', '') + ' Ne abbiamo informato anche il commerciale e il controllo di gestione di Postel.', pst.date, 'e-mail, PEC, in-app', 'cliente-M4-fatture.html', 'Paga la fattura', true, ['lr', 'amm']]);
     }
     /* Deleghe attivate dopo l'accettazione dell'atto da parte del delegato (dtp-deleghe.js): notifica al legale rappresentante. */
     var DLG = window.DTPDeleghe;

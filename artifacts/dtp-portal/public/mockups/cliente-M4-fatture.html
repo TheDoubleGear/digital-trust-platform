@@ -378,10 +378,7 @@ class Component extends DCLogic {
     var REM = {
       regola: paid ? 'Nessun sollecito: tutte le fatture emesse risultano pagate.' : 'Nessun sollecito aperto.',
       scadenza: 'Nessun sollecito aperto. La fattura ' + INV.num + ' scade il ' + INV.dueShort + '.',
-      s1: '1° sollecito inviato per la fattura ' + INV.num + ', scaduta da 7 giorni (valore d\'esempio).',
-      s2: '2° sollecito inviato per la fattura ' + INV.num + ', scaduta da 15 giorni (valore d\'esempio).',
-      s3: '3° sollecito inviato per la fattura ' + INV.num + ': sospensione dei servizi dal ' + PG.SUSPEND_DATE + ' senza pagamento.',
-      sospeso: 'Tenant sospeso dal ' + PG.SUSPEND_DATE + ' fino al pagamento della fattura ' + INV.num + '.'
+      scaduto: 'Fattura ' + INV.num + ' scaduta da ' + PG.STATES[2].days + ' giorni (valore d\'esempio). ' + PG.remindersText() + ' Senza pagamento il tenant è sospeso dal ' + PG.SUSPEND_DATE + '.'
     };
     var n = function (x) { return x ? x.toLocaleString('it-IT') : '—'; };
     var eur = function (x) { return x ? '€ ' + x.toLocaleString('it-IT') : '—'; };

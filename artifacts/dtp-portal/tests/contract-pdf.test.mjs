@@ -15,12 +15,12 @@ const data = {
 };
 // Account simulato del sistema di accesso di Postel (V-06), come lo salva «Accedi»: senza password.
 const ACCOUNT = {
-  origine: 'accesso', email: 'mario.rossi@example.com', nome: 'Mario', cognome: 'Rossi', cf: 'RSSMRA80A01H501U', tel: '+390000000000',
+  origine: 'accesso', email: 'mario.rossi@example.com', nome: 'Mario', cognome: 'Rossi', cf: 'RSSMRA80A01H501U', tel: '+39 347 812 4590',
   azienda: { ragione: 'Azienda Demo S.r.l.', piva: '12345678901' },
 };
 // opts.role simula la sessione demo (es. 'com' per la modalità assistita), opts.query la query string,
 // opts.storage riprende il localStorage di un'altra scheda (i codici), opts.session il sessionStorage
-// (bozza e account); opts.account: false per partire senza account Postel.
+// (bozza e account); opts.account: false per partire senza account MyPoste Business.
 function setup(opts = {}) {
   const dom = new JSDOM(readFileSync(new URL('vetrina-V02-contratto.html', mockups), 'utf8'), {
     runScripts: 'outside-only', url: 'https://example.test/mockups/vetrina-V02-contratto.html' + (opts.query || ''),
@@ -42,7 +42,7 @@ function setup(opts = {}) {
     if (file === 'dtp-catalogo.js') for (const [id, d] of Object.entries(opts.deps || {})) w.DTP.byId(id).deps = d;
   }
   const $ = selector => w.document.querySelector(selector);
-  // Passo 1: un clic su "+" per ogni indice, poi «Acquista»; con l'account Postel si prosegue ai dati (passo 3).
+  // Passo 1: un clic su "+" per ogni indice, poi «Acquista»; con l'account MyPoste Business si prosegue ai dati (passo 3).
   function configure(indexes, { toData = true } = {}) {
     for (const i of indexes) $(`[data-act="inc"][data-i="${i}"]`).click();
     $('#confirm').click();
@@ -99,13 +99,18 @@ test('price calculation returns variable component, activation fee, periodic fee
     const D = w.DTP;
     assert.equal(D.bundles, undefined);
     assert.equal(D.ENT_DISC, undefined);
-    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.id))), ['doc', 'firma', 'fat', 'not', 'cons', 'pix'], 'i sei servizi in perimetro');
-    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.img))), ['doc', 'firma', 'fat', 'not', 'cons', 'pix'].map(id => 'img/servizi/' + id + '.svg'));
+    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.id))), ['doc', 'firma', 'fat', 'not', 'cons'], 'i cinque servizi in perimetro');
+    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.img))), ['doc', 'firma', 'fat', 'not', 'cons'].map(id => 'img/servizi/' + id + '.svg'));
     for (const s of D.services) assert.ok(existsSync(new URL(s.img, mockups)), s.img);
-    assert.equal(D.byId('pix').measure, '[DA DEFINIRE]');
+    assert.equal(D.byId('pix'), null, 'l’assistenza (PIX) non è un servizio venduto');
+    assert.ok(!D.families.includes('Assistenza'));
+    assert.equal(D.unit2(0.2), '0,20');
+    assert.equal(D.unit2(0.05), '0,05');
+    assert.equal(D.unit2(0.02), '0,02');
+    assert.equal(D.unit3, undefined, 'nessun prezzo unitario a tre decimali');
     assert.ok(D.services.every(s => s.deps.length === 0), 'dipendenze [DA DEFINIRE]: nessuna per ora');
     for (const old of ['cert', 'app', 'fp', 'fun', 'pro', 'ver', 'con']) assert.equal(D.byId(old), null, old);
-    assert.deepEqual(readdirSync(new URL('img/servizi/', mockups)).sort(), ['cons.svg', 'doc.svg', 'fat.svg', 'firma.svg', 'not.svg', 'pix.svg'], 'immagini dei servizi usciti eliminate');
+    assert.deepEqual(readdirSync(new URL('img/servizi/', mockups)).sort(), ['cons.svg', 'doc.svg', 'fat.svg', 'firma.svg', 'not.svg'], 'immagini dei servizi usciti eliminate');
     const p = D.price({ firma: 1000, not: 20000 });
     assert.equal(p.variabile, 1000 * 0.3 + 20000 * 0.05);
     assert.equal(p.fee, D.feeAttivazione);
@@ -134,7 +139,7 @@ test('direct PDF download lists only configured services, the three components, 
     assert.equal($('#pw'), null, 'nessuna password nel percorso');
     assert.match($('#dl').textContent, /PDF/);
     $('#dl').click();
-    assert.match(downloads[0].filename, /^bozza-contratto-DTP-BOZZA-\d+\.pdf$/);
+    assert.match(downloads[0].filename, /^contratto-DTP-\d{6}\.pdf$/);
     assert.equal($('#file').disabled, false);
     const text = await extract(downloads[0].blob, 'full-cart');
     for (const value of Object.values(data)) assert.ok(text.includes(value), value);
@@ -166,7 +171,8 @@ test('direct PDF download lists only configured services, the three components, 
     const pages = text.split('\f').filter(p => p.trim());
     assert.ok(pages.length >= 2);
     pages.forEach((p, i) => {
-      assert.ok(p.includes('BOZZA DIMOSTRATIVA'));
+      assert.ok(p.includes('DIGITAL TRUST PLATFORM · PROTOTIPO DIMOSTRATIVO'));
+      assert.ok(!/BOZZA|bozza/.test(p), 'nessuna «bozza» nel PDF');
       assert.ok(p.includes(`Pagina ${i + 1} di ${pages.length}`));
     });
     $('#dl').click();
@@ -266,7 +272,7 @@ test('senza dipendenze nel catalogo reale non compare alcun testo di dipendenza 
   try {
     $('#select-all').click();
     assert.doesNotMatch($('#cat').textContent, /richiede|Aggiunto|Necessario per/);
-    assert.equal(w.document.querySelectorAll('#cat h2').length, 5, 'i sei servizi raggruppati nelle cinque famiglie');
+    assert.equal(w.document.querySelectorAll('#cat h2').length, 4, 'i cinque servizi raggruppati nelle quattro famiglie');
   } finally { dom.window.close(); }
 });
 test('configuration code saves the current cart and restores it later', () => {
@@ -281,7 +287,7 @@ test('configuration code saves the current cart and restores it later', () => {
     assert.match(code, /^DTP-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
     assert.match($('#code-out').textContent, /Validità del codice: \[DA DEFINIRE\]/);
     assert.ok(JSON.parse(w.localStorage.getItem('dtp-demo-config-codes'))[code]);
-    $('[data-act="inc"][data-i="5"]').click();
+    $('[data-act="inc"][data-i="4"]').click();
     assert.match($('#code-out').textContent, /La configurazione è cambiata/);
     $('#code-in').value = 'DTP-ZZZZ-ZZZZ';
     $('#code-apply').click();
@@ -378,7 +384,7 @@ test('signed contract accepts PDF and P7M, requires the legal representative dec
       const items = [...$('#contract').querySelectorAll('.verif li')].map(li => li.querySelector('strong').textContent);
       assert.deepEqual(items, ['Firma digitale valida', 'Firmatario corrispondente al legale rappresentante indicato', registro === 'si' ? 'Poteri di rappresentanza' : 'Corrispondenza tra codice fiscale del titolare e partita IVA']);
       assert.equal($('#contract').querySelectorAll('.verif li.ok').length, 3);
-      assert.match($('#s3').textContent, /non richiedono la controfirma di Postel/);
+      assert.doesNotMatch($('#s3').textContent, /controfirma/);
       assert.equal($('[data-step="1"]').disabled, true, 'dopo l\'invio non si torna alla configurazione');
       $('#to-pay').click();
       assert.equal($('#spay').hidden, false);
@@ -423,7 +429,7 @@ test('extremely long fields paginate without dropping the final content', async 
   try {
     const blob = w.DTPContractPDF({
       data: { ...data, sede: ('Indirizzo molto lungo '.repeat(1200)) + 'FINE INDIRIZZO' },
-      contract: { id: 'DTP-BOZZA-TEST', date: new Date('2026-11-16') },
+      contract: { id: 'DTP-123456', date: new Date('2026-11-16') },
       config: { firma: 4115.2 },
     });
     const text = await extract(blob, 'long-fields');
@@ -624,8 +630,8 @@ test('da V-04, ?servizio=<id> apre la configurazione con il servizio alla quanti
   try {
     const D = t.w.DTP, doc = D.byId('doc'), cons = D.byId('cons');
     assert.deepEqual(qty(t.$), {
-      [doc.name]: D.num(doc.step) + ' unità × ' + D.unit3(doc.unit) + ' €',
-      [cons.name]: D.num(cons.step) + ' unità × ' + D.unit3(cons.unit) + ' €',
+      [doc.name]: D.num(doc.step) + ' unità × ' + D.unit2(doc.unit) + ' €',
+      [cons.name]: D.num(cons.step) + ' unità × ' + D.unit2(cons.unit) + ' €',
     });
     assert.match(t.$('#cat').textContent, /Aggiunto Conservazione a norma: è necessario per Document Composition/);
     assert.equal(t.$('[data-rm="cons"]'), null, 'il servizio richiesto non si toglie');
@@ -697,7 +703,7 @@ test('riepilogo «Il tuo ordine»: nel passo 1 codice, «Acquista» e «Genera c
     }
     // Il ripristino dal riepilogo funziona come prima.
     const code = $('#code-value').textContent;
-    $('[data-act="inc"][data-i="5"]').click();
+    $('[data-act="inc"][data-i="4"]').click();
     $('#code-in').value = code;
     $('#code-apply').click();
     assert.match($('#cat').textContent, new RegExp('Configurazione ripristinata dal codice ' + code));
@@ -785,7 +791,7 @@ test('accesso simulato (V-06): «Accedi» e «Registrati» tornano a V-02 con ca
     a.$('#coupon-apply').click();
     a.$('#confirm').click();
     assert.equal(a.$('#sacc').hidden, false);
-    assert.match(a.$('#sacc').textContent, /Hai già un account Postel.*Non hai ancora un account/);
+    assert.match(a.$('#sacc').textContent, /Hai già un account MyPoste Business.*Non hai ancora un account/);
     assert.equal(a.$('#acc-login').getAttribute('href'), 'vetrina-V06-accesso-postel.html');
     assert.equal(a.$('#acc-register').getAttribute('href'), 'vetrina-V06-accesso-postel.html#registrati');
     assert.match(a.$('#sacc').textContent, /Non sono richiesti SPID né CIE/);
@@ -835,7 +841,7 @@ test('accesso simulato (V-06): «Accedi» e «Registrati» tornano a V-02 con ca
   const r = external('vetrina-V06-accesso-postel.html', session, '#registrati');
   try {
     assert.equal(r.$('#pan-r').hidden, false);
-    assert.equal(r.$('#pa-t').textContent, 'Crea il tuo account Postel');
+    assert.equal(r.$('#pa-t').textContent, 'Crea il tuo account MyPoste Business');
     assert.match(r.$('#pan-r').textContent, /\[TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL\]/);
     r.submit('#pan-r');
     assert.equal(r.$('#r-errsum').hidden, false);
@@ -873,7 +879,7 @@ test('pagamento: «Paga ora» passa dal sistema di pagamento simulato (V-07) e t
     assert.equal(f.imponibile, x.totale.netto);
     assert.equal(f.iva, Math.round(x.totale.netto * 22) / 100);
     const recap = a.$('[data-testid="recap-fattura"]').textContent;
-    for (const t of ['Prima fattura · FT-BOZZA-0001', 'Componente variabile (1 servizio)', 'Fee di attivazione', 'Canone mensile del tenant', 'Imponibile', 'IVA 22%', 'Totale da pagare', D.eur(f.totale), 'Composizione della prima fattura: [DA DEFINIRE]']) assert.ok(recap.includes(t), t);
+    for (const t of ['Prima fattura · FT-0001', 'Componente variabile (1 servizio)', 'Fee di attivazione', 'Canone mensile del tenant', 'Imponibile', 'IVA 22%', 'Totale da pagare', D.eur(f.totale), 'Composizione della prima fattura: [DA DEFINIRE]']) assert.ok(recap.includes(t), t);
     assert.match(a.$('#spay').textContent, /Verifiche superate/);
     assert.deepEqual([...a.w.document.querySelectorAll('#spay .choice b')].map(b => b.textContent), ['Paga ora', 'Paga dopo, con bonifico']);
     assert.equal(a.$('#pay-now').getAttribute('href'), 'vetrina-V07-pagamento-postel.html');
@@ -883,8 +889,8 @@ test('pagamento: «Paga ora» passa dal sistema di pagamento simulato (V-07) e t
 
   const p = external('vetrina-V07-pagamento-postel.html', session);
   try {
-    assert.equal(p.$('#px-causale').textContent, 'DTP ' + f.ref);
-    assert.equal(p.$('#px-invoice').textContent, 'FT-BOZZA-0001');
+    assert.equal(p.$('#px-causale').textContent, 'DTP ' + f.ref + ' FT-0001', 'stessa causale di V-02');
+    assert.equal(p.$('#px-invoice').textContent, 'FT-0001');
     assert.ok(p.$('#p-submit').textContent.startsWith('Paga '));
     p.$('#p-card').value = '1234';
     p.submit('#px-form');
@@ -904,7 +910,7 @@ test('pagamento: «Paga ora» passa dal sistema di pagamento simulato (V-07) e t
     assert.equal(b.$('#done').hidden, false);
     const done = b.$('#done').textContent;
     assert.match(done, /Pagamento ricevuto/);
-    for (const t of ['Richiesta inviata e verifiche superate', 'E-mail con l’esito e la prima fattura', 'Pagamento ricevuto', 'E-mail di conferma con contratto e attivazione dell’area clienti', 'Primo accesso', 'credenziali del tuo account Postel', 'direttamente nella homepage']) assert.ok(done.includes(t), t);
+    for (const t of ['Richiesta inviata e verifiche superate', 'E-mail con l’esito e la prima fattura', 'Pagamento ricevuto', 'E-mail di conferma con contratto e attivazione dell’area clienti', 'Primo accesso', 'credenziali del tuo account MyPoste Business', 'direttamente nella homepage']) assert.ok(done.includes(t), t);
     assert.doesNotMatch(done, /fuori dalla piattaforma|password scelta/);
     assert.ok(b.$('[role="dialog"]'), 'dialogo di conferma');
     assert.match(b.$('#dlg-root').textContent, /abbiamo ricevuto il pagamento/);
@@ -923,7 +929,7 @@ test('pagamento: «Paga dopo» mostra IBAN, causale, importo e termine di 60 gio
     t.$('#pay-later').click();
     const f = t.draft().invoice, iban = t.$('[data-testid="iban"]');
     assert.equal(t.$('#iban-v').textContent, '[IBAN POSTEL]');
-    assert.equal(t.$('#causale-v').textContent, 'DTP ' + f.ref + ' FT-BOZZA-0001');
+    assert.equal(t.$('#causale-v').textContent, 'DTP ' + f.ref + ' FT-0001');
     assert.equal(t.$('#importo-v').textContent, t.w.DTP.eur(f.totale));
     assert.match(iban.textContent, /Beneficiario\s*Postel/);
     assert.equal(iban.querySelectorAll('button').length, 3, '«Copia» per IBAN, causale e importo');

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-labelledby="t">
-<title id="t">Assistenza e gestione delle richieste</title>
-<defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0B2A5B" flood-opacity=".16"/></filter></defs>
-<rect width="240" height="140" fill="#F2F7FF"/>
-<circle cx="120" cy="74" r="58" fill="#E1ECFF"/>
-<g fill="#9DBDF2" opacity=".45"><circle cx="26" cy="24" r="2"/><circle cx="38" cy="24" r="2"/><circle cx="50" cy="24" r="2"/><circle cx="26" cy="36" r="2"/><circle cx="38" cy="36" r="2"/><circle cx="50" cy="36" r="2"/><circle cx="190" cy="108" r="2"/><circle cx="202" cy="108" r="2"/><circle cx="214" cy="108" r="2"/><circle cx="190" cy="120" r="2"/><circle cx="202" cy="120" r="2"/><circle cx="214" cy="120" r="2"/></g>
-<g filter="url(#s)"><rect x="104" y="30" width="96" height="78" rx="8" fill="#FFFFFF"/><rect x="104" y="30" width="96" height="16" rx="8" fill="#0047BB"/><rect x="104" y="40" width="96" height="6" fill="#0047BB"/><circle cx="116" cy="62" r="5" fill="#2E8B62"/><rect x="126" y="59" width="52" height="5" rx="2.5" fill="#C9D6EC"/><circle cx="116" cy="78" r="5" fill="#EEDC00"/><rect x="126" y="75" width="44" height="5" rx="2.5" fill="#C9D6EC"/><circle cx="116" cy="94" r="5" fill="#9DBDF2"/><rect x="126" y="91" width="48" height="5" rx="2.5" fill="#C9D6EC"/></g>
-<g filter="url(#s)"><circle cx="70" cy="70" r="30" fill="#EEDC00"/><path d="M54 74v-6a16 16 0 0 1 32 0v6" fill="none" stroke="#0B2A5B" stroke-width="4" stroke-linecap="round"/><rect x="49" y="68" width="10" height="16" rx="4" fill="#0047BB"/><rect x="81" y="68" width="10" height="16" rx="4" fill="#0047BB"/><path d="M86 84c0 6-6 9-14 9" fill="none" stroke="#0B2A5B" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="93" r="3" fill="#0B2A5B"/></g>
-</svg>

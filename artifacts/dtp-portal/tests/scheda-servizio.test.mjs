@@ -28,7 +28,6 @@ test('V-04 funziona per tutti i servizi del catalogo, con «Acquista» verso V-0
       assert.match($('#price-card').textContent, /IVA esclusa · valore d’esempio/, id);
       assert.match($('#price-card').textContent, /Quantità minima acquistabile[\d.]+ unità · valore d’esempio/, id);
       assert.equal($('[data-testid="unita-misura"]').textContent, s.measure, id);
-      if (id === 'pix') assert.equal(s.measure, '[DA DEFINIRE]');
       assert.deepEqual([...p.d.querySelectorAll('#crumb li')].map(li => li.textContent), ['Digital Trust Platform', 'Catalogo dei servizi', s.family, s.name]);
       assert.equal(p.d.querySelectorAll('#crumb li:nth-child(3) a').length, 0, 'la famiglia resta testo');
       for (const k of ['h-buy', 't-buy', 'b-buy']) assert.equal($('#' + k).getAttribute('href'), 'vetrina-V02-contratto.html?servizio=' + id, k);
@@ -46,7 +45,7 @@ test('V-04 funziona per tutti i servizi del catalogo, con «Acquista» verso V-0
 });
 
 test('V-04 con un identificativo assente o sconosciuto mostra «Servizio non trovato» e il ritorno alla vetrina', () => {
-  for (const q of ['', '?servizio=', '?servizio=sconosciuto', '?servizio=__proto__', '?servizio=cert', '?servizio=app', '?servizio=fp', '?servizio=fun', '?servizio=pro', '?servizio=ver', '?servizio=con']) {
+  for (const q of ['', '?servizio=', '?servizio=sconosciuto', '?servizio=__proto__', '?servizio=cert', '?servizio=app', '?servizio=fp', '?servizio=fun', '?servizio=pro', '?servizio=ver', '?servizio=con', '?servizio=pix']) {
     const p = open('vetrina-V04-servizio.html', q);
     try {
       const $ = sel => p.d.querySelector(sel);
@@ -87,8 +86,8 @@ test('V-01: card essenziali con immagine, descrizione breve e prezzo «a partire
     const D = p.w.DTP;
     assert.deepEqual({ ...D.prezzoMinimo('firma') }, { qty: 1000, amount: 300 });
     const cards = [...p.d.querySelectorAll('#results .scard')];
-    assert.equal(cards.length, 6, 'sei card, una per servizio in perimetro');
-    assert.deepEqual([...p.d.querySelectorAll('#f-fam button')].map(b => b.textContent.trim()), ['Tutte le famiglie', 'Contratti e documenti', 'Firma elettronica', 'Fatturazione', 'Comunicazioni', 'Assistenza']);
+    assert.equal(cards.length, 5, 'cinque card, una per servizio in perimetro');
+    assert.deepEqual([...p.d.querySelectorAll('#f-fam button')].map(b => b.textContent.trim()), ['Tutte le famiglie', 'Contratti e documenti', 'Firma elettronica', 'Fatturazione', 'Comunicazioni']);
     cards.forEach((card, i) => {
       const s = D.services[i], m = D.prezzoMinimo(s.id);
       assert.equal(m.amount, Math.round(s.step * s.unit * 100) / 100, s.id);

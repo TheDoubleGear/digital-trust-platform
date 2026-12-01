@@ -33,10 +33,10 @@
   $('h-fam').textContent = s.family;
   $('titolo-servizio').textContent = s.name;
   $('h-desc').textContent = s.desc;
-  /* Prezzi e passi di quantità sono valori d'esempio; l'unità di misura dell'Assistenza è da definire. */
+  /* Prezzi e passi di quantità sono valori d'esempio. */
   var VE = D.ESEMPIO || 'valore d’esempio';
   var per = s.measure && s.measure !== '[DA DEFINIRE]' ? s.measure : 'unità';
-  $('h-price').innerHTML = '<b>' + D.unit3(s.unit) + ' €</b><span>per ' + e(per) + ' · quantità minima ' + D.num(s.step) + ' unità · ' + VE + '</span>';
+  $('h-price').innerHTML = '<b>' + D.unit2(s.unit) + ' €</b><span>per ' + e(per) + ' · quantità minima ' + D.num(s.step) + ' unità · ' + VE + '</span>';
   ['h-buy', 't-buy', 'b-buy'].forEach(function (k) { $(k).href = buyUrl; $(k).setAttribute('aria-label', 'Acquista ' + s.name); });
   ['h-ask', 'b-ask'].forEach(function (k) { $(k).href = askUrl; });
   var utilAsk = document.querySelector('.pv-util-r > a'); if (utilAsk) utilAsk.href = askUrl;
@@ -61,7 +61,7 @@
   /* Offerta e prezzi */
   $('price-card').innerHTML =
     '<span class="eyebrow">Prezzo unitario di listino</span>' +
-    '<div class="pv-amount"><b>' + D.unit3(s.unit) + ' €</b><span>per ' + e(per) + ', IVA esclusa · ' + VE + '</span></div>' +
+    '<div class="pv-amount"><b>' + D.unit2(s.unit) + ' €</b><span>per ' + e(per) + ', IVA esclusa · ' + VE + '</span></div>' +
     '<ul class="pv-facts">' +
     '<li><span>Unità di misura</span><strong data-testid="unita-misura">' + e(s.measure || 'unità') + '</strong></li>' +
     '<li><span>Quantità minima acquistabile</span><strong>' + D.num(s.step) + ' unità · ' + VE + '</strong></li>' +
@@ -110,7 +110,7 @@
   function relGroup(title, list, tag) {
     if (!list.length) return '';
     return '<div class="pv-group"><h3>' + title + '</h3><div class="pv-rel">' + list.map(function (x) {
-      return '<a href="vetrina-V04-servizio.html?servizio=' + encodeURIComponent(x.id) + '"><em>' + tag + '</em><b>' + e(x.name) + '</b><small>' + D.unit3(x.unit) + ' € per unità · minimo ' + D.num(x.step) + ' unità</small></a>';
+      return '<a href="vetrina-V04-servizio.html?servizio=' + encodeURIComponent(x.id) + '"><em>' + tag + '</em><b>' + e(x.name) + '</b><small>' + D.unit2(x.unit) + ' € per unità · minimo ' + D.num(x.step) + ' unità</small></a>';
     }).join('') + '</div></div>';
   }
   var rel = relGroup('Servizi richiesti', deps, 'Richiesto') + relGroup('Servizi che lo richiedono', requiredBy, 'Lo richiede') + relGroup('Altri servizi della famiglia ' + s.family, sameFam, s.family);

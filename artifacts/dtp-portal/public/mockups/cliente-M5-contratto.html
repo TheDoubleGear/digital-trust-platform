@@ -127,7 +127,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div class="dtp-hero" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Contratto</h1>
-<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">DTP-2026-0418 · 6 servizi configurati · dal 1 mar 2026 al 28 feb 2027 · firmato da Paolo Ferretti, firma verificata in automatico</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">DTP-2026-0418 · 5 servizi configurati · dal 1 mar 2026 al 28 feb 2027 · firmato da Paolo Ferretti, firma verificata in automatico</p>
 </div>
 <a class="dtp-btn dtp-btn-o" href="#contratto-pdf" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #1A1C1E; text-decoration: none; display: flex; align-items: center">Scarica il contratto firmato</a>
 </div>
@@ -252,7 +252,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h2 id="titolo-richieste" style="margin: 0; font-size: 18px; font-weight: 600">Richieste di modifica</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Il primo contratto lo firma solo il legale rappresentante; anche rinnovo e recesso li firma sempre lui, dopo la verifica dei poteri di rappresentanza. Ogni modifica dell'offerta avviata da un delegato amministrativo richiede l'approvazione del legale rappresentante, conservata come evidenza in piattaforma; poi il delegato firma l'atto di modifica, la piattaforma verifica la firma in automatico e la modifica si attiva, senza controfirma di Postel. Il legale rappresentante può avviare e firmare direttamente.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Il primo contratto lo firma solo il legale rappresentante; anche rinnovo e recesso li firma sempre lui, dopo la verifica dei poteri di rappresentanza. Ogni modifica dell'offerta avviata da un delegato amministrativo richiede l'approvazione del legale rappresentante, conservata come evidenza in piattaforma; poi il delegato firma l'atto di modifica, la piattaforma verifica la firma in automatico e la modifica si attiva. Il legale rappresentante può avviare e firmare direttamente.</p>
 </div>
 </div>
 <sc-for list="{{proposals}}" as="pp" hint-placeholder-count="1">
@@ -383,7 +383,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 <sc-if value="{{exitDlg.lr}}" hint-placeholder-val="{{ true }}">
 <div class="info ok" role="status" data-testid="poteri-recesso"><strong>Poteri di rappresentanza verificati</strong> · esito simulato: {{exitDlg.lrName}} risulta legale rappresentante di Assicurazioni Aurora S.p.A.</div>
-<div class="info">La comunicazione di recesso è generata dalla piattaforma: la firmi tu (firma simulata) e la piattaforma la verifica in automatico, senza controfirma di Postel.</div>
+<div class="info">La comunicazione di recesso è generata dalla piattaforma: la firmi tu (firma simulata) e la piattaforma la verifica in automatico.</div>
 </sc-if>
 <sc-if value="{{exitDlg.amm}}" hint-placeholder-val="{{ false }}"><div class="info">Il recesso lo firma il legale rappresentante: la richiesta va a {{exitDlg.lrName}} per l’approvazione e resta «In approvazione» finché non decide.</div></sc-if>
 <div class="actions"><button type="button" class="btn btn-o" onClick="{{closeDlg}}">Annulla</button><button type="button" class="btn btn-x" onClick="{{exitDlg.confirm}}">{{exitDlg.confirmLabel}}</button></div>
@@ -517,7 +517,7 @@ class Component extends DCLogic {
     /* M5-05: stato dimostrativo commutabile tra contratto in corso e contratto scaduto, in conservazione. */
     var expired = st.mode === 'expired', soon = st.mode === 'soon';
     var tiles = [
-      { label: 'Offerta configurata', value: '6 servizi', sub: DTP.eur(DTP.esempio.contratto().totale) + ' / anno · componente variabile e canone mensile del tenant', color: '#1A1C1E' },
+      { label: 'Offerta configurata', value: '5 servizi', sub: DTP.eur(DTP.esempio.contratto().totale) + ' / anno · componente variabile e canone mensile del tenant', color: '#1A1C1E' },
       expired ? { label: 'Scadenza', value: '28 feb 2027', sub: 'scaduto · servizio disabilitato', color: '#A3201A' } : { label: 'Scadenza', value: '28 feb 2027', sub: soon ? 'tra 30 giorni' : 'tra 124 giorni', color: soon ? '#B03A0B' : '#1A1C1E' },
       { label: 'Decisione sul rinnovo', value: 'entro 30 nov', sub: 'Rinnovo non tacito: rinnova entro la scadenza', color: '#B03A0B' },
       { label: 'Upgrade in attivazione', value: '1', sub: 'upgrade +5.000 Firma FEQ / FEA', color: '#1A1C1E' }
@@ -638,7 +638,7 @@ class Component extends DCLogic {
         if (!r) return;
         set({ dlgErr: '', outcome: isLr
           ? { cls: 'info-n', ic: '✓', title: 'Rinnovo confermato · ' + r.id,
-              text: 'Poteri di rappresentanza verificati e firma della nuova accettazione verificata in automatico, senza controfirma di Postel. Dal ' + RN.dal + ' inizia il nuovo periodo: i consumi si azzerano e durata, fatturazione, quantità e soglie sono aggiornate. La decisione è comunicata al commerciale.' }
+              text: 'Poteri di rappresentanza verificati e firma della nuova accettazione verificata in automatico. Dal ' + RN.dal + ' inizia il nuovo periodo: i consumi si azzerano e durata, fatturazione, quantità e soglie sono aggiornate. La decisione è comunicata al commerciale.' }
           : { cls: 'info-n', ic: 'i', title: 'Richiesta di rinnovo ' + r.id + ' inviata per approvazione',
               text: 'La richiesta va a ' + LR + ': dopo l’approvazione il legale rappresentante firma la nuova accettazione e la piattaforma verifica la firma in automatico.' } });
         focusLater('titolo-rinnova');
@@ -670,7 +670,7 @@ class Component extends DCLogic {
         if (!r) return;
         set({ rmode: null, outcome: isLr
           ? { cls: 'warn-n', ic: '!', file: true, title: 'Recesso registrato · efficace dal ' + RC.efficacia,
-              text: 'Comunicazione di recesso ' + r.id + ' firmata e verificata in automatico, senza controfirma di Postel. Alla data di efficacia servizi, utenze e tenant vengono disattivati; i dati restano conservati per 90 giorni' + VE + ', fino al ' + RC.cancellazione + ', poi vengono cancellati.' }
+              text: 'Comunicazione di recesso ' + r.id + ' firmata e verificata in automatico. Alla data di efficacia servizi, utenze e tenant vengono disattivati; i dati restano conservati per 90 giorni' + VE + ', fino al ' + RC.cancellazione + ', poi vengono cancellati.' }
           : { cls: 'info-n', ic: 'i', file: false, title: 'Richiesta di recesso ' + r.id + ' inviata per approvazione',
               text: 'La richiesta va a ' + LR + ': dopo l’approvazione il legale rappresentante firma la comunicazione di recesso e la piattaforma verifica la firma in automatico.' } });
         focusLater('titolo-dlg-recesso');
@@ -696,7 +696,7 @@ class Component extends DCLogic {
       border: rmode === 'cessato' ? '#B8C2CF' : (rmode === 'recesso' ? '#E6C77A' : '#D9E1EC'),
       intro: rmode === 'active'
         ? 'Il recesso si avvia da «Cosa puoi fare sul contratto»: lo avvia e lo firma il legale rappresentante, il delegato amministrativo lo invia per approvazione. Preavviso: ' + RC.preavviso + '.'
-        : 'Comunicazione di recesso firmata dal legale rappresentante e verificata in automatico, senza controfirma di Postel.',
+        : 'Comunicazione di recesso firmata dal legale rappresentante e verificata in automatico.',
       modes: [['active', 'Contratto in corso'], ['recesso', 'Recesso registrato'], ['cessato', 'Cessato']].map(function (m) {
         var on = m[0] === rmode;
         return { label: m[1], pressed: on ? 'true' : 'false', bg: on ? '#0047BB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1A1C1E', border: on ? '#0047BB' : '#B8C2CF', pick: function () { set({ rmode: m[0] }); } };
@@ -794,7 +794,7 @@ class Component extends DCLogic {
         { n: '1', what: 'Avvio', who: 'delegato amministrativo' },
         { n: '2', what: 'Approvazione', who: 'legale rappresentante · evidenza conservata' },
         { n: '3', what: 'Firma dell\'atto', who: 'delegato amministrativo' },
-        { n: '4', what: 'Verifica della firma', who: 'automatica, senza controfirma di Postel' },
+        { n: '4', what: 'Verifica della firma', who: 'automatica' },
         { n: '5', what: 'Attivazione', who: 'subito dopo la verifica' }
       ],
       requests: requests, docs: docs,
