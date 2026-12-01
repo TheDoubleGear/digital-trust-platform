@@ -84,7 +84,7 @@ test('U-02: nomina con controlli formali, invito in attesa nel gruppo e registro
   const u = openPage(U, 'lr');
   u.click('Nomina delegato operativo', u.group('op'));
   u.fill({ nome: 'Sara', cognome: '', email: 'non-valida', cf: 'ABC' });
-  u.click('Nomina e invia l’invito');
+  u.click('Firma l’atto e invia l’invito');
   const d = u.w.document;
   assert.equal(d.getElementById('nomina-cognome').getAttribute('aria-invalid'), 'true');
   assert.match(d.getElementById('nomina-email-err').textContent, /e-mail valido/);
@@ -92,14 +92,14 @@ test('U-02: nomina con controlli formali, invito in attesa nel gruppo e registro
   assert.equal(d.getElementById('nomina-nome').value, 'Sara', 'i dati inseriti restano dopo gli errori');
   assert.equal(u.rows('op').length, 2, 'nessuna nomina con errori');
   u.fill({ ...sara, email: 'd.sala@aurora.example' });
-  u.click('Nomina e invia l’invito');
+  u.click('Firma l’atto e invia l’invito');
   assert.match(d.getElementById('nomina-email-err').textContent, /già associato/);
   u.fill(sara);
-  u.click('Nomina e invia l’invito');
+  u.click('Firma l’atto e invia l’invito');
   assert.equal(d.querySelector('[role="dialog"]'), null, 'la finestra si chiude');
   assert.equal(u.rows('op').length, 3, 'più delegati dello stesso tipo');
   assert.match(u.rows('op')[2], /Sara Neri.*s\.neri@aurora\.example.*in attesa di accettazione.*Invito in attesa/);
-  assert.match(u.text(), /Paolo Ferretti ha nominato Sara Neri delegato operativo e inviato l’invito/);
+  assert.match(u.text(), /Paolo Ferretti ha nominato Sara Neri delegato operativo e firmato l’atto di delega/);
   assert.match(u.text(), /Inviti in attesa 2 delegati da attivare/);
   assert.ok(JSON.parse(u.stored()).list.some(x => x.email === 's.neri@aurora.example'), 'salvata con i dati demo');
   const again = openPage(U, 'lr', u.stored());
@@ -147,4 +147,58 @@ test('M1-07: destinatari degli avvisi per persona, raggruppati per tipo, solo co
   assert.deepEqual(groups, [['Legale rappresentante', ['Paolo Ferretti']], ['Delegati amministrativi', ['Giulia Marchetti']], ['Delegati operativi', ['Davide Sala', 'Stefano Galli']]]);
   for (const li of m.app.querySelectorAll('ul[aria-label="Destinatari: Delegati operativi"] li')) assert.match(li.textContent, /solo avvisi sui consumi/);
   assert.doesNotMatch(m.text(), /Laura Bianchi/, 'gli inviti in attesa non ricevono avvisi');
+});
+
+test('U-02: quando nomina il legale rappresentante firma lui l’atto; per le nomine dei delegati il firmatario resta [DA DEFINIRE]', () => {
+  const u = openPage(U, 'lr');
+  u.click('Nomina delegato tecnico', u.group('tec'));
+  assert.equal(u.buttons('Firma l’atto e invia l’invito').length, 1);
+  assert.equal(u.buttons('Nomina e invia l’invito').length, 0);
+  const note = u.app.querySelector('[data-testid="nota-firmatario"]').textContent;
+  assert.match(note, /L’atto di delega è generato dalla piattaforma e firmato da te\. La delega si attiva quando il delegato accetta l’atto\./);
+  assert.doesNotMatch(note, /DA DEFINIRE/);
+  u.fill(sara);
+  u.click('Firma l’atto e invia l’invito');
+  const row = u.rows('tec')[1];
+  assert.match(row, /Sara Neri.*Atto firmato da Paolo Ferretti il \d+ \w+ \d{4} · in attesa di accettazione.*Invito in attesa/);
+  assert.match(u.text(), /Paolo Ferretti ha nominato Sara Neri delegato tecnico e firmato l’atto di delega/);
+  assert.match(u.text(), /Piattaforma ha verificato in automatico la firma dell’atto di delega di Sara Neri: esito positivo/);
+  const rec = JSON.parse(u.stored()).list.find(x => x.email === 's.neri@aurora.example');
+  assert.equal(rec.signed.by, 'Paolo Ferretti');
+  assert.match(u.rows('amm')[1], /Laura Bianchi.*Atto firmato da Paolo Ferretti il 28 nov 2026 · in attesa di accettazione/);
+
+  for (const role of ['amm', 'op']) {
+    const p = openPage(U, role);
+    p.click('Nomina delegato tecnico', p.group('tec'));
+    assert.equal(p.buttons('Nomina e invia l’invito').length, 1, role);
+    assert.equal(p.buttons('Firma l’atto e invia l’invito').length, 0, role);
+    assert.match(p.app.querySelector('[data-testid="nota-firmatario"]').textContent, /Firmatario dell’atto: \[DA DEFINIRE\]/, role);
+    p.fill(sara);
+    p.click('Nomina e invia l’invito');
+    assert.match(p.rows('tec')[1], /Sara Neri.*atto generato il \d+ \w+ · firmatario \[DA DEFINIRE\] · in attesa di accettazione/, role);
+    assert.match(p.text(), /ha nominato Sara Neri delegato tecnico e inviato l’invito/, role);
+    assert.ok(!JSON.parse(p.stored()).list.find(x => x.email === 's.neri@aurora.example').signed, role);
+  }
+});
+
+test('U-02: all’accettazione dell’atto la delega diventa attiva e il legale rappresentante riceve «Delega attivata» in N', () => {
+  const u = openPage(U, 'lr');
+  u.click('Simula l’accettazione', u.group('amm'));
+  assert.match(u.rows('amm')[1], /Laura Bianchi.*atto firmato da Paolo Ferretti il 28 nov, accettato il .*Attivo/);
+  assert.match(u.text(), /Laura Bianchi ha accettato l’atto di delega: la delega amministrativa è attiva/);
+  assert.match(u.text(), /Inviti in attesa 0 nessun delegato da attivare/);
+  const n = openPage('cliente-N-notifiche.html', 'lr', u.stored());
+  assert.match(n.text(), /Delega attivata: Laura Bianchi Laura Bianchi ha accettato l’atto di delega: la delega amministrativa è attiva\./);
+  assert.doesNotMatch(openPage('cliente-N-notifiche.html', 'amm', u.stored()).text(), /Delega attivata/, 'la notifica è per il legale rappresentante');
+  assert.equal(u.buttons('Simula l’accettazione').length, 0);
+});
+
+test('U-02: la modifica dei poteri fatta dal legale rappresentante è firmata da lui', () => {
+  const u = openPage(U, 'lr');
+  u.click('Modifica poteri', u.group('tec'));
+  assert.match(u.text(), /L'atto di modifica è generato dalla piattaforma e firmato da te \(Paolo Ferretti, legale rappresentante\)/);
+  assert.doesNotMatch(u.app.querySelector('.u-edit').textContent, /DA DEFINIRE/);
+  u.click('Genera l\'atto e firma');
+  assert.match(u.rows('tec')[0], /atto di modifica dei poteri firmato da Paolo Ferretti/);
+  assert.doesNotMatch(u.rows('tec')[0], /chi firma l’atto: \[DA DEFINIRE\]/);
 });

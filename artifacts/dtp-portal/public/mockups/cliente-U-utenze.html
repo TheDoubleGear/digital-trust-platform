@@ -214,7 +214,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span class="td r" role="cell"><div class="u-act">
 <sc-if value="{{d.canEdit}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-o" onClick="{{d.openEdit}}" aria-expanded="{{d.editing}}">Modifica poteri</button></sc-if>
 <sc-if value="{{d.canReplace}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-o">Sostituisci</button><button type="button" class="btn btn-x">Revoca</button></sc-if>
-<sc-if value="{{d.canInvite}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-o" onClick="{{d.resend}}">Reinvia l’invito</button><button type="button" class="btn btn-x" onClick="{{d.cancel}}">Annulla l’invito</button></sc-if>
+<sc-if value="{{d.canInvite}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-o" onClick="{{d.resend}}">Reinvia l’invito</button><button type="button" class="btn btn-x" onClick="{{d.cancel}}">Annulla l’invito</button><button type="button" class="btn btn-o" onClick="{{d.accept}}" data-testid="button-simula-accettazione" title="Azione dimostrativa: nel processo reale accetta il delegato">Simula l’accettazione</button></sc-if>
 <sc-if value="{{d.readOnly}}" hint-placeholder-val="{{ false }}"><span class="u-ro">Sola lettura: {{d.readOnly}}</span></sc-if>
 </div></span>
 </div>
@@ -229,7 +229,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 <sc-for list="{{g.edit.powers}}" as="pw" hint-placeholder-count="3">
 <label style="display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13px"><input type="checkbox" checked> {{pw}}</label>
 </sc-for>
-<span style="font-size: 12px; color: #3A424C">Firmatario dell'atto di modifica: {{who.name}} ({{who.roleLower}}). Chi firma l'atto: [DA DEFINIRE]</span>
+<sc-if value="{{g.edit.lr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #3A424C">L'atto di modifica è generato dalla piattaforma e firmato da te ({{who.name}}, {{who.roleLower}}); la firma è verificata in automatico.</span></sc-if>
+<sc-if value="{{g.edit.other}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #3A424C">Firmatario dell'atto di modifica: {{who.name}} ({{who.roleLower}}). Chi firma l'atto: [DA DEFINIRE]</span></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <button class="btn btn-p" type="button" onClick="{{g.edit.confirm}}">Genera l'atto e firma</button>
 <button class="btn btn-o" type="button" onClick="{{closeEdit}}">Annulla</button>
@@ -261,8 +262,9 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 <sc-if value="{{nomina.err.funcs}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">{{nomina.err.funcs}}</span></sc-if>
 </div>
-<div class="info">Si possono nominare più delegati dello stesso tipo. L’invito parte alla conferma; la delega si attiva quando il delegato accetta l’atto di delega. Firmatario dell’atto: [DA DEFINIRE].</div>
-<div class="actions"><button type="button" class="btn btn-o" onClick="{{closeNomina}}">Annulla</button><button type="button" class="btn btn-p" onClick="{{nomina.confirm}}">Nomina e invia l’invito</button></div>
+<sc-if value="{{nomina.lr}}" hint-placeholder-val="{{ false }}"><div class="info" data-testid="nota-firmatario">Si possono nominare più delegati dello stesso tipo. L’atto di delega è generato dalla piattaforma e firmato da te. La delega si attiva quando il delegato accetta l’atto.</div></sc-if>
+<sc-if value="{{nomina.other}}" hint-placeholder-val="{{ true }}"><div class="info" data-testid="nota-firmatario">Si possono nominare più delegati dello stesso tipo. L’invito parte alla conferma; la delega si attiva quando il delegato accetta l’atto di delega. Firmatario dell’atto: [DA DEFINIRE].</div></sc-if>
+<div class="actions"><button type="button" class="btn btn-o" onClick="{{closeNomina}}">Annulla</button><button type="button" class="btn btn-p" onClick="{{nomina.confirm}}">{{nomina.confirmLabel}}</button></div>
 </div>
 </div>
 </sc-if>
@@ -448,13 +450,13 @@ class Component extends DCLogic {
     var all = DLG.list();
     var invitedAll = all.filter(function (d) { return d.state === 'invited'; });
     var countOf = function (k) { return all.filter(function (d) { return d.key === k; }).length; };
-    var evts = DLG.events().sort(function (x, y) { return x.ts - y.ts; });
+    var evts = DLG.events().filter(function (x) { return x.who !== 'Piattaforma'; }).sort(function (x, y) { return x.ts - y.ts; });
     var lastEvt = evts[evts.length - 1];
     var kpis = [
       { label: 'Utenze del portale', value: String(1 + all.length), sub: 'legale rappresentante e ' + (all.length === 1 ? '1 delegato' : all.length + ' delegati'), color: '#1A1C1E' },
       { label: 'Delegati per tipo', value: DLG.ORDER.map(countOf).join(' · '), sub: 'amministrativi · operativi · tecnici', color: '#1A1C1E' },
       { label: 'Inviti in attesa', value: String(invitedAll.length), sub: invitedAll.length === 1 ? DLG.TYPES[invitedAll[0].key].one + ' da attivare' : invitedAll.length ? 'delegati da attivare' : 'nessun delegato da attivare', color: '#1A1C1E' },
-      { label: 'Ultima variazione', value: lastEvt ? DLG.full(lastEvt.ts) : '—', sub: lastEvt ? lastEvt.what.replace(/^ha /, '').replace(/ e inviato l’invito$/, '').replace(/^nominato .+ (delegat[oi] \S+)$/, 'nomina di un $1') : '', color: '#1A1C1E' }
+      { label: 'Ultima variazione', value: lastEvt ? DLG.full(lastEvt.ts) : '—', sub: lastEvt ? lastEvt.what.replace(/^ha /, '').replace(/ e (inviato l’invito|firmato l’atto di delega)$/, '').replace(/^nominato .+ (delegat[oi] \S+)$/, 'nomina di un $1') : '', color: '#1A1C1E' }
     ];
     var POWERS = {
       amm: ['Comporre e avviare upgrade e modifiche dell’offerta', 'Firmare rinnovi e modifiche approvate', 'Gestire soglie e destinatari delle notifiche', 'Consultare e pagare le fatture', 'Nominare e modificare i poteri dei delegati operativi e tecnici'],
@@ -473,17 +475,21 @@ class Component extends DCLogic {
       var rows = all.filter(function (d) { return d.key === k; }).map(function (d) {
         var name = DLG.nameOf(d), act = d.state === 'active';
         var nominata = (d.g === 'f' ? 'Nominata' : 'Nominato') + ' il ' + DLG.full(d.nominated);
-        var edited = d.edited ? ' · atto di modifica dei poteri firmato da ' + d.edited.who + ' ' + MOD.when(d.edited.ts) + ' · chi firma l’atto: [DA DEFINIRE]' : '';
+        /* Atto di modifica: firmato dal legale rappresentante quando modifica lui; altrimenti firmatario [DA DEFINIRE]. */
+        var edited = d.edited ? ' · atto di modifica dei poteri firmato da ' + d.edited.who + ' ' + MOD.when(d.edited.ts) + (d.edited.lr ? '' : ' · chi firma l’atto: [DA DEFINIRE]') : '';
+        /* Invito in attesa: l'atto della nomina del legale rappresentante è firmato da lui; per le nomine dei delegati il firmatario è [DA DEFINIRE]. */
+        var pending = d.signed ? 'Atto firmato da ' + d.signed.by + ' il ' + DLG.full(d.signed.at) + ' · in attesa di accettazione' : 'atto generato il ' + short(d.nominated) + ' · firmatario [DA DEFINIRE] · in attesa di accettazione';
         return {
           id: d.id, name: name, email: d.email, active: act,
-          act: nominata + ' · ' + (act ? d.act : 'atto firmato il ' + short(d.nominated) + ', in attesa di accettazione') + edited,
+          act: nominata + ' · ' + (act ? d.act : pending) + edited,
           sub: act ? 'Ultimo accesso ' + d.last : 'Invito inviato il ' + DLG.full(d.invited),
           status: act ? 'Attivo' : 'Invito in attesa', stClass: act ? 'ok' : 'wait',
           canEdit: act && canNom, editing: st.editing === d.id, canReplace: act && P === 'lr', canInvite: !act && canNom,
           readOnly: canNom || (act && P === 'lr') ? '' : 'non rientra nei tuoi poteri',
           openEdit: function () { set({ editing: st.editing === d.id ? null : d.id, nomina: false }); },
           resend: function () { DLG.resend(P, d.id); set({}); },
-          cancel: function () { DLG.cancel(P, d.id); set({}); }
+          cancel: function () { DLG.cancel(P, d.id); set({}); },
+          accept: function () { DLG.accept(P, d.id); set({}); }
         };
       });
       var editRow = rows.filter(function (r) { return r.editing && r.canEdit; })[0];
@@ -491,7 +497,7 @@ class Component extends DCLogic {
         key: k, title: T.group, count: rows.length, scope: T.scope, rows: rows, hasRows: rows.length > 0, empty: rows.length === 0,
         canNominate: canNom, nominateLabel: 'Nomina delegato ' + T.label.toLowerCase(),
         nominate: function () { openNomina(k); },
-        edit: editRow ? { name: editRow.name, powers: POWERS[k], confirm: function () { DLG.editPowers(P, editRow.id); set({ editing: null }); } } : null
+        edit: editRow ? { name: editRow.name, powers: POWERS[k], lr: P === 'lr', other: P !== 'lr', confirm: function () { DLG.editPowers(P, editRow.id); set({ editing: null }); } } : null
       };
     });
     /* Finestra «Nomina un delegato»: tipi che chi nomina può nominare, con tutte le funzioni proprie del tipo.
@@ -499,7 +505,8 @@ class Component extends DCLogic {
     var form = self.form || { nome: '', cognome: '', email: '', cf: '', key: allowed[0], funcs: [] };
     var nErr = st.nominaErr || {};
     var nomina = {
-      form: form, err: nErr,
+      form: form, err: nErr, lr: P === 'lr', other: P !== 'lr',
+      confirmLabel: P === 'lr' ? 'Firma l’atto e invia l’invito' : 'Nomina e invia l’invito',
       inv: { nome: !!nErr.nome, cognome: !!nErr.cognome, email: !!nErr.email, cf: !!nErr.cf },
       types: allowed.map(function (k) {
         return { key: k, label: DLG.TYPES[k].label, checked: k === form.key,
@@ -546,7 +553,7 @@ class Component extends DCLogic {
     var log = MOD.events().map(function (e) {
       return { ts: e.ts, who: MOD.PEOPLE[e.by].name, what: e.text, when: MOD.when(e.ts) };
     }).concat(SUB.events().map(function (e) { e.when = MOD.when(e.ts); return e; }), [
-      { ts: at(2026, 10, 24, 11, 30), who: 'Giulia Marchetti', what: 'ha avviato l’upgrade di 500 Firma FEQ / FEA' },
+      { ts: at(2026, 10, 24, 11, 30), who: 'Giulia Marchetti', what: 'ha avviato l’upgrade di 5.000 Firma FEQ / FEA' },
       { ts: at(2026, 10, 15, 9, 47), who: 'Giulia Marchetti', what: 'ha modificato la soglia di attenzione di Notifiche e Business Communication' },
       { ts: at(2026, 10, 9, 16, 5), who: 'Davide Sala', what: 'ha aggiornato il journey di onboarding del canale app' },
       { ts: at(2026, 10, 1, 8, 50), who: 'Giulia Marchetti', what: 'ha esportato il report mensile dei consumi' },
