@@ -157,6 +157,8 @@ test('direct PDF download lists only configured services, the three components, 
     assert.ok(flat.includes("12 mesi dall'attivazione dell'area clienti."));
     assert.ok(!/controfirm/i.test(flat), 'nessuna controfirma di Postel nel contratto');
     assert.ok(flat.includes('verifica in automatico la firma'));
+    assert.ok(flat.includes('Tipo di firma ammesso: Firma elettronica qualificata (FEQ) del legale rappresentante.'), 'firma FEQ');
+    assert.ok(!flat.includes('Tipologie di firma ammesse'), 'nessun segnaposto sul tipo di firma');
     assert.ok(/prima e-mail.*prima fattura.*seconda e-mail.*allega il contratto/.test(flat));
     assert.ok(!/bundle|enterprise|ricaric/i.test(text));
     assert.ok(text.includes('TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL'));

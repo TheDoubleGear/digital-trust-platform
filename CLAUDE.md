@@ -90,7 +90,11 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     esiti e approvazione in O2-07) in `localStorage` `dtp-demo-subentro`.
     `dtp-deleghe.js` tiene i delegati del cliente di esempio, più di uno per tipo (nomine, inviti in attesa, reinvio e annullamento
     da U-02, atto firmato dal legale rappresentante quando nomina, accettazione dimostrativa con notifica «Delega attivata» in N,
-    destinatari degli avvisi in M1-07) in `localStorage` `dtp-demo-deleghe`.
+    destinatari degli avvisi in M1-07) in `localStorage` `dtp-demo-deleghe`. Nello stesso archivio stanno revoca e sostituzione dei
+    delegati da U-02, riservate al legale rappresentante: data di efficacia (oggi per default, mai passata), impatti (funzioni, avvisi
+    di M1-07, richieste in corso), atto firmato da lui con firma simulata e verificata; con data futura «Revoca programmata» o
+    «Sostituzione programmata» e il pulsante dimostrativo «Simula la data di efficacia»; alla data l'uscente va in «Delegati revocati»
+    e i suoi avvisi passano al legale rappresentante, o al subentrante dopo l'accettazione; notifiche in N e voci nel registro di U.
     `dtp-pagamenti.js` tiene i pagamenti del cliente di esempio: stato dimostrativo (in regola, in scadenza, 1°-2°-3° sollecito,
     sospeso) in `sessionStorage` `dtp-demo-stato-pagamenti`, condiviso da H-02, M4, N, O2-08 e O5-05, e il «Paga ora» di una
     fattura del portale in `sessionStorage` `dtp-demo-pagamento-fattura`, completato dal pagamento simulato V-07 (`?fattura=`).
@@ -104,7 +108,8 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
-    soglie di M1-07, visita guidata della homepage, catalogo dei sei servizi, rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale.
+    soglie di M1-07, visita guidata della homepage, catalogo dei sei servizi, rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
+    revoca e sostituzione dei delegati con data di efficacia.
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
 - `.github/workflows/pages.yml` — pubblicazione su GitHub Pages.
@@ -193,7 +198,8 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   e la firma; il delegato amministrativo non può avviarla né firmarla.
 - Deleghe gerarchiche (U): il legale rappresentante nomina e modifica i poteri di tutti i delegati, il delegato
   amministrativo dei soli delegati operativo e tecnico, il delegato operativo del solo delegato tecnico. Sostituzione
-  e revoca restano al legale rappresentante. Quando nomina o modifica i poteri il legale rappresentante, firma lui l'atto
+  e revoca restano al legale rappresentante, con data di efficacia (oggi o futura) e atto firmato da lui; alla data
+  di efficacia funzioni e avvisi dell'uscente passano al legale rappresentante o al subentrante che ha accettato. Quando nomina o modifica i poteri il legale rappresentante, firma lui l'atto
   generato dalla piattaforma (firma simulata e verificata in automatico); quando nomina un delegato il firmatario è `[DA DEFINIRE]`.
   La delega si attiva quando il delegato accetta l'atto e il legale rappresentante ne riceve notifica in N.
 - Il rinnovo non è tacito ed è manuale, con avvisi e solleciti di scadenza: alla scadenza senza rinnovo il servizio è

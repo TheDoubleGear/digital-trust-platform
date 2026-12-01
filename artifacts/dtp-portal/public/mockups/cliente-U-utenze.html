@@ -30,6 +30,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 #app .u-del .u-lr .u-full{grid-column:1/-1}
 #app .u-del .st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 #app .u-del .st.ok{background:var(--ok-l);color:var(--ok-d)}#app .u-del .st.wait{background:var(--blue-l);color:var(--blue)}
+#app .u-del .st.plan{background:#FDF1D6;color:#855800;white-space:normal;border-radius:8px;margin-top:6px}
 #app .u-del .u-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 #app .u-del .u-act .btn{min-height:36px;padding:0 14px;font-size:13px}
 #app .u-del .u-ro{font-size:12px;color:var(--mut)}
@@ -68,6 +69,13 @@ a{color:#0047BB}a:hover{color:#003A99}
 #app .u-del .actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid var(--line2);padding-top:18px}
 @media (max-width:900px){#app .u-del .u-lr{grid-template-columns:1fr}}
 @media (max-width:640px){#app .u-del .fgrid{grid-template-columns:1fr}}
+#app .u-del .u-rev{margin:4px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:6px;background:#F7F8FA;display:flex;flex-direction:column;gap:8px}
+#app .u-del .u-rev h4{margin:0;font-size:13px;font-weight:700;color:var(--ink2)}
+#app .u-del .u-rev ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+#app .u-del .u-rev li small{display:block;color:var(--mut);font-size:12px}
+#app .u-del .imp{margin:0;padding:12px 14px;border:1px solid var(--line2);border-radius:6px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+#app .u-del .imp ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+#app .u-del .f input[type=date]{max-width:220px}
 #app .u-del .u-edit{border:1px solid #BFD6FA;background:#F7FAFF;border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px}
 </style>
 <link rel="stylesheet" href="dtp-theme.css">
@@ -209,11 +217,12 @@ a{color:#0047BB}a:hover{color:#003A99}
 <sc-for list="{{g.rows}}" as="d" hint-placeholder-count="2">
 <div class="tr" role="row" data-testid="row-delegato">
 <span class="td" role="cell"><strong>{{d.name}}</strong><small>{{d.email}}</small></span>
-<span class="td" role="cell">{{d.act}}<sc-if value="{{d.active}}" hint-placeholder-val="{{ true }}"> · <a href="#atto">Scarica l’atto</a></sc-if><small>{{d.sub}}</small></span>
-<span class="td" role="cell"><span class="st {{d.stClass}}">{{d.status}}</span></span>
+<span class="td" role="cell">{{d.act}}<sc-if value="{{d.active}}" hint-placeholder-val="{{ true }}"> · <a href="#atto">Scarica l’atto</a></sc-if><small>{{d.sub}}</small><sc-if value="{{d.note}}" hint-placeholder-val="{{ false }}"><small data-testid="nota-programmata">{{d.note}}</small></sc-if></span>
+<span class="td" role="cell"><span class="st {{d.stClass}}">{{d.status}}</span><sc-if value="{{d.planned}}" hint-placeholder-val="{{ false }}"> <span class="st plan" data-testid="pill-programmata">{{d.planned}}</span></sc-if></span>
 <span class="td r" role="cell"><div class="u-act">
 <sc-if value="{{d.canEdit}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-o" onClick="{{d.openEdit}}" aria-expanded="{{d.editing}}">Modifica poteri</button></sc-if>
-<sc-if value="{{d.canReplace}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-o">Sostituisci</button><button type="button" class="btn btn-x">Revoca</button></sc-if>
+<sc-if value="{{d.canReplace}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-o" onClick="{{d.openReplace}}">Sostituisci</button><button type="button" class="btn btn-x" onClick="{{d.openRevoke}}">Revoca</button></sc-if>
+<sc-if value="{{d.canSimulate}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-o" onClick="{{d.simulate}}" data-testid="button-simula-efficacia" title="Azione dimostrativa: nel processo reale la piattaforma applica l’atto alla data di efficacia">Simula la data di efficacia</button></sc-if>
 <sc-if value="{{d.canInvite}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-o" onClick="{{d.resend}}">Reinvia l’invito</button><button type="button" class="btn btn-x" onClick="{{d.cancel}}">Annulla l’invito</button><button type="button" class="btn btn-o" onClick="{{d.accept}}" data-testid="button-simula-accettazione" title="Azione dimostrativa: nel processo reale accetta il delegato">Simula l’accettazione</button></sc-if>
 <sc-if value="{{d.readOnly}}" hint-placeholder-val="{{ false }}"><span class="u-ro">Sola lettura: {{d.readOnly}}</span></sc-if>
 </div></span>
@@ -221,6 +230,16 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </div>
 </div>
+</div>
+</sc-if>
+<sc-if value="{{g.hasRevoked}}" hint-placeholder-val="{{ false }}">
+<div class="u-rev" data-testid="revocati-{{g.key}}">
+<h4>Delegati revocati</h4>
+<ul>
+<sc-for list="{{g.revoked}}" as="r" hint-placeholder-count="1">
+<li data-testid="row-revocato"><strong>{{r.name}}</strong> · {{r.what}}<small>{{r.signed}}</small></li>
+</sc-for>
+</ul>
 </div>
 </sc-if>
 <sc-if value="{{g.edit}}" hint-placeholder-val="{{ false }}">
@@ -265,6 +284,42 @@ a{color:#0047BB}a:hover{color:#003A99}
 <sc-if value="{{nomina.lr}}" hint-placeholder-val="{{ false }}"><div class="info" data-testid="nota-firmatario">Si possono nominare più delegati dello stesso tipo. L’atto di delega è generato dalla piattaforma e firmato da te. La delega si attiva quando il delegato accetta l’atto.</div></sc-if>
 <sc-if value="{{nomina.other}}" hint-placeholder-val="{{ true }}"><div class="info" data-testid="nota-firmatario">Si possono nominare più delegati dello stesso tipo. L’invito parte alla conferma; la delega si attiva quando il delegato accetta l’atto di delega. Firmatario dell’atto: [DA DEFINIRE].</div></sc-if>
 <div class="actions"><button type="button" class="btn btn-o" onClick="{{closeNomina}}">Annulla</button><button type="button" class="btn btn-p" onClick="{{nomina.confirm}}">{{nomina.confirmLabel}}</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{rev}}" hint-placeholder-val="{{ false }}">
+<div class="u-overlay" onKeydown="{{rev.keydown}}">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="titolo-revoca" data-testid="dialog-{{rev.mode}}">
+<h2 id="titolo-revoca">{{rev.title}}</h2>
+<div class="info"><strong>{{rev.name}}</strong> · {{rev.type}}</div>
+<sc-if value="{{rev.replace}}" hint-placeholder-val="{{ false }}">
+<div><span class="eyebrow">Tipo di delega</span><p style="margin: 4px 0 0; font-size: 14px">{{rev.typeLabel}} · preimpostato dal delegato sostituito</p></div>
+<span class="eyebrow">Nuovo delegato</span>
+<div class="fgrid">
+<div class="f"><label for="sost-nome">Nome <i>*</i></label><input id="sost-nome" type="text" autocomplete="off" defaultValue="{{rev.form.nome}}" aria-invalid="{{rev.inv.nome}}" aria-describedby="sost-nome-err"><span class="err" id="sost-nome-err">{{rev.err.nome}}</span></div>
+<div class="f"><label for="sost-cognome">Cognome <i>*</i></label><input id="sost-cognome" type="text" autocomplete="off" defaultValue="{{rev.form.cognome}}" aria-invalid="{{rev.inv.cognome}}" aria-describedby="sost-cognome-err"><span class="err" id="sost-cognome-err">{{rev.err.cognome}}</span></div>
+<div class="f"><label for="sost-email">E-mail aziendale <i>*</i></label><input id="sost-email" type="email" autocomplete="off" defaultValue="{{rev.form.email}}" aria-invalid="{{rev.inv.email}}" aria-describedby="sost-email-err"><span class="err" id="sost-email-err">{{rev.err.email}}</span></div>
+<div class="f"><label for="sost-cf">Codice fiscale <i>*</i></label><input id="sost-cf" type="text" autocomplete="off" maxlength="16" defaultValue="{{rev.form.cf}}" aria-invalid="{{rev.inv.cf}}" aria-describedby="sost-cf-err" style="text-transform: uppercase"><span class="err" id="sost-cf-err">{{rev.err.cf}}</span></div>
+</div>
+<div><span class="eyebrow">Funzioni attribuite</span>
+<sc-for list="{{rev.funcs}}" as="fn" hint-placeholder-count="3">
+<label class="chk"><input type="checkbox" name="sost-funzione" value="{{fn.id}}" defaultChecked="{{fn.checked}}" onChange="{{rev.toggleFunc}}">{{fn.label}}</label>
+</sc-for>
+<sc-if value="{{rev.err.funcs}}" hint-placeholder-val="{{ false }}"><span class="err" role="alert">{{rev.err.funcs}}</span></sc-if>
+</div>
+</sc-if>
+<div class="f"><label for="rev-eff">Data di efficacia <i>*</i></label><input id="rev-eff" type="date" min="{{rev.min}}" defaultValue="{{rev.form.eff}}" aria-invalid="{{rev.inv.eff}}" aria-describedby="rev-eff-hint rev-eff-err"><span id="rev-eff-hint" style="font-size: 12px; color: #4D5762">Oggi o una data futura: non sono ammesse date passate.</span><span class="err" id="rev-eff-err">{{rev.err.eff}}</span></div>
+<div class="imp" data-testid="impatti">
+<span class="eyebrow">Impatti</span>
+<ul>
+<li><strong>Funzioni del delegato:</strong> {{rev.funcsText}}</li>
+<li><strong>Avvisi in M1-07:</strong> {{rev.alerts}}</li>
+<li><strong>Richieste in corso avviate dal delegato:</strong> {{rev.requests}}</li>
+</ul>
+</div>
+<div class="info" data-testid="nota-atto">{{rev.act}} La firma è simulata e verificata in automatico.</div>
+<div class="actions"><button type="button" class="btn btn-o" onClick="{{rev.close}}">Annulla</button><button type="button" class="btn btn-p" onClick="{{rev.confirm}}">{{rev.confirmLabel}}</button></div>
 </div>
 </div>
 </sc-if>
@@ -438,7 +493,7 @@ class Component extends DCLogic {
       canStart: SUB.canStart(P) && !subBusy, open: SUB.canStart(P) && !subBusy && !!st.subOpen, error: st.subError || '',
       status: subState ? SUB.STATES[subState].label : '', bg: subState ? SUB.STATES[subState].bg : '', fg: subState ? SUB.STATES[subState].fg : '', text: subText,
       code: subState === 'invited' ? inv.code : '', link: subState === 'invited' ? 'vetrina-V03-subentro.html?invito=' + inv.code : '',
-      toggle: function () { set({ subOpen: !st.subOpen, subError: '', nomina: false, editing: null }); },
+      toggle: function () { set({ subOpen: !st.subOpen, subError: '', nomina: false, editing: null, rev: null }); },
       send: function () {
         var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
         var r = SUB.invite(P, { nome: val('sub-nome'), cognome: val('sub-cognome'), email: val('sub-email') });
@@ -447,7 +502,7 @@ class Component extends DCLogic {
     };
     /* Delegati per tipo (dtp-deleghe.js): più delegati per ciascun tipo, legale rappresentante unico. */
     var DLG = window.DTPDeleghe;
-    var all = DLG.list();
+    var all = DLG.current();
     var invitedAll = all.filter(function (d) { return d.state === 'invited'; });
     var countOf = function (k) { return all.filter(function (d) { return d.key === k; }).length; };
     var evts = DLG.events().filter(function (x) { return x.who !== 'Piattaforma'; }).sort(function (x, y) { return x.ts - y.ts; });
@@ -456,7 +511,7 @@ class Component extends DCLogic {
       { label: 'Utenze del portale', value: String(1 + all.length), sub: 'legale rappresentante e ' + (all.length === 1 ? '1 delegato' : all.length + ' delegati'), color: '#1A1C1E' },
       { label: 'Delegati per tipo', value: DLG.ORDER.map(countOf).join(' · '), sub: 'amministrativi · operativi · tecnici', color: '#1A1C1E' },
       { label: 'Inviti in attesa', value: String(invitedAll.length), sub: invitedAll.length === 1 ? DLG.TYPES[invitedAll[0].key].one + ' da attivare' : invitedAll.length ? 'delegati da attivare' : 'nessun delegato da attivare', color: '#1A1C1E' },
-      { label: 'Ultima variazione', value: lastEvt ? DLG.full(lastEvt.ts) : '—', sub: lastEvt ? lastEvt.what.replace(/^ha /, '').replace(/ e (inviato l’invito|firmato l’atto di delega)$/, '').replace(/^nominato .+ (delegat[oi] \S+)$/, 'nomina di un $1') : '', color: '#1A1C1E' }
+      { label: 'Ultima variazione', value: lastEvt ? DLG.full(lastEvt.ts) : '—', sub: lastEvt ? lastEvt.summary || lastEvt.what.replace(/^ha /, '').replace(/ e (inviato l’invito|firmato l’atto di delega)$/, '').replace(/^nominato .+ (delegat[oi] \S+)$/, 'nomina di un $1') : '', color: '#1A1C1E' }
     ];
     var POWERS = {
       amm: ['Comporre e avviare upgrade e modifiche dell’offerta', 'Firmare rinnovi e modifiche approvate', 'Gestire soglie e destinatari delle notifiche', 'Consultare e pagare le fatture', 'Nominare e modificare i poteri dei delegati operativi e tecnici'],
@@ -467,9 +522,18 @@ class Component extends DCLogic {
     var openNomina = function (key) {
       self.form = { nome: '', cognome: '', email: '', cf: '', key: key || allowed[0] };
       self.form.funcs = DLG.funcsFor(P, self.form.key).map(function (x) { return x.id; });
-      set({ nomina: true, nominaErr: null, editing: null, subOpen: false });
+      set({ nomina: true, nominaErr: null, editing: null, subOpen: false, rev: null });
       var first = document.getElementById('nomina-nome'); if (first) first.focus();
     };
+    /* Revoca e sostituzione (solo legale rappresentante): finestra con data di efficacia, impatti e firma dell'atto. */
+    var openRev = function (id, mode) {
+      var d = all.filter(function (x) { return x.id === id; })[0];
+      self.rform = { nome: '', cognome: '', email: '', cf: '', eff: DLG.iso(Date.now()), funcs: DLG.funcsFor('lr', d.key).map(function (x) { return x.id; }) };
+      set({ rev: { id: id, mode: mode }, revErr: null, nomina: false, editing: null, subOpen: false });
+      var first = document.getElementById(mode === 'sostituzione' ? 'sost-nome' : 'rev-eff'); if (first && first.focus) first.focus();
+    };
+    var byId = {};
+    DLG.list().forEach(function (d) { byId[d.id] = d; });
     var groups = DLG.ORDER.map(function (k) {
       var T = DLG.TYPES[k], canNom = DLG.canNominate(P, k);
       var rows = all.filter(function (d) { return d.key === k; }).map(function (d) {
@@ -479,21 +543,40 @@ class Component extends DCLogic {
         var edited = d.edited ? ' · atto di modifica dei poteri firmato da ' + d.edited.who + ' ' + MOD.when(d.edited.ts) + (d.edited.lr ? '' : ' · chi firma l’atto: [DA DEFINIRE]') : '';
         /* Invito in attesa: l'atto della nomina del legale rappresentante è firmato da lui; per le nomine dei delegati il firmatario è [DA DEFINIRE]. */
         var pending = d.signed ? 'Atto firmato da ' + d.signed.by + ' il ' + DLG.full(d.signed.at) + ' · in attesa di accettazione' : 'atto generato il ' + short(d.nominated) + ' · firmatario [DA DEFINIRE] · in attesa di accettazione';
+        /* Revoca o sostituzione programmata: il delegato resta attivo fino alla data di efficacia. */
+        var pl = d.planned, planned = '', note = '';
+        if (pl) {
+          planned = pl.kind === 'sostituzione' ? 'Sostituzione programmata al ' + DLG.full(pl.eff) + ' · subentra ' + pl.successorName : 'Revoca programmata al ' + DLG.full(pl.eff);
+          note = 'Atto firmato da ' + pl.signed.by + ' il ' + DLG.full(pl.signed.at);
+        }
+        var outgoing = d.replaces && byId[d.replaces];
+        if (!act && d.replaces) note = 'Subentra a ' + (outgoing ? DLG.nameOf(outgoing) : 'un delegato sostituito') + (outgoing && outgoing.planned ? ' dal ' + DLG.full(outgoing.planned.eff) : '');
         return {
-          id: d.id, name: name, email: d.email, active: act,
+          id: d.id, name: name, email: d.email, active: act, planned: planned, note: note,
           act: nominata + ' · ' + (act ? d.act : pending) + edited,
           sub: act ? 'Ultimo accesso ' + d.last : 'Invito inviato il ' + DLG.full(d.invited),
           status: act ? 'Attivo' : 'Invito in attesa', stClass: act ? 'ok' : 'wait',
-          canEdit: act && canNom, editing: st.editing === d.id, canReplace: act && P === 'lr', canInvite: !act && canNom,
+          canEdit: act && canNom, editing: st.editing === d.id, canReplace: act && P === 'lr' && !pl, canInvite: !act && canNom,
+          canSimulate: !!pl && P === 'lr',
+          openRevoke: function () { openRev(d.id, 'revoca'); },
+          openReplace: function () { openRev(d.id, 'sostituzione'); },
+          simulate: function () { DLG.simulateEffective(P, d.id); set({}); },
           readOnly: canNom || (act && P === 'lr') ? '' : 'non rientra nei tuoi poteri',
-          openEdit: function () { set({ editing: st.editing === d.id ? null : d.id, nomina: false }); },
+          openEdit: function () { set({ editing: st.editing === d.id ? null : d.id, nomina: false, rev: null }); },
           resend: function () { DLG.resend(P, d.id); set({}); },
           cancel: function () { DLG.cancel(P, d.id); set({}); },
           accept: function () { DLG.accept(P, d.id); set({}); }
         };
       });
       var editRow = rows.filter(function (r) { return r.editing && r.canEdit; })[0];
+      var revoked = DLG.revoked().filter(function (d) { return d.key === k; }).sort(function (a, b) { return b.revoked.eff - a.revoked.eff; }).map(function (d) {
+        var r = d.revoked;
+        return { name: DLG.nameOf(d),
+          what: (r.kind === 'sostituzione' ? 'Sostituito da ' + r.successorName + ' · ' : 'Revoca · ') + 'efficace dal ' + DLG.full(r.eff),
+          signed: 'Atto firmato da ' + r.signed.by + ' il ' + DLG.full(r.signed.at) };
+      });
       return {
+        revoked: revoked, hasRevoked: revoked.length > 0,
         key: k, title: T.group, count: rows.length, scope: T.scope, rows: rows, hasRows: rows.length > 0, empty: rows.length === 0,
         canNominate: canNom, nominateLabel: 'Nomina delegato ' + T.label.toLowerCase(),
         nominate: function () { openNomina(k); },
@@ -532,6 +615,43 @@ class Component extends DCLogic {
         set({ nomina: false, nominaErr: null });
       }
     };
+    var rev = null, R = st.rev && P === 'lr' ? byId[st.rev.id] : null;
+    if (R) {
+      var rf = self.rform, rErr = st.revErr || {}, isRep = st.rev.mode === 'sostituzione', imp = DLG.impacts(R.id), rName = DLG.nameOf(R);
+      /* Richieste in corso avviate dal delegato: passano in carico al legale rappresentante. */
+      var reqs = MOD.pending().filter(function (r) { return MOD.PEOPLE[r.by] && MOD.PEOPLE[r.by].name === rName; }).map(function (r) { return r.id + ' · ' + r.what + ' (' + MOD.stateOf(r).label + ')'; });
+      if (subBusy && inv && SUB.PEOPLE[inv.by] && SUB.PEOPLE[inv.by].name === rName) reqs.push('Cambio del legale rappresentante (' + SUB.STATES[subState].label + ')');
+      var readRev = function () {
+        ['nome', 'cognome', 'email', 'cf'].forEach(function (n) { var el = document.getElementById('sost-' + n); if (el) rf[n] = el.value; });
+        var e = document.getElementById('rev-eff'); if (e) rf.eff = e.value;
+      };
+      rev = {
+        mode: st.rev.mode, replace: isRep, name: rName, type: DLG.TYPES[R.key].one.charAt(0).toUpperCase() + DLG.TYPES[R.key].one.slice(1),
+        typeLabel: DLG.TYPES[R.key].label, title: isRep ? 'Sostituisci un delegato' : 'Revoca un delegato',
+        form: rf, err: rErr, min: DLG.iso(Date.now()),
+        inv: { nome: !!rErr.nome, cognome: !!rErr.cognome, email: !!rErr.email, cf: !!rErr.cf, eff: !!rErr.eff },
+        funcs: DLG.funcsFor('lr', R.key).map(function (x) { return { id: x.id, label: x.label, checked: rf.funcs.indexOf(x.id) >= 0 }; }),
+        toggleFunc: function (ev) {
+          var id = ev.target.value;
+          rf.funcs = rf.funcs.filter(function (x) { return x !== id; });
+          if (ev.target.checked) rf.funcs.push(id);
+        },
+        funcsText: imp.funcs.join('; ') + (isRep ? '. Alla data di efficacia passano al nuovo delegato, se ha già accettato, altrimenti al legale rappresentante fino all’accettazione.' : '. Alla data di efficacia restano al legale rappresentante.'),
+        alerts: imp.alerts ? imp.alerts + (isRep ? '. Passano al nuovo delegato dopo l’accettazione; fino ad allora al legale rappresentante.' : '. Passano al legale rappresentante.') : 'nessun avviso.',
+        requests: reqs.length ? reqs.join('; ') + ': passano in carico al legale rappresentante.' : 'nessuna.',
+        act: isRep ? 'La piattaforma genera un unico atto di sostituzione, firmato da te, con il delegato uscente, il nuovo delegato e la data di efficacia indicata.' : 'La piattaforma genera l’atto di revoca, firmato da te, con la data di efficacia indicata.',
+        confirmLabel: isRep ? 'Firma l’atto e invia l’invito' : 'Firma l’atto e conferma la revoca',
+        keydown: function (ev) { if (ev.key === 'Escape') { self.rform = null; set({ rev: null, revErr: null }); } },
+        close: function () { self.rform = null; set({ rev: null, revErr: null }); },
+        confirm: function () {
+          readRev();
+          var r = isRep ? DLG.replace(P, R.id, rf) : DLG.revoke(P, R.id, rf);
+          if (!r.ok) { set({ revErr: r.errors }); return; }
+          self.rform = null;
+          set({ rev: null, revErr: null });
+        }
+      };
+    }
     var Y = ['✓', '#1A6B4A'], N = ['—', '#9AA6B8'];
     var powers = [
       ['Firmare il primo contratto', Y, N, N, N],
@@ -562,7 +682,7 @@ class Component extends DCLogic {
       { ts: at(2026, 3, 2, 12, 0), who: 'Paolo Ferretti', what: 'ha nominato Giulia Marchetti e Davide Sala delegati' }
     ].concat(DLG.events()).map(function (l) { l.when = MOD.when(l.ts); return l; })).sort(function (x, y) { return y.ts - x.ts; });
     return { navTec: P === 'lr',
-      who: WHO[P], f: f, sub: sub, notice: notice, kpis: kpis, groups: groups, powers: powers, log: log, nomina: nomina,
+      who: WHO[P], f: f, sub: sub, notice: notice, kpis: kpis, groups: groups, powers: powers, log: log, nomina: nomina, rev: rev,
       nominaOpen: !!st.nomina && f.delegati, openNomina: function () { openNomina(); }, closeNomina: function () { self.form = null; set({ nomina: false, nominaErr: null }); },
       closeEdit: function () { set({ editing: null }); }
     };

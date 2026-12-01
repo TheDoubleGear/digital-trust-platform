@@ -526,9 +526,14 @@ class Component extends DCLogic {
     };
     /* Destinatari degli avvisi: le singole persone, raggruppate per tipo di delega, compresi i delegati attivi
        nominati in U (dtp-deleghe.js). Ai delegati operativi vanno solo gli avvisi sui consumi. */
+    /* Dopo una revoca o una sostituzione (dtp-deleghe.js) la persona uscente non riceve più avvisi: li riceve il legale
+       rappresentante, oppure il nuovo delegato dopo l'accettazione dell'atto. */
     var DLG = window.DTPDeleghe, actives = DLG.active();
-    var WHAT = { amm: 'tutte le soglie, ordini, fatture', op: 'solo avvisi sui consumi: soglie critiche ed esaurimento, in unità' };
-    var recipientGroups = [{ label: 'Legale rappresentante', people: [{ name: 'Paolo Ferretti', what: 'soglie critiche, esaurimento, scadenze' }] }].concat(['amm', 'op'].map(function (k) {
+    var WHAT = DLG.ALERTS;
+    var lrWhat = 'soglie critiche, esaurimento, scadenze' + DLG.alertsToLr().map(function (x) {
+      return '; al posto di ' + x.name + ' (delega ' + (x.kind === 'sostituzione' ? 'sostituita' : 'revocata') + (x.until ? ', fino all’accettazione di ' + x.until : '') + '): ' + WHAT[x.key];
+    }).join('');
+    var recipientGroups = [{ label: 'Legale rappresentante', people: [{ name: 'Paolo Ferretti', what: lrWhat }] }].concat(['amm', 'op'].map(function (k) {
       return { label: DLG.TYPES[k].group, people: actives.filter(function (d) { return d.key === k; }).map(function (d) { return { name: DLG.nameOf(d), what: WHAT[k] }; }) };
     }).filter(function (g) { return g.people.length; }));
     var IS = { paid: ['Pagata', '#E3F3EA', '#1A6B4A'], soon: ['In emissione', '#FDF1D6', '#855800'] };
