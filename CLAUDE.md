@@ -81,6 +81,11 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     esiti «Rinnovo confermato» e «Recesso registrato» in M5, N e O2 (pratica «Recesso · conguaglio da emettere»); il delegato
     amministrativo li invia per approvazione e li firma il legale rappresentante. In M5 il selettore dimostrativo
     «Contratto in corso / Recesso registrato / Cessato» mostra anche il contratto cessato.
+    Sempre in `dtp-demo-modifiche` stanno gli atti di modifica predisposti dal commerciale in O5 («Prepara atto di modifica»:
+    servizi e quantità dall'offerta attiva, prezzo ricalcolato, sconto entro la soglia del sistema, «Invia al cliente»), con
+    origine «Commerciale» e validazione automatica simulata «Atto validato»: in H «Da decidere», M5 e N il cliente li vede come
+    «Modifica dell'offerta proposta dal commerciale»; il legale rappresentante approva e firma, il delegato amministrativo invia
+    per approvazione e firma dopo l'approvazione, entrambi possono rifiutare con motivo facoltativo; O2 ne mostra stato ed esito.
     `dtp-subentro.js` tiene il cambio del legale rappresentante del cliente di esempio (invito da U-02, richiesta in V-03,
     esiti e approvazione in O2-07) in `localStorage` `dtp-demo-subentro`.
     `dtp-deleghe.js` tiene i delegati del cliente di esempio, più di uno per tipo (nomine, inviti in attesa, reinvio e annullamento
@@ -99,7 +104,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
-    soglie di M1-07, visita guidata della homepage, catalogo dei sei servizi, rinnovo con due opzioni e recesso guidato di M5.
+    soglie di M1-07, visita guidata della homepage, catalogo dei sei servizi, rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale.
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
 - `.github/workflows/pages.yml` — pubblicazione su GitHub Pages.

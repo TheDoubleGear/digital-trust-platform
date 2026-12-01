@@ -157,6 +157,53 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 </section>
 
+<sc-if value="{{prep.open}}" hint-placeholder-val="{{ false }}">
+<section class="dtp-card" id="atto-modifica" aria-labelledby="titolo-atto" style="background: #FFFFFF; border: 2px solid #0047BB; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h2 id="titolo-atto" tabindex="-1" style="margin: 0; font-size: 18px; font-weight: 600; outline: 0">Prepara atto di modifica</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762; max-width: 820px">Assicurazioni Aurora S.p.A. · a partire dall’offerta attiva del contratto DTP-2026-0418. Il prezzo è calcolato dalla piattaforma; prezzi e quantità sono valori d’esempio. La piattaforma valida l’atto in automatico e il cliente lo firma dal portale: il commerciale non firma e non attiva la modifica.</p>
+</div>
+<sc-if value="{{prep.form}}" hint-placeholder-val="{{ true }}">
+<div style="overflow-x: auto">
+<div role="table" aria-label="Servizi e quantità dell’atto di modifica" style="min-width: 720px; font-size: 14px">
+<div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1.6fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #D9E1EC; color: #4D5762; font-size: 12px">
+<span role="columnheader">Servizio</span><span role="columnheader" style="text-align: right">Quantità attiva</span><span role="columnheader" style="text-align: center">Nuova quantità</span><span role="columnheader" style="text-align: right">Differenza a listino</span>
+</div>
+<sc-for list="{{prep.rows}}" as="x" hint-placeholder-count="6">
+<div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1.6fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EAEFF5; align-items: center">
+<span role="cell" style="font-weight: 500">{{x.name}}</span>
+<span role="cell" style="text-align: right; color: #4D5762">{{x.from}}</span>
+<span role="cell" style="display: flex; justify-content: center; align-items: center; gap: 8px"><button type="button" aria-label="Togli {{x.step}} unità a {{x.name}}" disabled="{{x.atMin}}" onClick="{{x.less}}" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 18px; font-weight: 600; color: {{x.lessFg}}; cursor: pointer">−</button><strong style="min-width: 70px; text-align: center">{{x.qty}}</strong><button type="button" aria-label="Aggiungi {{x.step}} unità a {{x.name}}" onClick="{{x.more}}" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 18px; font-weight: 600; color: #0047BB; cursor: pointer">+</button></span>
+<span role="cell" style="text-align: right; font-weight: 600">{{x.diff}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px">
+<label for="atto-sconto" style="font-size: 13px; font-weight: 600; color: #3A424C">Sconto sulla differenza di prezzo (facoltativo, %)</label>
+<input id="atto-sconto" type="text" inputmode="decimal" autocomplete="off" defaultValue="{{prep.sconto}}" onInput="{{prep.input}}" onChange="{{prep.apply}}" aria-invalid="{{prep.scontoInvalid}}" aria-describedby="atto-sconto-nota atto-sconto-err" style="min-height: 44px; max-width: 200px; padding: 0 12px; border-radius: 6px; border: 1px solid {{prep.scontoBorder}}; font: inherit; font-size: 15px">
+<span id="atto-sconto-nota" style="font-size: 12px; color: #4D5762">Entro la soglia controllata dal sistema, come nella modalità assistita di V-02: massimo {{prep.soglia}}% ({{prep.sogliaStato}}).</span>
+<span id="atto-sconto-err" role="alert" style="font-size: 12px; color: #B42318; font-weight: 600">{{prep.scontoErr}}</span>
+</div>
+<dl style="flex: 2 1 420px; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+<sc-for list="{{prep.summary}}" as="f" hint-placeholder-count="5">
+<div style="border: 1px solid #D9E1EC; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 12px; color: #4D5762">{{f.k}}</dt><dd style="margin: 0; font-size: 15px; font-weight: 600">{{f.v}}</dd><dd style="margin: 0; font-size: 12px; color: #4D5762">{{f.sub}}</dd></div>
+</sc-for>
+</dl>
+</div>
+<sc-if value="{{prep.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; color: #B42318; font-weight: 600">{{prep.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid #EAEFF5; padding-top: 16px">
+<button class="dtp-btn dtp-btn-o" type="button" onClick="{{prep.cancel}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Annulla</button>
+<button class="dtp-btn dtp-btn-p" type="button" onClick="{{prep.send}}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Invia al cliente</button>
+</div>
+</sc-if>
+<sc-if value="{{prep.done}}" hint-placeholder-val="{{ false }}">
+<div class="notice info-n" role="status" data-testid="esito-atto"><span class="ic" aria-hidden="true">✓</span><div class="b"><strong>{{prep.done.title}}</strong><p>{{prep.done.text}}</p><div class="acts"><a class="nbtn p" href="postel-O2-portafoglio.html">Vai alle pratiche in Portafoglio e contratti</a><button class="nbtn" type="button" onClick="{{prep.cancel}}">Chiudi</button></div></div></div>
+</sc-if>
+</section>
+</sc-if>
+
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <section class="dtp-card" aria-labelledby="titolo-contratti" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
@@ -164,7 +211,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <h2 id="titolo-contratti" style="margin: 0; font-size: 18px; font-weight: 600">Contratti e modifiche dell’offerta</h2>
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Storico da commercial orchestration, dal più recente</p>
 </div>
-<sc-if value="{{isCom}}" hint-placeholder-val="{{ true }}"><a class="dtp-btn" href="#co" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #B8C2CF; font-size: 13px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Apri in commercial orchestration</a></sc-if>
+<sc-if value="{{isCom}}" hint-placeholder-val="{{ true }}"><span style="display: flex; flex-wrap: wrap; gap: 8px"><button class="dtp-btn dtp-btn-p" type="button" id="prepara-atto" onClick="{{prep.start}}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Prepara atto di modifica</button><a class="dtp-btn" href="#co" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #B8C2CF; font-size: 13px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Apri in commercial orchestration</a></span></sc-if>
 </div>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
 <sc-for list="{{orders}}" as="o" hint-placeholder-count="5">
@@ -356,7 +403,7 @@ class Component extends DCLogic {
     var MOD = window.DTPModifiche;
     var mods = MOD.list().map(function (r) {
       var s = MOD.stateOf(r);
-      return { ts: r.created, date: MOD.when(r.created).replace(/, \d\d:\d\d$/, ''), what: r.what, meta: r.id + ' · avviata da ' + MOD.PEOPLE[r.by].name + ' (' + MOD.PEOPLE[r.by].role + ') · ' + MOD.approvalText(r) + (r.verified ? ' · firma verificata in automatico' : ''),
+      return { ts: r.created, date: MOD.when(r.created).replace(/, \d\d:\d\d$/, ''), what: r.what, meta: r.id + (MOD.fromCom(r) ? ' · atto predisposto da ' + MOD.PEOPLE.com.name + ' (commerciale), atto validato dalla piattaforma' : ' · avviata da ' + MOD.PEOPLE[r.by].name + ' (' + MOD.PEOPLE[r.by].role + ')') + ' · ' + MOD.approvalText(r) + (r.verified ? ' · firma verificata in automatico' : ''),
         state: s.postel, bg: s.bg, fg: s.fg, amount: money && r.amount != null ? DTP.eur(r.amount) : '' };
     });
     var inCorso = MOD.pending()[0] || null;
@@ -394,6 +441,60 @@ class Component extends DCLogic {
       sospeso: ['Tenant sospeso', INV.num + amt + ' non pagata a 45 giorni (valore d’esempio) · sospeso fino al pagamento', '#B42318']
     }[ps];
     var pagamenti = { label: 'Pagamenti', value: PAY[0], sub: PAY[1], color: PAY[2] };
+    /* Atto di modifica dell'offerta predisposto dal commerciale (issue #56): composizione a partire dall'offerta attiva,
+       prezzo ricalcolato dalla piattaforma, sconto facoltativo entro la soglia del sistema, invio al cliente.
+       Lo sconto si legge dal campo all'uscita (onChange), così la digitazione non perde il fuoco. */
+    var E = DTP.esempio, add = st.add || {}, prepOut = st.prepOut || null;
+    self.sconto = self.sconto == null ? '' : self.sconto;
+    var sc = DTP.checkSconto(st.sconto == null ? '' : st.sconto);
+    var lines = DTP.services.filter(function (sv) { return add[sv.id] > 0; }).map(function (sv) {
+      var from = E.config[sv.id] || 0; return { sv: sv, q: add[sv.id], from: from, to: from + add[sv.id], price: Math.round(add[sv.id] * sv.unit * 100) / 100 };
+    });
+    var listino = Math.round(lines.reduce(function (a, l) { return a + l.price; }, 0) * 100) / 100;
+    var scontoEur = sc.ok ? Math.round(listino * sc.value) / 100 : 0;
+    var netto = Math.round((listino - scontoEur) * 100) / 100;
+    var newCfg = Object.assign({}, E.config); lines.forEach(function (l) { newCfg[l.sv.id] = l.to; });
+    var before = E.contratto(), after = DTP.price(newCfg, { fee: false });
+    var setAdd = function (id, q) { var a = Object.assign({}, add); if (q > 0) a[id] = q; else delete a[id]; self.setState({ add: a, prepErr: '' }); };
+    var focusLater = function (id) { setTimeout(function () { var el = document.getElementById(id); if (el) el.focus(); }, 0); };
+    var prep = {
+      open: isCom && !!st.prep, form: !prepOut, done: prepOut,
+      soglia: DTP.num(DTP.sogliaSconto), sogliaStato: DTP.SOGLIA_SCONTO_STATO,
+      sconto: self.sconto, scontoErr: sc.ok ? '' : sc.error, scontoInvalid: sc.ok ? 'false' : 'true', scontoBorder: sc.ok ? '#B8C2CF' : '#B42318',
+      err: st.prepErr || '',
+      rows: DTP.services.map(function (sv) {
+        var from = E.config[sv.id] || 0, q = add[sv.id] || 0;
+        return { name: sv.name, step: DTP.num(sv.step), from: DTP.num(from), qty: DTP.num(from + q), atMin: q <= 0, lessFg: q > 0 ? '#0047BB' : '#9AA6B8',
+          diff: q ? '+' + DTP.num(q) + ' · ' + DTP.eur(Math.round(q * sv.unit * 100) / 100) : '—',
+          less: function () { if (q > 0) setAdd(sv.id, q - sv.step); }, more: function () { setAdd(sv.id, q + sv.step); } };
+      }),
+      summary: [
+        ['Differenza a listino', DTP.eur(listino), 'componente variabile, IVA esclusa'],
+        ['Sconto del commerciale', sc.ok && sc.value ? DTP.num(sc.value) + '% (− ' + DTP.eur(scontoEur) + ')' : 'nessuno', 'entro la soglia del sistema'],
+        ['Differenza di prezzo', DTP.eur(netto), 'importo proposto al cliente'],
+        ['Componente variabile', DTP.eur(before.variabile) + ' → ' + DTP.eur(after.variabile - scontoEur), 'canone mensile del tenant invariato · ' + DTP.SEGNAPOSTO],
+        ['Scadenza della proposta', '[DA DEFINIRE]', 'numero massimo di proposte: [DA DEFINIRE]']
+      ].map(function (f) { return { k: f[0], v: f[1], sub: f[2] }; }),
+      start: function () { self.sconto = ''; self.setState({ prep: true, add: {}, sconto: '', prepErr: '', prepOut: null }); focusLater('titolo-atto'); },
+      cancel: function () { self.setState({ prep: false, prepOut: null, prepErr: '' }); focusLater('prepara-atto'); },
+      input: function (ev) { self.sconto = ev.target.value; },
+      apply: function (ev) { self.sconto = ev.target.value; self.setState({ sconto: ev.target.value }); },
+      send: function () {
+        var cur = DTP.checkSconto(self.sconto);
+        if (!lines.length) { self.setState({ sconto: self.sconto, prepErr: 'Aumenta almeno una quantità per preparare l’atto di modifica.' }); return; }
+        if (!cur.ok) { self.setState({ sconto: self.sconto, prepErr: '' }); focusLater('atto-sconto'); return; }
+        var sEur = Math.round(listino * cur.value) / 100, net = Math.round((listino - sEur) * 100) / 100;
+        var what = lines.length === 1 ? 'Upgrade ' + lines[0].sv.name + ': +' + DTP.num(lines[0].q) + ' unità'
+          : 'Modifica dell’offerta: ' + lines.map(function (l) { return l.sv.name + ' +' + DTP.num(l.q); }).join(', ');
+        var detail = lines.map(function (l) { return l.sv.name + ' da ' + DTP.num(l.from) + ' a ' + DTP.num(l.to) + ' unità'; }).join(' · ');
+        var r = MOD.propose({ role: 'com', what: what, detail: detail, amount: net,
+          data: { lines: lines.map(function (l) { return { id: l.sv.id, from: l.from, to: l.to }; }), listino: listino, sconto: cur.value, scontoEur: sEur } });
+        if (!r) return;
+        self.setState({ sconto: self.sconto, prepOut: { title: 'Atto di modifica ' + r.id + ' inviato al cliente',
+          text: 'Esito della validazione della piattaforma: Atto validato. La pratica è in Portafoglio e contratti con origine «Commerciale», in attesa di firma del cliente. Riceverai l’esito della decisione del cliente.' } });
+        focusLater('titolo-atto');
+      }
+    };
     return { adminNote: money ? 'Stato dei pagamenti e delle modifiche contrattuali richieste dal portale cliente.' : 'Per Operations lo stato dei pagamenti è indicato senza importi.',
       admin: [
         inCorso ? { label: 'Richiesta in corso', value: inCorso.what, sub: inCorso.id + " · " + MOD.stateOf(inCorso).postel + " · " + MOD.approvalText(inCorso), color: '#855800' }
@@ -402,7 +503,7 @@ class Component extends DCLogic {
         pagamenti,
         { label: 'Stato del rinnovo e della conservazione dei dati', value: 'In scadenza', sub: 'rinnovo non tacito · decisione del cliente attesa entro il 30 nov · senza rinnovo, dal 28 feb 2027 servizio disabilitato e dati conservati per 90 giorni (valore d’esempio), poi cancellati', color: '#1A1C1E' }
       ],
-      who: WHO[P], nav: nav, ext: ext,
+      who: WHO[P], nav: nav, ext: ext, prep: prep,
       isCom: isCom, isOps: isOps, head: head, vtabs: vtabs, view: view, m1kpi: m1kpi, svc: svc, orders: orders, tickets: tickets, alerts: alerts
     };
   }
