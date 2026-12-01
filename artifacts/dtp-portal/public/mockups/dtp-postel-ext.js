@@ -34,7 +34,7 @@
     function show(reg) {
       ta.setAttribute('aria-selected', !reg); tr.setAttribute('aria-selected', reg);
       pa.hidden = reg; pr.hidden = !reg;
-      t.textContent = reg ? 'Crea il tuo account Postel' : 'Accedi al tuo account Postel';
+      t.textContent = reg ? 'Crea il tuo account MyPoste Business' : 'Accedi al tuo account MyPoste Business';
     }
     ta.onclick = function () { show(false); };
     tr.onclick = function () { show(true); };
@@ -48,7 +48,7 @@
       if (!EM.test(email) || !pw) { firstInvalid(pa); return; }
       $('a-pw').value = '';
       writeJSON(ACCOUNT_KEY, {
-        origine: 'accesso', email: email.toLowerCase(), nome: 'Mario', cognome: 'Rossi', cf: 'RSSMRA80A01H501U', tel: '+390000000000',
+        origine: 'accesso', email: email.toLowerCase(), nome: 'Mario', cognome: 'Rossi', cf: 'RSSMRA80A01H501U', tel: '+39 347 812 4590',
         azienda: { ragione: 'Azienda Demo S.r.l.', piva: '12345678901' }
       });
       back();
@@ -115,7 +115,7 @@
     } else {
       d = readJSON(DRAFT_KEY); key = DRAFT_KEY;
       f = d && d.submitted && d.invoice;
-      if (f) f.causale = 'DTP ' + f.ref;
+      if (f) f.causale = 'DTP ' + f.ref + ' ' + f.num;
     }
     if (!f) { $('px-missing').hidden = false; $('px-form-wrap').hidden = true; return; }
     var eur = window.DTP ? window.DTP.eur : function (n) { return n.toFixed(2).replace('.', ',') + ' €'; };

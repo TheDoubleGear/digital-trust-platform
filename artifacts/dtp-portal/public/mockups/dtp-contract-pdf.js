@@ -6,7 +6,7 @@
     var doc = new root.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
     var y = 25, bottom = 273, width = 174;
     var d = input.data, c = input.contract, D = root.DTP;
-    doc.setProperties({ title: 'Bozza dimostrativa ' + c.id, author: 'Digital Trust Platform' });
+    doc.setProperties({ title: 'Prototipo dimostrativo ' + c.id, author: 'Digital Trust Platform' });
 
     function newPage() { doc.addPage(); y = 25; }
     function text(value, bold, size) {
@@ -30,10 +30,10 @@
     }
     function field(label, value) { text(label + ': ' + value); }
 
-    text('BOZZA DIMOSTRATIVA - NON VALIDA LEGALMENTE', true, 12);
+    text('PROTOTIPO DIMOSTRATIVO - NON VALIDO LEGALMENTE', true, 12);
     text('Documento generato da un prototipo. Testo contrattuale definitivo, condizioni generali e allegati da fornire e approvare a cura di Postel. Nessuna firma, richiesta o attivazione reale.');
     text('Contratto di fornitura dei servizi Digital Trust Platform', true, 17);
-    text('Riferimento ' + c.id + ' · bozza generata il ' + c.date.toLocaleDateString('it-IT'));
+    text('Riferimento ' + c.id + ' · generato il ' + c.date.toLocaleDateString('it-IT'));
     heading('1. Parti');
     text('Fornitore: Postel S.p.A. - dati societari [DA DEFINIRE].');
     field('Cliente (ragione sociale)', d.ragione);
@@ -51,7 +51,7 @@
     pr.lines.forEach(function (line, index) {
       if (y + 30 > bottom) newPage();
       text((index + 1) + '. ' + line.name, true);
-      text('Quantità: ' + D.num(line.qty) + ' unità · prezzo unitario di listino ' + D.unit3(line.unit) + ' €');
+      text('Quantità: ' + D.num(line.qty) + ' unità · prezzo unitario di listino ' + D.unit2(line.unit) + ' €');
       text('Importo, IVA esclusa: ' + D.eur(line.amount));
     });
     heading('4. Corrispettivi, IVA esclusa');
@@ -75,7 +75,7 @@
     text('12 mesi dall\'attivazione dell\'area clienti. Rinnovo non tacito: alla scadenza, in assenza di rinnovo, l\'accesso ai servizi è disabilitato e i dati sono conservati per [DA DEFINIRE] giorni, al termine dei quali sono cancellati.');
     heading('6. Firma, verifica e attivazione');
     text('Il contratto è firmato dal legale rappresentante fuori dalla piattaforma e caricato in formato PDF o P7M. Tipo di firma ammesso: Firma elettronica qualificata (FEQ) del legale rappresentante.');
-    text("Nel processo definitivo la piattaforma verifica in automatico la firma e la corrispondenza con i dati indicati. Una prima e-mail al legale rappresentante comunica l'esito della verifica e allega la prima fattura, da pagare con «Paga ora» (sistema di pagamento di Postel) oppure con bonifico, senza addebito automatico. Dopo il pagamento una seconda e-mail conferma il pagamento, allega il contratto e comunica l'attivazione dell'area clienti con i servizi; l'accesso avviene con le credenziali dell'account Postel del legale rappresentante. Questa bozza non avvia alcuna attivazione.");
+    text("Nel processo definitivo la piattaforma verifica in automatico la firma e la corrispondenza con i dati indicati. Una prima e-mail al legale rappresentante comunica l'esito della verifica e allega la prima fattura, da pagare con «Paga ora» (sistema di pagamento di Postel) oppure con bonifico, senza addebito automatico. Dopo il pagamento una seconda e-mail conferma il pagamento, allega il contratto e comunica l'attivazione dell'area clienti con i servizi; l'accesso avviene con le credenziali dell'account MyPoste Business del legale rappresentante. Questo prototipo non avvia alcuna attivazione.");
     heading('7. Condizioni generali e trattamento dei dati');
     text('[TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL]');
     text('Nessuna firma acquisita. Documento esclusivamente dimostrativo.', true);
@@ -84,7 +84,7 @@
     for (var page = 1; page <= pages; page++) {
       doc.setPage(page);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(86, 98, 122);
-      doc.text('DIGITAL TRUST PLATFORM · BOZZA DIMOSTRATIVA', 18, 13);
+      doc.text('DIGITAL TRUST PLATFORM · PROTOTIPO DIMOSTRATIVO', 18, 13);
       doc.text(c.id + ' · Non valida legalmente', 18, 286);
       doc.text('Pagina ' + page + ' di ' + pages, 192, 286, { align: 'right' });
     }

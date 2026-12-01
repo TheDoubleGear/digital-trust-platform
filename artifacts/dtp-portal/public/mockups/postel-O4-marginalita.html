@@ -153,10 +153,10 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <section class="dtp-card" aria-labelledby="titolo-trend" style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
 <div>
-<h2 id="titolo-trend" style="margin: 0; font-size: 18px; font-weight: 600">Il margine sale da 57,2% a 61,0% nell'anno</h2>
+<h2 id="titolo-trend" style="margin: 0; font-size: 18px; font-weight: 600">Il margine sale da 56,5% a 60,3% nell'anno</h2>
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Margine lordo mensile in % dei ricavi · il calo di agosto segue i volumi stagionali</p>
 </div>
-<svg viewBox="0 0 480 220" width="100%" role="img" aria-label="Margine lordo mensile: 57,2% a gennaio, 58,8% ad agosto, 61,0% a ottobre" style="display: block; font-family: inherit">
+<svg viewBox="0 0 480 220" width="100%" role="img" aria-label="Margine lordo mensile: 56,5% a gennaio, 58,1% ad agosto, 60,3% a ottobre" style="display: block; font-family: inherit">
 <line x1="40" x2="470" y1="{{t.y62}}" y2="{{t.y62}}" stroke="#EAEFF5"></line>
 <line x1="40" x2="470" y1="{{t.y59}}" y2="{{t.y59}}" stroke="#EAEFF5"></line>
 <line x1="40" x2="470" y1="{{t.y56}}" y2="{{t.y56}}" stroke="#EAEFF5"></line>
@@ -165,8 +165,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 <text x="32" y="{{t.y56t}}" text-anchor="end" font-size="11" fill="#4D5762">56%</text>
 <path d="{{t.line}}" fill="none" stroke="#0047BB" stroke-width="2.5" stroke-linejoin="round"></path>
 <circle cx="{{t.lastX}}" cy="{{t.lastY}}" r="5" fill="#0047BB" stroke="#FFFFFF" stroke-width="2"></circle>
-<text x="{{t.lastLx}}" y="{{t.lastLy}}" text-anchor="end" font-size="12" font-weight="600" fill="#1A1C1E">61,0%</text>
-<text x="{{t.firstX}}" y="{{t.firstLy}}" font-size="12" font-weight="600" fill="#1A1C1E">57,2%</text>
+<text x="{{t.lastLx}}" y="{{t.lastLy}}" text-anchor="end" font-size="12" font-weight="600" fill="#1A1C1E">60,3%</text>
+<text x="{{t.firstX}}" y="{{t.firstLy}}" font-size="12" font-weight="600" fill="#1A1C1E">56,5%</text>
 <sc-for list="{{t.ticks}}" as="x" hint-placeholder-count="10">
 <text x="{{x.x}}" y="210" text-anchor="middle" font-size="11" fill="#4D5762">{{x.l}}</text>
 </sc-for>
@@ -205,8 +205,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-passivo" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
-<h2 id="titolo-passivo" style="margin: 0; font-size: 18px; font-weight: 600">Ciclo passivo: costi diretti del 6,6% sopra il budget</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">€ 1.513k contro € 1.420k di budget a ottobre · lo scostamento viene dalle verifiche manuali e dal fornitore di riconoscimento</p>
+<h2 id="titolo-passivo" style="margin: 0; font-size: 18px; font-weight: 600">Ciclo passivo: costi diretti del 7,1% sopra il budget</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">€ 1.430k contro € 1.335k di budget a ottobre · lo scostamento viene dalle verifiche manuali e dal fornitore di riconoscimento</p>
 </div>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Stato fatture<select style="min-height: 44px; min-width: 180px; padding: 0 10px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutte</option><option>Da approvare</option><option>Approvate</option><option>Pagate</option></select></label>
 </div>
@@ -358,13 +358,13 @@ class Component extends DCLogic {
     var filters = [{ label: 'Periodo', value: 'Gen → ott 2026' }, { label: 'Settore', value: 'Tutti' }, { label: 'Servizio', value: 'Tutti' }, { label: 'Cliente', value: 'Tutti' }];
     if (isCdg) filters.push({ label: 'Fornitore', value: 'Tutti' });
     var kpis = [
-      { label: 'Ricavi YTD', value: '€ 3,69 M', color: '#1A1C1E', sub: 'canoni € 3,33 M · overage € 357k' },
-      { label: 'Costi diretti', value: '€ 1,51 M', color: '#1A1C1E', sub: '41,0% dei ricavi' },
-      { label: 'Margine lordo', value: '€ 2,18 M', color: '#1A1C1E', sub: 'ricavi meno costi diretti' },
-      { label: 'Margine %', value: '59,0%', color: '#1A6B4A', sub: '+1,6 punti rispetto al 2025' }
+      { label: 'Ricavi YTD', value: '€ 3,42 M', color: '#1A1C1E', sub: 'canoni € 3,07 M · overage € 357k' },
+      { label: 'Costi diretti', value: '€ 1,43 M', color: '#1A1C1E', sub: '41,8% dei ricavi' },
+      { label: 'Margine lordo', value: '€ 1,99 M', color: '#1A1C1E', sub: 'ricavi meno costi diretti' },
+      { label: 'Margine %', value: '58,3%', color: '#1A6B4A', sub: '+1,6 punti rispetto al 2025' }
     ];
     if (isCdg) {
-      kpis.push({ label: 'Costo medio per transazione', value: '€ 0,149', color: '#1A1C1E', sub: '10,1 M transazioni da inizio anno' });
+      kpis.push({ label: 'Costo medio per transazione', value: '€ 0,145', color: '#1A1C1E', sub: '9,8 M transazioni da inizio anno' });
       kpis.push({ label: 'Fatture passive da approvare', value: '6', color: '#855800', sub: '€ 61k da 4 fornitori' });
     }
     var S = [
@@ -372,8 +372,7 @@ class Component extends DCLogic {
       ['Document Composition (contratti e atti)', 861.9, 466.3, 4.31, 0.200, 0.108],
       ['Firma FEQ / FEA', 1102.9, 491.2, 3.68, 0.300, 0.134],
       ['Notifiche e Business Communication', 165.1, 69.0, 3.83, 0.043, 0.018],
-      ['Fatturazione elettronica', 89.4, 33.1, 1.10, 0.081, 0.030],
-      ['Assistenza (PIX)', 264.7, 83.2, 0.26, 1.018, 0.320]
+      ['Fatturazione elettronica', 89.4, 33.1, 1.10, 0.081, 0.030]
     ];
     var pct = function (x) { return x.toFixed(1).replace('.', ',') + '%'; };
     var k = function (x) { return '€ ' + Math.round(x).toLocaleString('it-IT') + 'k'; };
@@ -390,11 +389,11 @@ class Component extends DCLogic {
       var mu = s[4] - s[5];
       return { name: s[0], vol: s[3].toLocaleString('it-IT', { minimumFractionDigits: 2 }) + ' M', price: eu(s[4]), cost: eu(s[5]), marg: eu(mu), color: mu / s[4] < 0.3 ? '#A3201A' : '#1A1C1E' };
     });
-    var bySector = [['Retail e servizi', 277.3, 155.0], ['Energia e utility', 512.3, 249.8], ['Telecomunicazioni', 581.9, 245.3], ['Assicurazioni', 1102.4, 440.1], ['Banche e finanza', 1215.6, 423.1]].map(function (b) {
+    var bySector = [['Retail e servizi', 257.4, 146.5], ['Energia e utility', 475.5, 236.1], ['Telecomunicazioni', 540.2, 231.8], ['Assicurazioni', 1023.3, 415.9], ['Banche e finanza', 1128.4, 399.8]].map(function (b) {
       var m = (b[1] - b[2]) / b[1] * 100;
       return { name: b[0], rev: k(b[1]), cost: k(b[2]), marg: k(b[1] - b[2]), pct: pct(m), w: m.toFixed(1) + '%', color: m < 50 ? '#B03A0B' : '#1A1C1E' };
     });
-    var mv = [57.2, 57.6, 58.1, 58.5, 59.0, 59.3, 59.7, 58.8, 60.4, 61.0];
+    var mv = [56.5, 56.9, 57.4, 57.8, 58.3, 58.6, 59.0, 58.1, 59.7, 60.3];
     var ml = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott'];
     var X = function (i) { return 56 + i * (404 / 9); };
     var Y = function (v) { return 190 - (v - 55) / 8 * 170; };
@@ -402,8 +401,8 @@ class Component extends DCLogic {
     var t = {
       line: mv.map(function (v, i) { return (i ? 'L' : 'M') + f1(X(i)) + ' ' + f1(Y(v)); }).join(' '),
       y62: f1(Y(62)), y59: f1(Y(59)), y56: f1(Y(56)), y62t: f1(Y(62) + 4), y59t: f1(Y(59) + 4), y56t: f1(Y(56) + 4),
-      lastX: f1(X(9)), lastY: f1(Y(61)), lastLx: f1(X(9) - 10), lastLy: f1(Y(61) - 10),
-      firstX: f1(X(0) - 4), firstLy: f1(Y(57.2) + 22),
+      lastX: f1(X(9)), lastY: f1(Y(60.3)), lastLx: f1(X(9) - 10), lastLy: f1(Y(60.3) - 10),
+      firstX: f1(X(0) - 4), firstLy: f1(Y(56.5) + 22),
       ticks: ml.map(function (l, i) { return { l: l, x: f1(X(i)) }; })
     };
     var suppliers = [
@@ -411,7 +410,6 @@ class Component extends DCLogic {
       ['DocFactory S.r.l.', 'Composizione documenti', 'Document Composition', 466.3, 450, '2 · € 21k'],
       ['ArchiviaNorma S.r.l.', 'Conservazione a norma', 'Conservazione a norma', 236.3, 190, '2 · € 26k'],
       ['MessaggiPro S.r.l.', 'SMS, e-mail e codici OTP', 'Notifiche, Firma FEQ / FEA', 152.2, 160, '1 · € 5k'],
-      ['HelpDesk Partner S.r.l.', 'Assistenza di secondo livello', 'Assistenza (PIX)', 83.2, 85, '—'],
       ['Canale SDI S.r.l.', 'Canale SDI', 'Fatturazione elettronica', 33.1, 35, '—']
     ].map(function (r) {
       var d = (r[3] / r[4] - 1) * 100;

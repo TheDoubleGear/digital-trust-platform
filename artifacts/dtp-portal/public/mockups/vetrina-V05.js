@@ -14,7 +14,7 @@
     var list = D.services.filter(function (s) { return s.family === f; });
     if (!list.length) return '';
     return '<div class="pv-group" role="group" aria-label="' + e(f) + '"><h3>' + e(f) + '</h3><div class="pv-checks">' + list.map(function (s) {
-      return '<label><input type="checkbox" name="svc" value="' + e(s.id) + '"' + (s.id === pre ? ' checked' : '') + '><span>' + e(s.name) + '<small>' + D.unit3(s.unit) + ' € per unità</small></span></label>';
+      return '<label><input type="checkbox" name="svc" value="' + e(s.id) + '"' + (s.id === pre ? ' checked' : '') + '><span>' + e(s.name) + '<small>' + D.unit2(s.unit) + ' € per unità</small></span></label>';
     }).join('') + '</div></div>';
   }).join('');
   if (pre) {

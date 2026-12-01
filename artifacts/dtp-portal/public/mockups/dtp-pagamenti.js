@@ -1,8 +1,9 @@
 /* Pagamenti del cliente di esempio (Assicurazioni Aurora S.p.A.), condivisi tra H-02, M4 e le pagine Postel.
    - Nessun addebito automatico: ogni fattura si paga con «Paga ora» (sistema di pagamento di Postel, simulato in V-07)
      o con bonifico (IBAN e causale). L'approvazione della fattura è una presa visione e non blocca il pagamento.
-   - A fattura scaduta la DTP invia solleciti a 7, 15 e 30 giorni e ne informa commerciale e controllo di gestione;
-     a 45 giorni il tenant è sospeso fino al pagamento. Tutti i giorni sono valori d'esempio.
+   - Tre stati dimostrativi: In regola, In scadenza, Scaduto. A fattura scaduta la DTP invia solleciti a 7, 15 e 30 giorni
+     e ne informa commerciale e controllo di gestione; a 45 giorni il tenant è sospeso fino al pagamento.
+     Tutti i giorni sono valori d'esempio.
    Stato dimostrativo dei pagamenti in sessionStorage "dtp-demo-stato-pagamenti" (stesso valore in H e M4);
    pagamento di una fattura con «Paga ora» in sessionStorage "dtp-demo-pagamento-fattura" (letto e completato da V-07).
    Nessun dato di pagamento viene conservato. */
@@ -18,11 +19,14 @@
   var STATES = [
     { key: 'regola', label: 'In regola' },
     { key: 'scadenza', label: 'In scadenza' },
-    { key: 's1', label: '1° sollecito', days: 7, date: '7 dic 2026' },
-    { key: 's2', label: '2° sollecito', days: 15, date: '15 dic 2026' },
-    { key: 's3', label: '3° sollecito', days: 30, date: '30 dic 2026' },
-    { key: 'sospeso', label: 'Sospeso', days: 45, date: '14 gen 2027' }
+    /* Fattura scaduta da 32 giorni (valore d'esempio): i tre solleciti sono stati inviati, la sospensione è a 45 giorni. */
+    { key: 'scaduto', label: 'Scaduto', days: 32, date: '1 gen 2027' }
   ];
+  /* Solleciti a 7, 15 e 30 giorni dalla scadenza (valori d'esempio), con la data di invio. */
+  var REMINDERS = [{ days: 7, date: '7 dic 2026' }, { days: 15, date: '15 dic 2026' }, { days: 30, date: '30 dic 2026' }];
+  var SUSPEND_DAYS = 45;
+  /* Stati salvati da versioni precedenti del prototipo (solleciti e sospensione) diventano «Scaduto». */
+  var LEGACY = { s1: 'scaduto', s2: 'scaduto', s3: 'scaduto', sospeso: 'scaduto' };
   var SUSPEND_DATE = '14 gennaio 2027';
   var DEFAULT = 'scadenza';
 
@@ -34,6 +38,7 @@
     if (memory) return memory;
     var s = store(), v = null;
     if (s) { try { v = s.getItem(STATE_KEY); } catch (e) {} }
+    if (LEGACY[v]) v = LEGACY[v];
     return byKey(v) ? v : DEFAULT;
   }
   function setState(k) {
@@ -57,23 +62,22 @@
     var base = { pay: !!opts.money, iban: !!opts.money, state: state, label: s.label };
     if (state === 'scadenza') return Object.assign(base, { cls: 'info-n', ic: 'i',
       title: 'Fattura ' + n + ' in scadenza il ' + INVOICE.due,
-      text: amount + 'Puoi pagarla con «Paga ora» o con bonifico. L’approvazione è una presa visione e non blocca il pagamento.' });
-    if (state === 's1' || state === 's2') return Object.assign(base, { cls: 'warn-n', ic: '!',
-      title: (state === 's1' ? 'Primo' : 'Secondo') + ' sollecito · fattura ' + n + ' scaduta da ' + s.days + ' giorni' + VE,
-      text: amount + 'Ti chiediamo di pagarla appena possibile. Abbiamo informato anche il tuo referente commerciale.' });
-    if (state === 's3') return Object.assign(base, { cls: 'crit-n', ic: '!',
-      title: 'Ultimo sollecito · servizi sospesi dal ' + SUSPEND_DATE + ' se la fattura non viene pagata',
-      text: amount + 'Fattura ' + n + ' scaduta da 30 giorni' + VE + '. Senza pagamento, 45 giorni dopo la scadenza' + VE + ' i servizi vengono sospesi.' });
-    return Object.assign(base, { cls: 'off-n', ic: '■', iban: false,
-      title: 'Servizi sospesi per mancato pagamento',
-      text: 'Fattura ' + n + ' non pagata 45 giorni dopo la scadenza' + VE + ': le chiamate ai servizi sono bloccate fino al pagamento. I dati restano conservati e l’accesso al portale resta disponibile. Accesso durante la sospensione: [DA DEFINIRE].' });
+      text: amount + 'Puoi pagarla con «Paga ora» o con bonifico.' });
+    return Object.assign(base, { cls: 'crit-n', ic: '!',
+      title: 'Fattura ' + n + ' scaduta da ' + s.days + ' giorni' + VE,
+      text: amount + remindersText() + ' A ' + SUSPEND_DAYS + ' giorni dalla scadenza' + VE + ', il ' + SUSPEND_DATE + ', il tenant è sospeso fino al pagamento. Abbiamo informato anche il tuo referente commerciale.' });
+  }
+  /* «Solleciti inviati a 7, 15 e 30 giorni dalla scadenza (valori d'esempio): 7 dic, 15 dic e 30 dic 2026.» */
+  function remindersText() {
+    var d = REMINDERS.map(function (r) { return r.date.replace(' 2026', ''); });
+    return 'Solleciti inviati a ' + REMINDERS.map(function (r) { return r.days; }).join(', ').replace(/, (\d+)$/, ' e $1') + ' giorni dalla scadenza (valori d’esempio): ' +
+      d.slice(0, -1).join(', ') + ' e ' + d[d.length - 1] + ' 2026.';
   }
   /* Stato della fattura aperta nell'elenco, secondo lo stato dimostrativo. */
   function invoiceState(state) {
     var s = byKey(state);
-    if (state === 'regola' || state === 'scadenza') return null;
-    if (state === 'sospeso') return { label: 'Scaduta · tenant sospeso', bg: '#5B6573', fg: '#FFFFFF' };
-    return { label: 'Scaduta · ' + s.label, bg: state === 's3' ? '#FDECEA' : state === 's2' ? '#FDE7D3' : '#FFF4DC', fg: state === 's3' ? '#B42318' : state === 's2' ? '#8A3B00' : '#855800' };
+    if (!s || state === 'regola' || state === 'scadenza') return null;
+    return { label: 'Scaduta da ' + s.days + ' giorni', bg: '#FDECEA', fg: '#B42318' };
   }
   /* Coordinate per il bonifico di una fattura. */
   function iban(num, amount) { return { beneficiario: 'Postel', iban: '[IBAN POSTEL]', causale: 'DTP ' + num, importo: amount }; }
@@ -86,6 +90,7 @@
 
   root.DTPPagamenti = {
     STATE_KEY: STATE_KEY, PAY_KEY: PAY_KEY, INVOICE: INVOICE, STATES: STATES, DEFAULT: DEFAULT, SUSPEND_DATE: SUSPEND_DATE,
+    SUSPEND_DAYS: SUSPEND_DAYS, REMINDERS: REMINDERS, remindersText: remindersText,
     getState: getState, setState: setState, effectiveState: effectiveState, isPaid: isPaid, paidRecord: paidRecord,
     notice: notice, invoiceState: invoiceState, iban: iban, startPayment: startPayment
   };

@@ -72,7 +72,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <p style="grid-column: 1 / -1; margin: 6px 0 0; font-size: 14px; color: #4D5762">Assicurazioni Aurora S.p.A. · {{svcCount}} servizi configurati · contratto attivo fino al 28 feb 2027 · scadenza tra 124 giorni · dati al 27 ott 2026</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
-<a class="dtp-linkcard" href="cliente-M1-panoramica.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600">3 di 6</span><span style="font-size: 12px; color: #4D5762">servizi in soglia</span></a>
+<a class="dtp-linkcard" href="cliente-M1-panoramica.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600">3 di 5</span><span style="font-size: 12px; color: #4D5762">servizi in soglia</span></a>
 <a class="dtp-linkcard" href="cliente-M1-panoramica.html" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600; color: #A3201A">1</span><span style="font-size: 12px; color: #4D5762">servizio esaurito</span></a>
 <a class="dtp-linkcard" href="#ordini" style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #D9E1EC; text-decoration: none; color: #1A1C1E; min-width: 150px"><span style="font-size: 20px; font-weight: 600">{{orderCount}}</span><span style="font-size: 12px; color: #4D5762">modifiche in corso</span></a>
 </div>
@@ -408,7 +408,7 @@ class Component extends DCLogic {
       var active = buy ? inCart : requested;
       var kv = [{ k: 'Quantità configurata', v: c ? n(c.qty) + ' unità' : 'Non attivo' }];
       if (c) kv.push({ k: 'Consumo previsto a fine periodo', v: n(c.fc) + ' unità' });
-      if (money) kv.push({ k: 'Prezzo unitario di listino', v: C.unit3(sv.unit) + ' €' });
+      if (money) kv.push({ k: 'Prezzo unitario di listino', v: C.unit2(sv.unit) + ' €' });
       var sub = u.reco
         ? 'Nuova quantità ' + n(u.to) + (money ? ' · prezzo ricalcolato ' + eur(u.price) + ' · overage evitato ' + eur(u.overage) : ' · evita l’overage previsto')
         : (c ? 'Da ' + n(u.from) + ' a ' + n(u.to) + ' unità' : 'Aggiunta all’offerta') + (money ? ' · ' + eur(u.price) : '');
@@ -480,7 +480,7 @@ class Component extends DCLogic {
         state: s.label, bg: s.bg, fg: s.fg, amount: money && r.amount != null ? eur(r.amount) : '' };
     }).concat([
       { what: 'Upgrade Firma FEQ / FEA · +5.000 unità', meta: 'ORD-2026-1187 · 24 ott 2026 · avviato da Giulia Marchetti', state: 'In attivazione', bg: '#FDF1D6', fg: '#855800', amount: money ? eur(E.upgradeInCorsoPrezzo()) : '' },
-      { what: 'Offerta componibile · durata annuale · 6 servizi', meta: 'ORD-2026-0311 · 1 mar 2026 · firmato da Paolo Ferretti', state: 'Attivo', bg: '#E3F3EA', fg: '#1A6B4A', amount: money ? eur(E.contratto().totale) : '' }
+      { what: 'Offerta componibile · durata annuale · 5 servizi', meta: 'ORD-2026-0311 · 1 mar 2026 · firmato da Paolo Ferretti', state: 'Attivo', bg: '#E3F3EA', fg: '#1A6B4A', amount: money ? eur(E.contratto().totale) : '' }
     ]);
     if (P === 'op') {
       orders = reqs.map(function (r) { return { what: r, meta: 'segnalazione inviata oggi a G. Marchetti e P. Ferretti', state: 'Segnalazione', bg: '#E5EFFF', fg: '#0047BB', amount: '' }; }).concat(orders);
@@ -520,9 +520,9 @@ class Component extends DCLogic {
       { kind: 'Condizioni', what: 'Nuove condizioni generali in vigore dal 1 dic 2026', meta: 'da accettare prima della prossima modifica dell’offerta', btn: 'Leggi e accetta', act: function () {} }
     ]);
     return { reviewTour: function () { if (window.DTPTour) window.DTPTour.open(); }, pay: (function () {
-      /* H-02: avvisi di pagamento (dtp-pagamenti.js). Chi non vede importi (delegato operativo) vede solo la sospensione, senza importi né pagamento. */
+      /* H-02: avvisi di pagamento (dtp-pagamenti.js): In regola, In scadenza, Scaduto. Il delegato operativo, che non vede importi, non li riceve. */
       var PG = window.DTPPagamenti, INV = PG.INVOICE, money = P !== 'op', st0 = PG.effectiveState(), amount = DTP.eur(DTP.esempio.overageOra());
-      var shown = money || st0 === 'sospeso' ? PG.notice(st0, { amount: money ? amount : null, money: money && !PG.isPaid(INV.num) }) : null;
+      var shown = money ? PG.notice(st0, { amount: money ? amount : null, money: money && !PG.isPaid(INV.num) }) : null;
       return {
         states: PG.STATES.map(function (x) { return { key: x.key, label: x.label, pressed: x.key === st0, pick: function () { PG.setState(x.key); self.setState({}); } }; }),
         notice: shown, href: 'vetrina-V07-pagamento-postel.html?fattura=' + INV.num,

@@ -66,19 +66,16 @@ test('M4: la fattura si paga con «Paga ora» o con bonifico anche senza approva
   assert.ok(openPage(M4, 'amm', {}, '#iban').$('[data-testid="iban"]'));
 });
 
-test('M4 e H-02: il selettore dimostrativo mostra scadenza, tre solleciti e sospensione, con i giorni d’esempio', () => {
+test('M4 e H-02: tre stati dimostrativi (In regola, In scadenza, Scaduto), con i giorni d’esempio', () => {
   const expected = {
     regola: null,
     scadenza: ['info-n', /Fattura FT-2026-11012 in scadenza il 30 novembre 2026/],
-    s1: ['warn-n', /Primo sollecito · fattura FT-2026-11012 scaduta da 7 giorni \(valore d’esempio\)/],
-    s2: ['warn-n', /Secondo sollecito · fattura FT-2026-11012 scaduta da 15 giorni \(valore d’esempio\)/],
-    s3: ['crit-n', /Ultimo sollecito · servizi sospesi dal 14 gennaio 2027.*45 giorni dopo la scadenza \(valore d’esempio\)/],
-    sospeso: ['off-n', /Servizi sospesi per mancato pagamento.*accesso al portale resta disponibile\. Accesso durante la sospensione: \[DA DEFINIRE\]/],
+    scaduto: ['crit-n', /Fattura FT-2026-11012 scaduta da 32 giorni \(valore d’esempio\).*Solleciti inviati a 7, 15 e 30 giorni dalla scadenza \(valori d’esempio\): 7 dic, 15 dic e 30 dic 2026\. A 45 giorni dalla scadenza \(valore d’esempio\), il 14 gennaio 2027, il tenant è sospeso fino al pagamento\./]
   };
   for (const file of [M4, H]) {
     for (const role of ['lr', 'amm']) {
       const p = openPage(file, role);
-      assert.deepEqual([...p.app.querySelectorAll('[data-stato]')].map(b => b.textContent), ['In regola', 'In scadenza', '1° sollecito', '2° sollecito', '3° sollecito', 'Sospeso'], file);
+      assert.deepEqual([...p.app.querySelectorAll('[data-stato]')].map(b => b.textContent), ['In regola', 'In scadenza', 'Scaduto'], file);
       for (const [key, exp] of Object.entries(expected)) {
         p.stato(key);
         const n = p.app.querySelector('[data-testid="notice-pagamento"]');
@@ -86,49 +83,53 @@ test('M4 e H-02: il selettore dimostrativo mostra scadenza, tre solleciti e sosp
         assert.ok(n.classList.contains(exp[0]), file + ' ' + key);
         assert.match(n.textContent.replace(/\s+/g, ' '), exp[1], file + ' ' + key);
         assert.ok(n.textContent.includes('Paga ora'), file + ' ' + key);
+        assert.doesNotMatch(n.textContent, /presa visione/, file + ' ' + key);
       }
       // Lo stato scelto vale anche nell'altra pagina della stessa scheda.
-      p.stato('s2');
+      p.stato('scaduto');
       const other = openPage(file === M4 ? H : M4, role, p.sessionDump());
-      assert.match(other.$('[data-testid="notice-pagamento"]').textContent, /Secondo sollecito/);
+      assert.match(other.$('[data-testid="notice-pagamento"]').textContent, /scaduta da 32 giorni/);
     }
   }
-  const m4 = openPage(M4, 'lr', { 'dtp-demo-stato-pagamenti': 's3' });
-  assert.match(m4.text(), /Scaduta · 3° sollecito/);
-  assert.match(m4.text(), /3° sollecito inviato per la fattura FT-2026-11012/);
-  // Il delegato operativo non vede importi: in H solo l'avviso di sospensione, senza importi né pagamento.
-  const op = openPage(H, 'op', { 'dtp-demo-stato-pagamenti': 's1' });
+  const m4 = openPage(M4, 'lr', { 'dtp-demo-stato-pagamenti': 'scaduto' });
+  assert.match(m4.text(), /Scaduta da 32 giorni/);
+  assert.match(m4.text(), /Fattura FT-2026-11012 scaduta da 32 giorni \(valore d'esempio\)\. Solleciti inviati a 7, 15 e 30 giorni/);
+  // Stati salvati da versioni precedenti (solleciti e sospensione) diventano «Scaduto».
+  for (const old of ['s1', 's2', 's3', 'sospeso']) assert.match(openPage(M4, 'lr', { 'dtp-demo-stato-pagamenti': old }).text(), /Scaduta da 32 giorni/, old);
+  // Il delegato operativo non vede importi né avvisi di pagamento.
+  const op = openPage(H, 'op', { 'dtp-demo-stato-pagamenti': 'scaduto' });
   assert.equal(op.app.querySelector('[data-testid="notice-pagamento"]'), null);
-  op.stato('sospeso');
-  const n = op.app.querySelector('[data-testid="notice-pagamento"]');
-  assert.match(n.textContent, /Servizi sospesi per mancato pagamento/);
-  assert.doesNotMatch(n.textContent, /€|Paga ora|IBAN/);
 });
 
-test('O2-08: stato dei solleciti con le pastiglie, nota sui giorni d’esempio; importi solo a chi vede i dati economici', () => {
+test('O2-08: insoluti con lo stato «Scaduto», solleciti inviati e sospensione; importi solo a chi vede i dati economici', () => {
   for (const role of ['com', 'cdg', 'ops']) {
-    const p = openPage(O2, role, { 'dtp-demo-stato-pagamenti': 's1' });
+    const p = openPage(O2, role, { 'dtp-demo-stato-pagamenti': 'scaduto' });
     const list = p.$('[data-testid="list-insoluti"]');
     const pills = [...list.querySelectorAll('.sol')].map(x => [x.className.replace('sol ', ''), x.textContent]);
-    assert.deepEqual(pills, [['s1', '1° sollecito'], ['s1', '1° sollecito'], ['s2', '2° sollecito'], ['s3', '3° sollecito · sospensione il 14 gennaio'], ['sx', 'Tenant sospeso']], role);
-    assert.match(list.textContent.replace(/\s+/g, ' '), /Assicurazioni Aurora S\.p\.A\..*Fattura FT-2026-11012 · scaduta da 7 giorni/, role);
+    assert.deepEqual(pills, [['s3', 'Scaduto'], ['s3', 'Scaduto'], ['s3', 'Scaduto'], ['s3', 'Scaduto'], ['sx', 'Scaduto']], role);
+    const lt = list.textContent.replace(/\s+/g, ' ');
+    assert.match(lt, /Assicurazioni Aurora S\.p\.A\..*Fattura FT-2026-11012 · scaduta da 32 giorni · 3 solleciti inviati · sospensione a 45 giorni/, role);
+    assert.match(lt, /Immobiliare Tevere S\.r\.l\..*scaduta da 8 giorni · 1 sollecito inviato/, role);
+    assert.match(lt, /Farmacie Riunite Sud S\.r\.l\..*scaduta da 52 giorni · 3 solleciti inviati · tenant sospeso fino al pagamento/, role);
+    assert.doesNotMatch(lt, /sollecito ·|°/, role);
     const t = p.text();
     assert.match(t, /Solleciti a 7, 15 e 30 giorni e sospensione del tenant a 45 giorni dalla scadenza: valori d'esempio\. Il commerciale e il controllo di gestione ricevono un avviso a ogni sollecito\./, role);
     if (role === 'ops') { assert.doesNotMatch(list.textContent, /€/); assert.match(t, /Insoluti: 5 clienti(?!,)/); }
     else { assert.match(list.textContent, /€/); assert.match(t, /Insoluti: 5 clienti, €/); }
   }
   const regola = openPage(O2, 'com', { 'dtp-demo-stato-pagamenti': 'scadenza' });
-  assert.equal(regola.$('[data-testid="list-insoluti"]').querySelectorAll('li').length, 4, 'senza sollecito il cliente di esempio non è tra gli insoluti');
+  assert.equal(regola.$('[data-testid="list-insoluti"]').querySelectorAll('li').length, 4, 'non scaduta, il cliente di esempio non è tra gli insoluti');
 });
 
-test('O5-05 e N: stato dei pagamenti con solleciti e sospensione; nuovi eventi di notifica', () => {
-  assert.match(openPage(O5, 'com', { 'dtp-demo-stato-pagamenti': 'sospeso' }).text(), /Pagamenti ?Tenant sospeso ?FT-2026-11012 da € [\d.,]+ non pagata a 45 giorni \(valore d’esempio\)/);
-  const ops = openPage(O5, 'ops', { 'dtp-demo-stato-pagamenti': 's2' }).text();
-  assert.match(ops, /Pagamenti ?2° sollecito ?FT-2026-11012 scaduta da 15 giorni/);
+test('O5-05 e N: stato dei pagamenti In regola, In scadenza o Scaduto; eventi di notifica', () => {
+  assert.match(openPage(O5, 'com', { 'dtp-demo-stato-pagamenti': 'scaduto' }).text(), /Pagamenti ?Scaduto ?FT-2026-11012 da € [\d.,]+ scaduta da 32 giorni \(valore d’esempio\) · solleciti inviati a 7, 15 e 30 giorni.*sospensione del tenant dal 14 gennaio 2027/);
+  assert.match(openPage(O5, 'com', { 'dtp-demo-stato-pagamenti': 'scadenza' }).text(), /Pagamenti ?In scadenza ?FT-2026-11012/);
+  const ops = openPage(O5, 'ops', { 'dtp-demo-stato-pagamenti': 'scaduto' }).text();
+  assert.match(ops, /Pagamenti ?Scaduto ?FT-2026-11012 scaduta da 32 giorni/);
   assert.doesNotMatch(ops, /FT-2026-11012 da €/);
-  const n = openPage(N, 'amm', { 'dtp-demo-stato-pagamenti': 's1' });
-  assert.match(n.text(), /Sollecito di pagamento · 1° sollecito · FT-2026-11012.*informato anche il commerciale e il controllo di gestione/);
+  const n = openPage(N, 'amm', { 'dtp-demo-stato-pagamenti': 'scaduto' });
+  assert.match(n.text(), /Fattura scaduta · FT-2026-11012.*Solleciti inviati a 7, 15 e 30 giorni.*informato anche il commerciale e il controllo di gestione/);
   [...n.app.querySelectorAll('button')].find(b => b.textContent.trim() === 'Preferenze di canale').click();
   for (const e of ['Sollecito di pagamento (avviso anche a commerciale e controllo di gestione)', 'Sospensione del tenant per mancato pagamento (avviso anche a commerciale e controllo di gestione)', 'Sollecito di scadenza del contratto (avviso anche al commerciale)']) assert.ok(n.text().includes(e), e);
-  assert.doesNotMatch(openPage(N, 'op', { 'dtp-demo-stato-pagamenti': 's1' }).text(), /Sollecito di pagamento/);
+  assert.doesNotMatch(openPage(N, 'op', { 'dtp-demo-stato-pagamenti': 'scaduto' }).text(), /Fattura scaduta/);
 });

@@ -64,7 +64,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `public/mockups/`: le 22 schermate come pagine HTML indipendenti, più i moduli condivisi
     (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-deleghe.js`, `dtp-pagamenti.js`, `dtp-tour.js`, `dtp-theme.css`, `dtp-acquisto.css`,
     `dtp-vetrina.css` e `dtp-vetrina.js` per testata, banner, card e modulo di contatto dell'area pubblica).
-    Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per ciascuno dei sei servizi: `doc`, `firma`, `fat`, `not`, `cons`, `pix`).
+    Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per ciascuno dei cinque servizi: `doc`, `firma`, `fat`, `not`, `cons`).
     `dtp-postel-ext.css` dà l'aspetto ai sistemi esterni di Postel simulati (accesso e registrazione V-06, pagamento V-07)
     e `dtp-postel-ext.js` ne gestisce il comportamento: l'account simulato va in `sessionStorage` `dtp-demo-account`
     senza password, il pagamento si registra nella bozza di V-02.
@@ -95,8 +95,8 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     di M1-07, richieste in corso), atto firmato da lui con firma simulata e verificata; con data futura «Revoca programmata» o
     «Sostituzione programmata» e il pulsante dimostrativo «Simula la data di efficacia»; alla data l'uscente va in «Delegati revocati»
     e i suoi avvisi passano al legale rappresentante, o al subentrante dopo l'accettazione; notifiche in N e voci nel registro di U.
-    `dtp-pagamenti.js` tiene i pagamenti del cliente di esempio: stato dimostrativo (in regola, in scadenza, 1°-2°-3° sollecito,
-    sospeso) in `sessionStorage` `dtp-demo-stato-pagamenti`, condiviso da H-02, M4, N, O2-08 e O5-05, e il «Paga ora» di una
+    `dtp-pagamenti.js` tiene i pagamenti del cliente di esempio: stato dimostrativo (In regola, In scadenza, Scaduto,
+    con solleciti inviati e sospensione a 45 giorni come valori d'esempio) in `sessionStorage` `dtp-demo-stato-pagamenti`, condiviso da H-02, M4, N, O2-08 e O5-05, e il «Paga ora» di una
     fattura del portale in `sessionStorage` `dtp-demo-pagamento-fattura`, completato dal pagamento simulato V-07 (`?fattura=`).
     Gli avvisi `.notice`, il blocco `.iban` e le pastiglie `.sol` del design sono anche in `dtp-theme.css`.
     `dtp-tour.js` gestisce la visita guidata della homepage H per il legale rappresentante (cinque passi, `design/H-visita-guidata.html`):
@@ -108,8 +108,9 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
-    soglie di M1-07, visita guidata della homepage, catalogo dei sei servizi, rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
-    revoca e sostituzione dei delegati con data di efficacia.
+    soglie di M1-07, visita guidata della homepage, catalogo dei cinque servizi, rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
+    revoca e sostituzione dei delegati con data di efficacia, allineamenti trasversali (prezzi a due decimali, cinque servizi,
+    account MyPoste Business, codici senza «BOZZA», nessun testo sulla controfirma).
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
 - `.github/workflows/pages.yml` — pubblicazione su GitHub Pages.
@@ -155,8 +156,10 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   sceglie servizi e quantità; il prezzo è calcolato dalla piattaforma come componente variabile, fee di attivazione
   e canone mensile, riferito al tenant e non ai servizi. Ogni variazione è un upgrade o una modifica dell'offerta e del
   contratto. Base, Medium, Pro e Integrator sono solo tipologie con cui Postel raggrupperà i clienti, non pacchetti.
-  L'offerta è venduta per workflow. I servizi in perimetro sono sei: Document Composition, Firma FEQ / FEA, Fatturazione elettronica, Notifiche e Business Communication, Conservazione a norma, Assistenza (PIX); prezzi e quantità sono valori d'esempio
-  (l'unità di misura dell'Assistenza è `[DA DEFINIRE]`; dipendenze tra servizi `[DA DEFINIRE]`, per ora nessuna).
+  L'offerta è venduta per workflow. I servizi in perimetro sono cinque: Document Composition, Firma FEQ / FEA, Fatturazione elettronica, Notifiche e Business Communication, Conservazione a norma; prezzi e quantità sono valori d'esempio
+  (dipendenze tra servizi `[DA DEFINIRE]`, per ora nessuna). I prezzi unitari dei servizi si mostrano con due decimali
+  (fanno eccezione i costi unitari interni di O4). L'assistenza (PIX) è un servizio della piattaforma per tutti i clienti
+  e non si vende: restano la pagina Assistenza (A) e PIX come sistema di ticketing della console.
 - Un'azienda può avere più tenant, cioè più configurazioni tecnico-commerciali distinte; il primo tenant è abilitato
   dopo il pagamento della prima fattura. Creazione dei tenant aggiuntivi e scelta del tenant nel portale sono `[DA DEFINIRE]`.
 - V-01 è la pagina iniziale del sito, in sola consultazione e senza carrello: testata con le aree di offerta, banner
@@ -172,7 +175,7 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
 - V-02 segue l'ordine: configurazione di servizi e quantità con carrello, con il comando «Seleziona tutto» (ogni servizio
   almeno alla quantità minima, le quantità più alte restano), "Genera codice di configurazione", campo per inserire
   un codice esistente e campo per il codice sconto del commerciale; accesso o registrazione con le credenziali del
-  sistema di accesso di Postel (esterno e simulato, senza SPID né CIE), con i dati riportati nel modulo; dati di azienda
+  sistema di accesso di Postel (account MyPoste Business, esterno e simulato, senza SPID né CIE), con i dati riportati nel modulo; dati di azienda
   e legale rappresentante con controlli formali all'inserimento e verifica di codice fiscale e partita IVA, compresa la
   loro corrispondenza, prima di generare il contratto; contratto con i soli servizi configurati, firmato con la firma
   digitale del legale rappresentante fuori dalla pagina e caricato come allegato; verifica automatica della firma e
@@ -208,8 +211,9 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   Rinnovo e recesso li avvia e li firma il legale rappresentante, dopo la verifica simulata dei poteri di rappresentanza;
   il delegato amministrativo li invia per approvazione.
 - Pagamenti: nessun addebito automatico; ogni fattura si paga con «Paga ora» o con bonifico; l'approvazione della fattura
-  è una presa visione che non blocca il pagamento. A fattura scaduta la DTP invia al cliente solleciti a 7, 15 e 30 giorni
-  e ne informa commerciale e controllo di gestione; a 45 giorni il tenant è sospeso fino al pagamento (valori d'esempio).
+  è una presa visione che non blocca il pagamento. Gli stati di pagamento sono tre: In regola, In scadenza, Scaduto.
+  A fattura scaduta la DTP invia al cliente solleciti a 7, 15 e 30 giorni e ne informa commerciale e controllo di gestione;
+  a 45 giorni il tenant è sospeso fino al pagamento (valori d'esempio).
 - Cambio del legale rappresentante: percorso pubblico V-03, avviato da U-02 (legale rappresentante o delegato
   amministrativo) o dall'area pubblica; l'utenza precedente è revocata solo dopo verifica della firma digitale,
   visura camerale e approvazione di Postel.

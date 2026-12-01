@@ -24,7 +24,7 @@
   var ACCESS_PAGE = 'vetrina-V06-accesso-postel.html';
   var PAY_PAGE = 'vetrina-V07-pagamento-postel.html';
   var IVA = 22;
-  var INVOICE = 'FT-BOZZA-0001';
+  var INVOICE = 'FT-0001';
   var STEPS = 5;
   var HEAD = { 1: 't1', 2: 'ta', 3: 't2', 4: 't3', 5: 'tp' };
   /* Dati fittizi di esempio per completare i campi mancanti con «Compila con dati di esempio». */
@@ -32,7 +32,7 @@
     ragione: 'Azienda Demo S.r.l.', piva: '12345678901', sdi: '0000000',
     sede: 'Via Esempio 10, 00100 Roma', pec: 'azienda@pec.example',
     nome: 'Mario', cognome: 'Rossi', cf: 'RSSMRA80A01H501U',
-    tel: '+390000000000', email: 'mario.rossi@example.com'
+    tel: '+39 347 812 4590', email: 'mario.rossi@example.com'
   };
   function fresh() {
     return {
@@ -82,7 +82,7 @@
   /* ---------- carrello e dipendenze ---------- */
   function items() {
     return D.lines(S.qty).map(function (l) {
-      return { key: l.id, name: l.name, detail: D.num(l.qty) + ' unità × ' + D.unit3(l.unit) + ' €', price: l.amount };
+      return { key: l.id, name: l.name, detail: D.num(l.qty) + ' unità × ' + D.unit2(l.unit) + ' €', price: l.amount };
     });
   }
   function quote() { return D.price(S.qty); }
@@ -299,7 +299,7 @@
     var changed = !S.data || FIELDS.some(function (f) { return S.data[f] !== r.v[f]; }) || S.data.registro !== S.registro;
     if (changed && S.data) invalidate();
     S.data = r.v; S.data.registro = S.registro;
-    if (!S.contract) S.contract = { id: 'DTP-BOZZA-' + String(Math.floor(100000 + Math.random() * 900000)), date: new Date() };
+    if (!S.contract) S.contract = { id: 'DTP-' + String(Math.floor(100000 + Math.random() * 900000)), date: new Date() };
     go(4);
   });
   function dataEdited() {
@@ -329,7 +329,7 @@
     $('data-submit').focus();
   });
 
-  /* Dati riportati dall'account Postel: i campi arrivano dall'account e restano modificabili. */
+  /* Dati riportati dall'account MyPoste Business: i campi arrivano dall'account e restano modificabili. */
   var FROM_ACCOUNT = { ragione: ['azienda', 'ragione'], piva: ['azienda', 'piva'], sdi: ['azienda', 'sdi'], sede: ['azienda', 'sede'], pec: ['azienda', 'pec'], nome: ['nome'], cognome: ['cognome'], cf: ['cf'], tel: ['tel'], email: ['email'] };
   function prefillFromAccount(a) {
     var got = [];
@@ -379,13 +379,13 @@
 
   function renderStepper() {
     var L = ASSIST ? [['Servizi', 'Configurazione, sconto e codici'], ['Accesso', 'A cura del legale rappresentante'], ['Dati', 'A cura del legale rappresentante'], ['Contratto', 'A cura del legale rappresentante'], ['Pagamento', 'A cura del legale rappresentante']]
-      : [['Servizi', 'Configurazione e carrello'], ['Accesso', 'Account Postel'], ['Dati', 'Azienda e rappresentante'], ['Contratto', 'Firma e caricamento'], ['Pagamento', 'Riepilogo e pagamento']];
+      : [['Servizi', 'Configurazione e carrello'], ['Accesso', 'Account MyPoste Business'], ['Dati', 'Azienda e rappresentante'], ['Contratto', 'Firma e caricamento'], ['Pagamento', 'Riepilogo e pagamento']];
     var acc = !!account();
     $('stepper').innerHTML = L.map(function (l, i) {
       var n = i + 1, cur = S.step === n;
       var done = n === 1 ? (S.submitted || S.configured && items().length > 0) : n === 2 ? (S.submitted || S.configured && acc) : n === 3 ? (S.submitted || !!S.data) : n === 4 ? S.submitted : S.paid;
       var why = '';
-      if (!canGo(n)) why = ASSIST && n > 1 ? ' (riservato al legale rappresentante)' : S.submitted ? ' (richiesta già inviata)' : n === 2 ? ' (conferma prima la configurazione)' : n === 3 ? ' (accedi prima con il tuo account Postel)' : n === 4 ? ' (completa prima configurazione, accesso e dati)' : ' (invia prima il contratto firmato)';
+      if (!canGo(n)) why = ASSIST && n > 1 ? ' (riservato al legale rappresentante)' : S.submitted ? ' (richiesta già inviata)' : n === 2 ? ' (conferma prima la configurazione)' : n === 3 ? ' (accedi prima con il tuo account MyPoste Business)' : n === 4 ? ' (completa prima configurazione, accesso e dati)' : ' (invia prima il contratto firmato)';
       return '<li><button type="button" class="' + (done ? 'done' : '') + '" data-step="' + n + '"' + (cur ? ' aria-current="step"' : '') + (canGo(n) ? '' : ' disabled') + ' aria-label="Passo ' + n + ': ' + l[0] + (done ? ', completato' : '') + why + '"><span class="dot" aria-hidden="true">' + (done && !cur ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>' : n) + '</span><span class="l"><b>' + l[0] + '</b><span>' + l[1] + '</span></span></button></li>';
     }).join('');
   }
@@ -407,7 +407,7 @@
         var i = D.services.indexOf(s), q = S.qty[s.id] || 0, req = requiredBy(s.id);
         var locked = q > 0 && q <= s.step && req.length > 0;
         var dep = s.deps.length ? ' · richiede ' + s.deps.map(function (d) { return D.byId(d).name; }).join(', ') : '';
-        h += '<tr class="' + (q ? '' : 'off') + '"><td><strong>' + e(s.name) + '</strong><small>' + D.unit3(s.unit) + ' € per unità · multipli di ' + D.num(s.step) + e(dep) + '</small>' +
+        h += '<tr class="' + (q ? '' : 'off') + '"><td><strong>' + e(s.name) + '</strong><small>' + D.unit2(s.unit) + ' € per unità · multipli di ' + D.num(s.step) + e(dep) + '</small>' +
           (req.length && q ? '<span class="dep" id="lock-' + s.id + '">Necessario per ' + e(req.join(', ')) + ': non si può togliere finché ' + (req.length === 1 ? 'è' : 'sono') + ' nel carrello.</span>' : '') + '</td>' +
           '<td><span class="qty"><button type="button" data-act="dec" data-i="' + i + '" aria-label="Riduci ' + e(s.name) + '"' + (locked ? ' aria-describedby="lock-' + s.id + '"' : '') + (q && !locked ? '' : ' disabled') + '>−</button><output aria-live="polite">' + (q ? D.num(q) : 'Non incluso') + '</output><button type="button" data-act="inc" data-i="' + i + '" aria-label="Aumenta ' + e(s.name) + '">+</button></span></td>' +
           '<td class="r"><strong>' + (q ? D.eur(Math.round(q * s.unit * 100) / 100) : '—') + '</strong></td></tr>';
@@ -517,16 +517,16 @@
   function renderAccess() {
     var a = account(), el = $('sacc'), ext = '<p class="acc-ext"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Si apre il sistema di accesso di Postel, esterno alla Digital Trust Platform. Nel prototipo è simulato. Non sono richiesti SPID né CIE.</span></p>';
     if (!a) {
-      el.innerHTML = '<div><h1 id="ta" tabindex="-1">Accedi o registrati per continuare</h1><p class="lead">Per concludere l\'acquisto serve un account Postel. Accedi con le tue credenziali oppure registrati: si apre il sistema di accesso di Postel e, al termine, torni qui con i dati dell\'azienda e del legale rappresentante già compilati.</p></div>' +
-        '<div class="acc-opts"><div class="acc-opt"><h2>Hai già un account Postel</h2><p>Accedi con indirizzo e-mail e password. Usiamo i dati del tuo account per compilare il modulo.</p><a class="btn btn-p" href="' + ACCESS_PAGE + '" id="acc-login" data-testid="link-accedi-postel">Accedi</a></div>' +
+      el.innerHTML = '<div><h1 id="ta" tabindex="-1">Accedi o registrati per continuare</h1><p class="lead">Per concludere l\'acquisto serve un account MyPoste Business. Accedi con le tue credenziali oppure registrati: si apre il sistema di accesso di Postel e, al termine, torni qui con i dati dell\'azienda e del legale rappresentante già compilati.</p></div>' +
+        '<div class="acc-opts"><div class="acc-opt"><h2>Hai già un account MyPoste Business</h2><p>Accedi con indirizzo e-mail e password. Usiamo i dati del tuo account per compilare il modulo.</p><a class="btn btn-p" href="' + ACCESS_PAGE + '" id="acc-login" data-testid="link-accedi-postel">Accedi</a></div>' +
         '<div class="acc-opt"><h2>Non hai ancora un account</h2><p>Registrati con i dati dell\'azienda e i tuoi: servono una volta sola e li ritroverai nel passo successivo.</p><a class="btn btn-l" href="' + ACCESS_PAGE + '#registrati" id="acc-register" data-testid="link-registrati-postel">Registrati</a></div></div>' + ext +
         '<div class="actions"><button type="button" class="btn btn-o" data-go="1">Indietro ai servizi</button></div>';
       return;
     }
     var ini = ((a.nome || '').charAt(0) + (a.cognome || '').charAt(0)).toUpperCase() || '?';
-    el.innerHTML = '<div><h1 id="ta" tabindex="-1">Accesso effettuato</h1><p class="lead">Hai effettuato l\'accesso con il tuo account Postel. Puoi proseguire con i dati dell\'azienda e del legale rappresentante.</p></div>' +
+    el.innerHTML = '<div><h1 id="ta" tabindex="-1">Accesso effettuato</h1><p class="lead">Hai effettuato l\'accesso con il tuo account MyPoste Business. Puoi proseguire con i dati dell\'azienda e del legale rappresentante.</p></div>' +
       '<div class="acc-who" data-testid="box-account"><span class="acc-ava" aria-hidden="true">' + e(ini) + '</span><div class="n"><strong>' + e((a.nome || '') + ' ' + (a.cognome || '')) + '</strong><small>' + e(a.email) + (a.azienda && a.azienda.ragione ? ' · ' + e(a.azienda.ragione) : '') + '</small></div><button type="button" class="btn btn-o" id="acc-out">Esci e usa un altro account</button></div>' +
-      '<div class="okbox" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Abbiamo riportato nel modulo dei dati le informazioni del tuo account: controllale e completale nel passo successivo. Le credenziali restano quelle del tuo account Postel e non vengono chieste di nuovo.</span></div>' +
+      '<div class="okbox" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Abbiamo riportato nel modulo dei dati le informazioni del tuo account: controllale e completale nel passo successivo. Le credenziali restano quelle del tuo account MyPoste Business e non vengono chieste di nuovo.</span></div>' +
       '<div class="actions"><button type="button" class="btn btn-o" data-go="1">Indietro ai servizi</button><button type="button" class="btn btn-p btn-lg" data-go="3" id="acc-continue">Continua con i dati</button></div>';
     $('acc-out').onclick = function () {
       var st = session(); if (st) { try { st.removeItem(ACCOUNT_KEY); } catch (x) {} }
@@ -555,7 +555,7 @@
   }
   function renderContract() {
     if (S.submitted) {
-      $('s3-head').innerHTML = '<h1 id="t3" tabindex="-1">Verifica del contratto firmato</h1><p class="lead">Abbiamo ricevuto il contratto firmato (richiesta <strong>' + e(S.ref) + '</strong>). Le verifiche sono automatiche e non richiedono la controfirma di Postel.</p>';
+      $('s3-head').innerHTML = '<h1 id="t3" tabindex="-1">Verifica del contratto firmato</h1><p class="lead">Abbiamo ricevuto il contratto firmato (richiesta <strong>' + e(S.ref) + '</strong>).</p>';
       $('contract').innerHTML = verifHtml(verifPost()) + '<div class="demo" role="note" style="margin-top:12px"><span>Nel prototipo le verifiche sono simulate: nessun file è stato caricato o controllato.</span></div>';
       $('s3-actions').innerHTML = '<span></span><button type="button" class="btn btn-p btn-lg" data-go="5" id="to-pay">Continua con il pagamento</button>';
       return;
@@ -564,7 +564,7 @@
     var c = S.contract, h = '';
     h += '<div class="okbox" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Verifiche prima del contratto superate: codice fiscale e partita IVA.</span></div>';
     if (S.invalidNote) h += '<div class="info" role="status">I dati o i servizi sono cambiati: abbiamo generato un nuovo contratto. Scaricalo di nuovo e carica la versione firmata aggiornata.</div>';
-    h += '<div class="task' + (S.downloaded ? ' ok' : '') + '"><span class="dot" aria-hidden="true">' + (S.downloaded ? '✓' : '1') + '</span><div class="b"><h2>Scarica il contratto</h2><p>Riferimento <strong>' + c.id + '</strong> · ' + items().length + (items().length === 1 ? ' servizio configurato' : ' servizi configurati') + ' · ' + D.eur(total()) + ' IVA esclusa' + (S.sconto > 0 ? ', con sconto del ' + D.num(S.sconto) + '% sul prezzo complessivo' : '') + '. Formato: <strong>PDF</strong>, scaricabile direttamente. Bozza dimostrativa senza valore legale; termini da approvare, nessuna firma o attivazione reale.</p><div><button type="button" class="btn ' + (S.downloaded ? 'btn-o' : 'btn-p') + '" id="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>' + (S.downloaded ? 'Scarica di nuovo (PDF)' : 'Scarica il contratto (PDF)') + '</button></div>' + (S.downloadErr ? '<p role="alert">' + e(S.downloadErr) + '</p>' : '') + '</div></div>';
+    h += '<div class="task' + (S.downloaded ? ' ok' : '') + '"><span class="dot" aria-hidden="true">' + (S.downloaded ? '✓' : '1') + '</span><div class="b"><h2>Scarica il contratto</h2><p>Riferimento <strong>' + c.id + '</strong> · ' + items().length + (items().length === 1 ? ' servizio configurato' : ' servizi configurati') + ' · ' + D.eur(total()) + ' IVA esclusa' + (S.sconto > 0 ? ', con sconto del ' + D.num(S.sconto) + '% sul prezzo complessivo' : '') + '. Formato: <strong>PDF</strong>, scaricabile direttamente. Prototipo dimostrativo senza valore legale; termini da approvare, nessuna firma o attivazione reale.</p><div><button type="button" class="btn ' + (S.downloaded ? 'btn-o' : 'btn-p') + '" id="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>' + (S.downloaded ? 'Scarica di nuovo (PDF)' : 'Scarica il contratto (PDF)') + '</button></div>' + (S.downloadErr ? '<p role="alert">' + e(S.downloadErr) + '</p>' : '') + '</div></div>';
     h += '<div class="task' + (S.file ? ' ok' : '') + '"><span class="dot" aria-hidden="true">' + (S.file ? '✓' : '2') + '</span><div class="b"><h2>Firma e carica il contratto firmato</h2><p>Firma il contratto con la firma digitale del legale rappresentante, fuori da questa pagina, poi caricalo come allegato in formato PDF o P7M. Massimo 10 MB.</p>' +
       '<input type="file" id="file" accept=".pdf,.p7m,application/pdf,application/pkcs7-mime" class="sr" aria-describedby="file-h"' + (S.downloaded ? '' : ' disabled') + '>' +
       (!S.downloaded ? '<p id="file-h" class="muted" style="font-size:13px">Scarica prima il contratto per poter caricare il file firmato.</p>' :
@@ -603,7 +603,7 @@
       try {
         var blob = window.DTPContractPDF({ data: S.data, contract: S.contract, config: S.qty, sconto: S.sconto });
         url = URL.createObjectURL(blob);
-        a = document.createElement('a'); a.href = url; a.download = 'bozza-contratto-' + S.contract.id + '.pdf';
+        a = document.createElement('a'); a.href = url; a.download = 'contratto-' + S.contract.id + '.pdf';
         document.body.appendChild(a); a.click();
         S.downloaded = true; S.downloadErr = ''; S.invalidNote = false;
       } catch (err) {
@@ -666,11 +666,11 @@
   function timeline() {
     var f = invoice(), ora = S.pay !== 'dopo';
     return tl([
-      [true, 'Richiesta inviata e verifiche superate', 'Contratto ' + e(S.contract.id) + ' e file firmato ' + e(S.file.name) + ': firma digitale, firmatario e ' + (S.data.registro === 'no' ? 'corrispondenza tra codice fiscale e partita IVA' : 'poteri di rappresentanza dalla visura camerale') + ' verificati in automatico, senza controfirma di Postel.'],
+      [true, 'Richiesta inviata e verifiche superate', 'Contratto ' + e(S.contract.id) + ' e file firmato ' + e(S.file.name) + ': firma digitale, firmatario e ' + (S.data.registro === 'no' ? 'corrispondenza tra codice fiscale e partita IVA' : 'poteri di rappresentanza dalla visura camerale') + ' verificati in automatico.'],
       [true, 'E-mail con l’esito e la prima fattura', 'Inviata a ' + e(f.email) + ' con l’esito delle verifiche e la fattura ' + e(f.num) + '.'],
       [S.paid, S.paid ? 'Pagamento ricevuto' : ora ? 'Pagamento con «Paga ora»' : 'Pagamento con bonifico', ora ? 'Con il sistema di pagamento di Postel. Nessun addebito automatico.' : 'Dal tuo conto, con la causale ' + e(causale(f)) + ', entro 60 giorni (valore d’esempio).'],
       [false, 'E-mail di conferma con contratto e attivazione dell’area clienti', 'Ricevuto il pagamento, ti confermiamo il pagamento, ti inviamo il contratto e abilitiamo il tenant con i servizi. La durata di 12 mesi decorre dall’attivazione.'],
-      [false, 'Primo accesso', 'Accedi con le credenziali del tuo account Postel ed entri direttamente nella homepage dell’area clienti.']
+      [false, 'Primo accesso', 'Accedi con le credenziali del tuo account MyPoste Business ed entri direttamente nella homepage dell’area clienti.']
     ]);
   }
   function renderPay() {
@@ -727,7 +727,7 @@
     var el = $('done');
     if (!S.paid) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = '<div><span class="badge" style="background:var(--ok-l);color:var(--ok-d)">Pagamento ricevuto</span><h1 id="t4" tabindex="-1" style="margin-top:10px">Pagamento ricevuto, attivazione in corso</h1><p class="lead">Riceverai l\'e-mail di conferma con il contratto e l\'attivazione dell\'area clienti: da quel momento accedi con le credenziali del tuo account Postel. Riferimento <strong>' + e(S.ref) + '</strong> · ' + e(S.data.ragione) + '</p></div>' + timeline() +
+    el.innerHTML = '<div><span class="badge" style="background:var(--ok-l);color:var(--ok-d)">Pagamento ricevuto</span><h1 id="t4" tabindex="-1" style="margin-top:10px">Pagamento ricevuto, attivazione in corso</h1><p class="lead">Riceverai l\'e-mail di conferma con il contratto e l\'attivazione dell\'area clienti: da quel momento accedi con le credenziali del tuo account MyPoste Business. Riferimento <strong>' + e(S.ref) + '</strong> · ' + e(S.data.ragione) + '</p></div>' + timeline() +
       '<div class="demo" role="note"><span>Nel prototipo nessun file è stato caricato, nessuna e-mail è stata inviata, nessuna verifica è stata eseguita e nessun pagamento è stato addebitato.</span></div>' +
       '<div class="actions" style="justify-content:flex-start"><button type="button" class="btn btn-o" id="reopen">Rivedi la conferma</button><a class="btn btn-o" href="vetrina-V01-catalogo.html">Torna alla vetrina</a></div>';
     $('reopen').onclick = openDialog;
@@ -735,7 +735,7 @@
   function openDialog() {
     var root = $('dlg-root');
     root.innerHTML = '<div class="scrim" id="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><span class="badge" style="background:var(--ok-l);color:var(--ok-d)">Pagamento ricevuto</span><h2 id="dlg-t" style="margin-top:10px">Grazie, abbiamo ricevuto il pagamento</h2></div><button type="button" class="x" id="dlg-x" aria-label="Chiudi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' +
-      '<p id="dlg-d" style="margin:0;font-size:14px;color:#3A424C">Il pagamento della prima fattura per la richiesta ' + e(S.ref) + ' è stato registrato. Riceverai l\'e-mail di conferma con il contratto e l\'attivazione dell\'area clienti; poi accedi con le credenziali del tuo account Postel ed entri direttamente nella homepage.</p>' + timeline() +
+      '<p id="dlg-d" style="margin:0;font-size:14px;color:#3A424C">Il pagamento della prima fattura per la richiesta ' + e(S.ref) + ' è stato registrato. Riceverai l\'e-mail di conferma con il contratto e l\'attivazione dell\'area clienti; poi accedi con le credenziali del tuo account MyPoste Business ed entri direttamente nella homepage.</p>' + timeline() +
       '<div class="demo" role="note"><span><strong>Demo:</strong> nessun caricamento, invio di e-mail, verifica o pagamento è stato eseguito.</span></div><button type="button" class="btn btn-p" id="dlg-ok">Ho capito</button></div></div>';
     var dlg = root.querySelector('.dlg');
     function close() { root.innerHTML = ''; document.removeEventListener('keydown', key); var t = $('t4'); if (t) t.focus(); }
