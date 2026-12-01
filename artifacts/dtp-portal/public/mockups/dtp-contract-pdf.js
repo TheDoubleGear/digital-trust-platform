@@ -74,7 +74,7 @@
     heading('5. Durata');
     text('12 mesi dall\'attivazione dell\'area clienti. Rinnovo non tacito: alla scadenza, in assenza di rinnovo, l\'accesso ai servizi è disabilitato e i dati sono conservati per [DA DEFINIRE] giorni, al termine dei quali sono cancellati.');
     heading('6. Firma, verifica e attivazione');
-    text('Il contratto è firmato dal legale rappresentante fuori dalla piattaforma e caricato in formato PDF o P7M. Tipologie di firma ammesse: [DA DEFINIRE].');
+    text('Il contratto è firmato dal legale rappresentante fuori dalla piattaforma e caricato in formato PDF o P7M. Tipo di firma ammesso: Firma elettronica qualificata (FEQ) del legale rappresentante.');
     text("Nel processo definitivo la piattaforma verifica in automatico la firma e la corrispondenza con i dati indicati. Una prima e-mail al legale rappresentante comunica l'esito della verifica e allega la prima fattura, da pagare con «Paga ora» (sistema di pagamento di Postel) oppure con bonifico, senza addebito automatico. Dopo il pagamento una seconda e-mail conferma il pagamento, allega il contratto e comunica l'attivazione dell'area clienti con i servizi; l'accesso avviene con le credenziali dell'account Postel del legale rappresentante. Questa bozza non avvia alcuna attivazione.");
     heading('7. Condizioni generali e trattamento dei dati');
     text('[TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL]');

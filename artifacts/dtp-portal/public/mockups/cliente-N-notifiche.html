@@ -331,6 +331,10 @@ class Component extends DCLogic {
     if (DLG) DLG.activated().sort(function (a, b) { return b.accepted - a.accepted; }).forEach(function (d) {
       modN.unshift(['delega', 'Delega attivata: ' + DLG.nameOf(d), DLG.nameOf(d) + ' ha accettato l’atto di delega: la delega ' + DLG.TYPES[d.key].short + ' è attiva.', MOD.when(d.accepted), 'e-mail, in-app', 'cliente-U-utenze.html', 'Vai alle deleghe', true, ['lr']]);
     });
+    /* Revoche e sostituzioni dei delegati (dtp-deleghe.js): programmate ed effettive, al legale rappresentante. */
+    if (DLG) DLG.notices().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (x) {
+      modN.unshift(['delega', x.title, x.text, MOD.when(x.ts), 'e-mail, in-app', 'cliente-U-utenze.html', 'Vai alle deleghe', true, ['lr']]);
+    });
     var N = modN.concat([
       ['soglia', 'Document Composition (contratti e atti) in soglia critica', 'Consumato il 92,2% della quantità inclusa; esaurimento previsto il 13 nov.', 'oggi 08:00', 'e-mail, in-app', 'cliente-M1-panoramica.html', 'Vedi i consumi', true, ['lr', 'amm', 'op', 'tec']],
       ['ticket', 'Aggiornamento sulla richiesta TCK-20418', 'La richiesta è passata agli specialisti Postel.', 'oggi 11:20', 'e-mail, in-app', 'cliente-A-assistenza.html', 'Apri la richiesta', false, ['lr', 'op']],

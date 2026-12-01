@@ -32,7 +32,9 @@ test('V-03 è pubblica, raggiungibile da V-01 e con i quattro passi e i segnapos
   assert.equal(v.nav.length, 0);
   assert.equal(v.doc.querySelectorAll('#stepper li').length, 4);
   const html = src(V03);
-  for (const p of ['[DA DEFINIRE]', '[TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL]', "[RAGIONE SOCIALE DELL'AZIENDA]", '[PARTITA IVA]', '[NOME E COGNOME]', 'Prototipo dimostrativo']) assert.ok(html.includes(p), p);
+  assert.match(src(V03), /Tipo di firma ammesso: Firma elettronica qualificata \(FEQ\) del legale rappresentante\./);
+  assert.doesNotMatch(src(V03), /Tipologie di firma ammesse: \[DA DEFINIRE\]/);
+  for (const p of ['[TESTO DA FORNIRE E APPROVARE A CURA DI POSTEL]', "[RAGIONE SOCIALE DELL'AZIENDA]", '[PARTITA IVA]', '[NOME E COGNOME]', 'Prototipo dimostrativo']) assert.ok(html.includes(p), p);
   const link = openPage(V01, null).doc.querySelector('[data-testid="link-subentro"]');
   assert.equal(link.textContent, "Sei il nuovo legale rappresentante di un'azienda cliente?");
   assert.equal(link.getAttribute('href'), V03);
