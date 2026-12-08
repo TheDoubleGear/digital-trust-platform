@@ -127,7 +127,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div class="dtp-hero" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Contratto</h1>
-<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">DTP-2026-0418 · 5 servizi configurati · dal 1 mar 2026 al 28 feb 2027 · firmato da Paolo Ferretti, firma verificata in automatico</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">DTP-2026-0418 · 5 capability configurate · dal 1 mar 2026 al 28 feb 2027 · firmato da Paolo Ferretti, firma verificata in automatico</p>
 </div>
 <a class="dtp-btn dtp-btn-o" href="#contratto-pdf" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #1A1C1E; text-decoration: none; display: flex; align-items: center">Scarica il contratto firmato</a>
 </div>
@@ -217,11 +217,11 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="overflow-x: auto">
 <div role="table" aria-label="Servizi e quantità configurati" style="min-width: 620px; font-size: 14px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1.6fr 1fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #D9E1EC; color: #4D5762; font-size: 12px">
-<span role="columnheader">Servizio</span><span role="columnheader">Famiglia</span><span role="columnheader" style="text-align: right">Quantità</span><span role="columnheader" style="text-align: right">Componente variabile</span>
+<span role="columnheader">Capability</span><span role="columnheader">Unità di misura</span><span role="columnheader" style="text-align: right">Quantità</span><span role="columnheader" style="text-align: right">Componente variabile</span>
 </div>
 <sc-for list="{{config}}" as="c" hint-placeholder-count="9">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1.6fr 1fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EAEFF5">
-<span role="cell" style="font-weight: 500">{{c.name}}</span><span role="cell" style="color: #4D5762">{{c.family}}</span><span role="cell" style="text-align: right; font-weight: 600">{{c.qty}}</span><span role="cell" style="text-align: right">{{c.amount}}</span>
+<span role="cell" style="font-weight: 500">{{c.name}}</span><span role="cell" style="color: #4D5762">{{c.measure}}</span><span role="cell" style="text-align: right; font-weight: 600">{{c.qty}}</span><span role="cell" style="text-align: right">{{c.amount}}</span>
 </div>
 </sc-for>
 </div>
@@ -329,7 +329,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <sc-if value="{{rin.chosen}}" hint-placeholder-val="{{ false }}">
 <div><span class="eyebrow">{{rin.tableTitle}}</span>
 <div class="u-scroll"><div class="tbl" role="table" aria-label="{{rin.tableTitle}}">
-<div class="thead" role="rowgroup"><div class="tr" role="row"><span class="th" role="columnheader">Servizio</span><span class="th r" role="columnheader">Quantità</span><span class="th r" role="columnheader">Componente variabile</span></div></div>
+<div class="thead" role="rowgroup"><div class="tr" role="row"><span class="th" role="columnheader">Capability</span><span class="th r" role="columnheader">Quantità</span><span class="th r" role="columnheader">Componente variabile</span></div></div>
 <div class="tbody" role="rowgroup">
 <sc-for list="{{rin.rows}}" as="x" hint-placeholder-count="6">
 <div class="tr" role="row"><span class="td" role="cell">{{x.name}}<small>{{x.sub}}</small></span>
@@ -337,7 +337,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span class="td r" role="cell">{{x.amount}}</span></div>
 </sc-for>
 </div></div></div>
-<sc-if value="{{rin.change}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 12px; color: #4D5762">Composizione di servizi e quantità come negli upgrade e nelle modifiche dell’offerta, con il prezzo ricalcolato. Riduzione di servizi o quantità: [DA DEFINIRE].</p></sc-if>
+<sc-if value="{{rin.change}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 12px; color: #4D5762">Composizione di capability e quantità come negli upgrade e nelle modifiche dell’offerta, con il prezzo ricalcolato. Riduzione di capability o quantità: [DA DEFINIRE].</p></sc-if>
 </div>
 <dl class="facts">
 <sc-for list="{{rin.facts}}" as="f" hint-placeholder-count="5"><div><dt>{{f.k}}</dt><dd>{{f.v}}</dd><dd>{{f.sub}}</dd></div></sc-for>
@@ -507,7 +507,7 @@ class Component extends DCLogic {
       tec: { name: 'Andrea Colombo', role: 'Delegato tecnico', ini: 'AC' }
     };
     var money = P === 'lr' || P === 'amm';
-    var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio servizio', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
+    var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio capability', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
     if (money) { tabsRaw.push(['Fatture', 'cliente-M4-fatture.html']); tabsRaw.push(['Contratto', 'cliente-M5-contratto.html']); }
     var subtabs = tabsRaw.map(function (t) {
       var on = t[0] === 'Contratto';
@@ -520,7 +520,7 @@ class Component extends DCLogic {
       { label: 'Offerta configurata', value: '5 servizi', sub: DTP.eur(DTP.esempio.contratto().totale) + ' / anno · componente variabile e canone mensile del tenant', color: '#1A1C1E' },
       expired ? { label: 'Scadenza', value: '28 feb 2027', sub: 'scaduto · servizio disabilitato', color: '#A3201A' } : { label: 'Scadenza', value: '28 feb 2027', sub: soon ? 'tra 30 giorni' : 'tra 124 giorni', color: soon ? '#B03A0B' : '#1A1C1E' },
       { label: 'Decisione sul rinnovo', value: 'entro 30 nov', sub: 'Rinnovo non tacito: rinnova entro la scadenza', color: '#B03A0B' },
-      { label: 'Upgrade in attivazione', value: '1', sub: 'upgrade +5.000 Firma FEQ / FEA', color: '#1A1C1E' }
+      { label: 'Upgrade in attivazione', value: '1', sub: 'upgrade +5.000 Firma elettronica avanzata (FEA)', color: '#1A1C1E' }
     ];
     var IC = {
       renew: 'M21 12a9 9 0 1 1-3-6.7L21 8 M21 3v5h-5',
@@ -550,8 +550,8 @@ class Component extends DCLogic {
        Rinnova e Recesso aprono le rispettive finestre. */
     var A = [
       ['renew', 'Rinnova', 'Rinnova alle stesse condizioni o cambia l’offerta, con verifica dei poteri di rappresentanza e firma della nuova accettazione.', '#E5EFFF', '#0047BB', 'Rinnovo del contratto'],
-      ['swap', 'Upgrade o riduzione', 'Aumenta o riduci le quantità dei servizi configurati: subito con calcolo pro rata, oppure dal prossimo rinnovo.', '#E5EFFF', '#0047BB', 'Upgrade o riduzione delle quantità'],
-      ['edit', 'Modifica', 'Aggiunta o rimozione di servizi e dati di fatturazione.', '#E5EFFF', '#0047BB', 'Modifica dell’offerta'],
+      ['swap', 'Upgrade o riduzione', 'Aumenta o riduci le quantità delle capability configurate: subito con calcolo pro rata, oppure dal prossimo rinnovo.', '#E5EFFF', '#0047BB', 'Upgrade o riduzione delle quantità'],
+      ['edit', 'Modifica', 'Aggiunta o rimozione di capability e dati di fatturazione.', '#E5EFFF', '#0047BB', 'Modifica dell’offerta'],
       ['contact', 'Referente amministrativo', 'Variazione del referente amministrativo per la fatturazione: riservata al legale rappresentante, che la avvia e la firma.', '#E5EFFF', '#0047BB', 'Variazione del referente amministrativo', 'referente'],
       ['exit', 'Recesso', 'Preavviso, data di efficacia, obblighi residui ed effetti; poi la comunicazione di recesso firmata dal legale rappresentante.', '#FBE3E1', '#A3201A', 'Recesso dal contratto']
     ].filter(function (a) { return (P === 'lr' || MOD.LR_ONLY.indexOf(a[6]) < 0) && (canExit || (a[0] !== 'renew' && a[0] !== 'exit')); });
@@ -606,15 +606,15 @@ class Component extends DCLogic {
       dal: RN.dal, lrName: LR, lr: isLr, amm: !isLr, err: dlg === 'rinnovo' ? st.dlgErr : '',
       chosen: !!opt, change: opt === 'cambia',
       tableTitle: opt === 'cambia' ? 'Nuova composizione dell’offerta' : 'Servizi e quantità del nuovo periodo',
-      opts: [['stesse', 'Rinnova alle stesse condizioni', 'Stessi servizi e quantità per un nuovo periodo di ' + RN.durata + '.'],
-        ['cambia', 'Cambia offerta', 'Componi servizi e quantità del nuovo periodo: il prezzo viene ricalcolato.']].map(function (o) {
+      opts: [['stesse', 'Rinnova alle stesse condizioni', 'Stesse capability e quantità per un nuovo periodo di ' + RN.durata + '.'],
+        ['cambia', 'Cambia offerta', 'Componi capability e quantità del nuovo periodo: il prezzo viene ricalcolato.']].map(function (o) {
         return { key: o[0], label: o[1], text: o[2], checked: opt === o[0], pick: function () { set({ opt: o[0], dlgErr: '' }); } };
       }),
       rows: DTP.services.map(function (sv) {
         var from = E.config[sv.id] || 0, q = opt === 'cambia' ? (cfg[sv.id] || 0) : from;
         var setQ = function (v) { var c = Object.assign({}, cfg); c[sv.id] = v; set({ cfg: c, dlgErr: '' }); };
         return { name: sv.name, step: DTP.num(sv.step), qty: DTP.num(q), amount: DTP.eur(Math.round(q * sv.unit * 100) / 100),
-          sub: opt === 'cambia' && q !== from ? 'da ' + DTP.num(from) + ' a ' + DTP.num(q) + ' unità' : (from ? 'come nel periodo in corso' : 'non attivo'),
+          sub: opt === 'cambia' && q !== from ? 'da ' + DTP.num(from) + ' a ' + DTP.num(q) + ' unità' : (from ? 'come nel periodo in corso' : 'non attiva'),
           edit: opt === 'cambia', ro: opt !== 'cambia', atMin: q <= from,
           less: function () { if (q > from) setQ(q - sv.step); }, more: function () { setQ(q + sv.step); } };
       }),
@@ -787,7 +787,7 @@ class Component extends DCLogic {
       who: WHO[P], subtabs: subtabs, money: money, noMoney: !money,
       tiles: tiles, actions: actions, exp: exp, live: live, rec: rec, rin: rin, exitDlg: exitDlg, closeDlg: closeDlg,
       dlgKey: function (ev) { if (ev.key === 'Escape') closeDlg(); },
-      config: DTP.price(DTP.esempio.config).lines.map(function (l) { return { name: l.name, family: l.family, qty: l.qty.toLocaleString('it-IT'), amount: DTP.eur(l.amount) }; }),
+      config: DTP.price(DTP.esempio.config).lines.map(function (l) { return { name: l.name, measure: DTP.byId(l.id).measure, qty: l.qty.toLocaleString('it-IT'), amount: DTP.eur(l.amount) }; }),
       offerLine: (function (c) { return 'componente variabile ' + DTP.eur(c.variabile) + ' · canone mensile del tenant ' + DTP.eur(c.canone) + ' (' + DTP.SEGNAPOSTO + ')'; })(DTP.esempio.contratto()),
       actionsNote: isLr ? 'Come legale rappresentante avvii e firmi direttamente ogni operazione, senza passaggio di approvazione.' : 'Le tue richieste arrivano al legale rappresentante per l\'approvazione e restano «In approvazione» finché non decide; dopo l\'approvazione firmi tu l\'atto di modifica.',
       flow: [

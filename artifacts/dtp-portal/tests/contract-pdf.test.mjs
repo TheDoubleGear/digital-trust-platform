@@ -99,18 +99,22 @@ test('price calculation returns variable component, activation fee, periodic fee
     const D = w.DTP;
     assert.equal(D.bundles, undefined);
     assert.equal(D.ENT_DISC, undefined);
-    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.id))), ['doc', 'firma', 'fat', 'not', 'cons'], 'i cinque servizi in perimetro');
-    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.img))), ['doc', 'firma', 'fat', 'not', 'cons'].map(id => 'img/servizi/' + id + '.svg'));
-    for (const s of D.services) assert.ok(existsSync(new URL(s.img, mockups)), s.img);
+    const BUY = ['ident', 'doc', 'firma', 'sigillo', 'marca', 'cons', 'not', 'evid', 'acq', 'valid', 'sdi', 'notif'];
+    assert.deepEqual(JSON.parse(JSON.stringify(D.services.map(s => s.id))), BUY, 'le dodici capability acquistabili');
+    assert.deepEqual(JSON.parse(JSON.stringify(D.capabilities.map(s => s.id))), BUY.concat(['gruppo', 'rp', 'issuer', 'eudi']), 'più le quattro Prossimamente');
+    for (const s of D.capabilities) assert.ok(existsSync(new URL(s.img, mockups)), s.img);
+    for (const f of D.funnels) assert.ok(existsSync(new URL(f.img, mockups)), f.img);
     assert.equal(D.byId('pix'), null, 'l’assistenza (PIX) non è un servizio venduto');
-    assert.ok(!D.families.includes('Assistenza'));
+    assert.equal(D.byId('fat'), null, 'la capability «fat» non esiste più');
+    assert.equal(D.families, undefined, 'nessuna famiglia nel catalogo');
     assert.equal(D.unit2(0.2), '0,20');
     assert.equal(D.unit2(0.05), '0,05');
     assert.equal(D.unit2(0.02), '0,02');
     assert.equal(D.unit3, undefined, 'nessun prezzo unitario a tre decimali');
     assert.ok(D.services.every(s => s.deps.length === 0), 'dipendenze [DA DEFINIRE]: nessuna per ora');
     for (const old of ['cert', 'app', 'fp', 'fun', 'pro', 'ver', 'con']) assert.equal(D.byId(old), null, old);
-    assert.deepEqual(readdirSync(new URL('img/servizi/', mockups)).sort(), ['cons.svg', 'doc.svg', 'fat.svg', 'firma.svg', 'not.svg'], 'immagini dei servizi usciti eliminate');
+    assert.deepEqual(readdirSync(new URL('img/servizi/', mockups)).sort(), JSON.parse(JSON.stringify(D.capabilities.map(s => s.id + '.svg'))).sort(), 'una immagine per capability, fat.svg eliminata');
+    assert.deepEqual(readdirSync(new URL('img/funnel/', mockups)).sort(), JSON.parse(JSON.stringify(D.funnels.map(f => f.id + '.svg'))).sort());
     const p = D.price({ firma: 1000, not: 20000 });
     assert.equal(p.variabile, 1000 * 0.3 + 20000 * 0.05);
     assert.equal(p.fee, D.feeAttivazione);
@@ -119,7 +123,7 @@ test('price calculation returns variable component, activation fee, periodic fee
     assert.equal(p.lines.map(l => l.id).join(), 'firma,not');
     assert.equal(D.price({ firma: 1000 }, { fee: false }).fee, 0);
     for (const s of D.services) {
-      for (const key of ['family', 'name', 'desc', 'purpose', 'terms', 'doc']) assert.ok(s[key], s.id + ' ' + key);
+      for (const key of ['name', 'desc', 'purpose', 'terms', 'doc']) assert.ok(s[key], s.id + ' ' + key);
       assert.ok(Array.isArray(s.deps));
       assert.ok(s.unit > 0 && s.step > 0);
     }
@@ -252,7 +256,7 @@ test('a service with dependencies adds the required one with the minimum quantit
     $(`[data-act="inc"][data-i="${docI}"]`).click();
     const out = i => $(`[data-act="inc"][data-i="${i}"]`).parentElement.querySelector('output').textContent;
     assert.equal(out(consI), D.num(consStep));
-    assert.match($('#cat').textContent, /Aggiunto Conservazione a norma: è necessario per Document Composition \(contratti e atti\)/);
+    assert.match($('#cat').textContent, /Aggiunto Conservazione: è necessario per Document Composition/);
     assert.equal($(`[data-act="dec"][data-i="${consI}"]`).disabled, true, 'il servizio richiesto non scende sotto il minimo');
     assert.equal($('[data-rm="cons"]'), null, 'il servizio richiesto non si toglie dal carrello');
     assert.match($('#side').textContent, /Necessario per Document Composition/);
@@ -263,7 +267,7 @@ test('a service with dependencies adds the required one with the minimum quantit
     $('[data-rm="doc"]').click();
     assert.equal($(`[data-act="dec"][data-i="${consI}"]`).disabled, false, 'senza Document Composition il servizio si può togliere');
     assert.ok($('[data-rm="cons"]'));
-    assert.doesNotMatch($('#cat').textContent, /Aggiunto Conservazione a norma/);
+    assert.doesNotMatch($('#cat').textContent, /Aggiunto Conservazione/);
   } finally { dom.window.close(); }
 });
 
@@ -272,14 +276,14 @@ test('senza dipendenze nel catalogo reale non compare alcun testo di dipendenza 
   try {
     $('#select-all').click();
     assert.doesNotMatch($('#cat').textContent, /richiede|Aggiunto|Necessario per/);
-    assert.equal(w.document.querySelectorAll('#cat h2').length, 4, 'i cinque servizi raggruppati nelle quattro famiglie');
+    assert.deepEqual([...w.document.querySelectorAll('#cat h2')].map(h => h.textContent), ['Funnel', 'Capability'], 'due sezioni, nessuna famiglia');
   } finally { dom.window.close(); }
 });
 test('configuration code saves the current cart and restores it later', () => {
   const { w, $, dom } = setup();
   try {
     $('#gen-code').click();
-    assert.match($('#code-out').textContent, /Aggiungi almeno un servizio/);
+    assert.match($('#code-out').textContent, /Aggiungi almeno un funnel o una capability/);
     $('[data-act="inc"][data-i="2"]').click();
     $('[data-act="inc"][data-i="2"]').click();
     $('#gen-code').click();
@@ -303,7 +307,7 @@ test('configuration code saves the current cart and restores it later', () => {
     assert.equal(w.document.querySelectorAll('[data-rm]').length, 1);
     assert.ok($('#side').textContent.includes(svc.name));
     assert.ok($('#side').textContent.includes(w.DTP.num(svc.step * 2) + ' unità'));
-    assert.deepEqual(Object.keys(JSON.parse(w.localStorage.getItem('dtp-demo-config-codes'))[code]).sort(), ['at', 'qty'], 'solo servizi e quantità');
+    assert.deepEqual(Object.keys(JSON.parse(w.localStorage.getItem('dtp-demo-config-codes'))[code]).sort(), ['at', 'funnels', 'qty'], 'solo funnel, capability e quantità');
     $('#confirm').click();
     assert.equal($('#sacc').hidden, false, 'si riprende il percorso');
   } finally { dom.window.close(); }
@@ -498,7 +502,7 @@ test('assisted mode: sales prepares only configuration and discount, never data,
     const x = D.applySconto(D.price({ [D.services[2].id]: D.services[2].step }), 8);
     const side = $('#side').textContent;
     for (const c of [x.variabile, x.fee, x.canone, x.totale]) {
-      for (const v of [c.listino, c.sconto, c.netto]) assert.ok(side.includes(D.eur(v)), D.eur(v));
+      for (const v of [c.listino, c.sconto, c.netto]) assert.ok(side.includes(D.eur2(v)), D.eur2(v));
     }
     $('#confirm').click();
     $('[data-step="2"]').click();
@@ -520,7 +524,7 @@ test('assisted mode: sales prepares only configuration and discount, never data,
     assert.ok($('#code-copy') && $('#coupon-copy'), '«Copia» per ciascun codice');
     assert.match($('#code-out').textContent, /Consegna i due codici al legale rappresentante/);
     const saved = JSON.parse(w.localStorage.getItem('dtp-demo-config-codes'))[code];
-    assert.deepEqual(Object.keys(saved).sort(), ['at', 'qty'], 'il codice di configurazione contiene solo servizi e quantità');
+    assert.deepEqual(Object.keys(saved).sort(), ['at', 'funnels', 'qty'], 'il codice di configurazione contiene solo funnel, capability e quantità');
     assert.deepEqual(saved.qty, { [D.services[2].id]: D.services[2].step });
     const sc = JSON.parse(w.localStorage.getItem('dtp-demo-discount-codes'))[coupon];
     assert.equal(sc.pct, 8);
@@ -555,8 +559,8 @@ test('the legal representative restores the sales configuration, applies the dis
     $('#code-apply').click();
     assert.match($('#cat').textContent, new RegExp('Configurazione ripristinata dal codice ' + code));
     assert.doesNotMatch($('#cat').textContent, /Ottica Riviera|Marco Rinaldi/);
-    const full = D.price({ doc: D.byId('doc').step });
-    assert.ok($('#side').textContent.includes(D.eur(full.totale)), 'il codice di configurazione non porta lo sconto');
+    const full = D.price({ [D.services[0].id]: D.services[0].step });
+    assert.ok($('#side').textContent.includes(D.eur2(full.totale)), 'il codice di configurazione non porta lo sconto');
     $('#coupon-in').value = 'xx';
     $('#coupon-apply').click();
     assert.match($('#coupon-in-e').textContent, /SC-XXXX-XXXX/);
@@ -568,10 +572,10 @@ test('the legal representative restores the sales configuration, applies the dis
     assert.match($('.coupon-ok').textContent, new RegExp(coupon + ' · sconto 10% applicato'));
     assert.ok($('#coupon-rm'), '«Rimuovi»');
     const x = D.applySconto(full, 10);
-    assert.match($('#side .kv li.disc').textContent, /Sconto 10%/);
-    assert.ok($('#side .kv li.disc').textContent.includes(D.eur(x.totale.sconto)));
-    assert.ok($('#side').textContent.includes(D.eur(x.totale.netto)));
-    assert.match($('#confirm').textContent, new RegExp(D.eur(x.totale.netto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match($('#side [data-testid="riga-codice-sconto"]').textContent, /Sconto 10%/);
+    assert.ok($('#side [data-testid="riga-codice-sconto"]').textContent.includes(D.eur2(x.totale.sconto)));
+    assert.ok($('#side').textContent.includes(D.eur2(x.totale.netto)));
+    assert.match($('#confirm').textContent, new RegExp(D.eur2(x.totale.netto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     configure();
     function configure() { $('#confirm').click(); $('#acc-continue').click(); }
     assert.equal($('#s2').hidden, false);
@@ -604,7 +608,7 @@ test('il codice sconto si applica solo alla configurazione per cui è stato rila
     assert.ok($('.coupon-ok'));
     $('#coupon-rm').click();
     assert.equal($('.coupon-ok'), null, '«Rimuovi» toglie lo sconto');
-    assert.equal($('#side .kv li.disc'), null);
+    assert.equal($('#side [data-testid="riga-codice-sconto"]'), null);
   } finally { dom.window.close(); }
 });
 test('changing the configuration after applying the discount code drops the discount with an explanation', () => {
@@ -616,12 +620,12 @@ test('changing the configuration after applying the discount code drops the disc
     $('#code-apply').click();
     $('#coupon-in').value = 'SC-AAAA-BBBB';
     $('#coupon-apply').click();
-    assert.ok($('#side .kv li.disc'));
+    assert.ok($('#side [data-testid="riga-codice-sconto"]'));
     $('[data-act="inc"][data-i="0"]').click();
-    assert.equal($('#side .kv li.disc'), null);
+    assert.equal($('#side [data-testid="riga-codice-sconto"]'), null);
     assert.equal($('.coupon-ok'), null);
     assert.match($('#cat').textContent, /lo sconto del 5% vale solo per quella configurazione/);
-    assert.ok($('#side').textContent.includes(w.DTP.eur(w.DTP.price(draft().qty).totale)), 'totale senza sconto');
+    assert.ok($('#side').textContent.includes(w.DTP.eur2(w.DTP.price(draft().qty).totale)), 'totale senza sconto');
   } finally { dom.window.close(); }
 });
 test('da V-04, ?servizio=<id> apre la configurazione con il servizio alla quantità minima e i servizi richiesti', () => {
@@ -633,7 +637,7 @@ test('da V-04, ?servizio=<id> apre la configurazione con il servizio alla quanti
       [doc.name]: D.num(doc.step) + ' unità × ' + D.unit2(doc.unit) + ' €',
       [cons.name]: D.num(cons.step) + ' unità × ' + D.unit2(cons.unit) + ' €',
     });
-    assert.match(t.$('#cat').textContent, /Aggiunto Conservazione a norma: è necessario per Document Composition/);
+    assert.match(t.$('#cat').textContent, /Aggiunto Conservazione: è necessario per Document Composition/);
     assert.equal(t.$('[data-rm="cons"]'), null, 'il servizio richiesto non si toglie');
     assert.equal(t.$('#s1').hidden, false, 'si parte dalla configurazione');
   } finally { t.dom.window.close(); }
@@ -689,10 +693,10 @@ test('riepilogo «Il tuo ordine»: nel passo 1 codice, «Acquista» e «Genera c
     assert.equal($('#confirm').disabled, true);
     assert.equal($('#confirm').textContent, 'Acquista');
     $('#side-gen').click();
-    assert.match($('#code-out').textContent, /Aggiungi almeno un servizio/);
+    assert.match($('#code-out').textContent, /Aggiungi almeno un funnel o una capability/);
     // In fondo al passo: «Acquista · € …» accanto a «Genera codice di configurazione».
     $('[data-act="inc"][data-i="2"]').click();
-    assert.equal($('#confirm').textContent, 'Acquista · ' + w.DTP.eur(w.DTP.price({ [w.DTP.services[2].id]: w.DTP.services[2].step }).totale));
+    assert.equal($('#confirm').textContent, 'Acquista · ' + w.DTP.eur2(w.DTP.price({ [w.DTP.services[2].id]: w.DTP.services[2].step }).totale));
     assert.equal($('#gen-code').textContent, 'Genera codice di configurazione');
     // Il codice generato da qualunque pulsante compare una sola volta, nel riepilogo.
     for (const btn of ['#side-gen', '#gen-code']) {
@@ -728,12 +732,12 @@ test('modalità assistita: nessun «Acquista», né nel riepilogo né in fondo; 
     $('[data-act="inc"][data-i="2"]').click();
     $('#side-gen').click();
     assert.equal(w.document.querySelectorAll('#code-value').length, 1);
-    assert.match($('#code-out').textContent, /ritrova servizi e quantità/);
+    assert.match($('#code-out').textContent, /ritrova funnel, capability e quantità/);
     assert.equal($('#coupon-box').hidden, true, 'il commerciale non inserisce codici sconto');
   } finally { dom.window.close(); }
 });
 
-test('«Seleziona tutto» porta ogni servizio almeno alla quantità minima senza ridurre le quantità più alte', () => {
+test('«Seleziona tutto» porta ogni capability acquistabile almeno alla quantità minima, senza funnel né Prossimamente', () => {
   const { w, $, dom } = setup();
   try {
     const D = w.DTP, i = D.services.findIndex(s => s.id === 'not'), ver = D.services[i];
@@ -746,8 +750,13 @@ test('«Seleziona tutto» porta ogni servizio almeno alla quantità minima senza
     const outs = D.services.map((s, j) => $(`[data-act="inc"][data-i="${j}"]`).parentElement.querySelector('output').textContent);
     assert.deepEqual(outs, D.services.map(s => D.num(atteso[s.id])));
     assert.equal($('#side').querySelectorAll('.citems li').length, D.services.length, 'riepilogo aggiornato');
-    assert.ok($('#side').textContent.includes(D.eur(D.price(atteso).totale)));
-    assert.equal($('#confirm').textContent, 'Acquista · ' + D.eur(D.price(atteso).totale));
+    /* Nessun funnel aggiunto: lo sconto funnel scatta dal riconoscimento automatico delle capability singole. */
+    assert.equal($('#side').querySelectorAll('.fgroup').length, 0, 'nessun gruppo funnel');
+    assert.ok($('#side [data-testid="riga-sconto-funnel"]'), 'sconto funnel riconosciuto in automatico');
+    assert.ok(D.priceCart({ qty: atteso }).scontoFunnel > 0);
+    assert.ok($('#side').textContent.includes(D.eur2(D.priceCart({ qty: atteso }).totale)));
+    assert.equal($('#confirm').textContent, 'Acquista · ' + D.eur2(D.priceCart({ qty: atteso }).totale));
+    for (const s of D.capabilities.filter(c => c.soon)) assert.ok(!$('#side').textContent.includes(s.name), s.name + ' non entra nel carrello');
     assert.equal(w.document.querySelectorAll('#cat .info').length, 0, 'nessuna dipendenza da segnalare');
     btn.click();
     assert.equal($(`[data-act="inc"][data-i="${i}"]`).parentElement.querySelector('output').textContent, D.num(3 * ver.step), 'un secondo clic non cambia nulla');
@@ -763,9 +772,9 @@ test('«Seleziona tutto» dopo il codice sconto fa decadere lo sconto; il pulsan
     t.$('#code-apply').click();
     t.$('#coupon-in').value = 'SC-AAAA-BBBB';
     t.$('#coupon-apply').click();
-    assert.ok(t.$('#side .kv li.disc'));
+    assert.ok(t.$('#side [data-testid="riga-codice-sconto"]'));
     t.$('#select-all').click();
-    assert.equal(t.$('#side .kv li.disc'), null);
+    assert.equal(t.$('#side [data-testid="riga-codice-sconto"]'), null);
     assert.match(t.$('#cat').textContent, /lo sconto del 5% vale solo per quella configurazione/);
   } finally { t.dom.window.close(); }
 
@@ -879,7 +888,7 @@ test('pagamento: «Paga ora» passa dal sistema di pagamento simulato (V-07) e t
     assert.equal(f.imponibile, x.totale.netto);
     assert.equal(f.iva, Math.round(x.totale.netto * 22) / 100);
     const recap = a.$('[data-testid="recap-fattura"]').textContent;
-    for (const t of ['Prima fattura · FT-0001', 'Componente variabile (1 servizio)', 'Fee di attivazione', 'Canone mensile del tenant', 'Imponibile', 'IVA 22%', 'Totale da pagare', D.eur(f.totale), 'Composizione della prima fattura: [DA DEFINIRE]']) assert.ok(recap.includes(t), t);
+    for (const t of ['Prima fattura · FT-0001', 'Componente variabile (1 capability)', 'Fee di attivazione', 'Canone mensile del tenant', 'Imponibile', 'IVA 22%', 'Totale da pagare', D.eur(f.totale), 'Composizione della prima fattura: [DA DEFINIRE]']) assert.ok(recap.includes(t), t);
     assert.match(a.$('#spay').textContent, /Verifiche superate/);
     assert.deepEqual([...a.w.document.querySelectorAll('#spay .choice b')].map(b => b.textContent), ['Paga ora', 'Paga dopo, con bonifico']);
     assert.equal(a.$('#pay-now').getAttribute('href'), 'vetrina-V07-pagamento-postel.html');

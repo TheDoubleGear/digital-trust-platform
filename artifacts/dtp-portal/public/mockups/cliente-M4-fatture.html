@@ -194,12 +194,12 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h2 id="titolo-overage" style="margin: 0; font-size: 18px; font-weight: 600">Overage: {{ovNow}} maturati finora, {{ovEnd}} previsti a fine periodo</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Unità oltre la quantità inclusa per servizio · previsione al ritmo degli ultimi 30 giorni, senza upgrade</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Unità oltre la quantità inclusa per capability · previsione al ritmo degli ultimi 30 giorni, senza upgrade</p>
 </div>
 <a class="dtp-btn dtp-btn-p" href="cliente-H-catalogo.html" style="min-height: 44px; padding: 0 20px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Riduci l'overage con un upgrade</a>
 </div>
 <div style="overflow-x: auto">
-<div role="table" aria-label="Dettaglio overage per servizio" style="min-width: 900px; font-size: 13px">
+<div role="table" aria-label="Dettaglio overage per capability" style="min-width: 900px; font-size: 13px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1fr 1fr 1.1fr 1.1fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC; text-align: right">
 <span role="columnheader" style="padding: 10px; text-align: left">Servizio</span>
 <span role="columnheader" style="padding: 10px">Prezzo overage</span>
@@ -341,7 +341,7 @@ class Component extends DCLogic {
     var PG = window.DTPPagamenti, INV = PG.INVOICE;
     var approved = !!st.approved, paid = PG.isPaid(INV.num);
     var payState = PG.effectiveState();
-    var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio servizio', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
+    var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio capability', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
     if (money) { tabsRaw.push(['Fatture', 'cliente-M4-fatture.html']); tabsRaw.push(['Contratto', 'cliente-M5-contratto.html']); }
     var subtabs = tabsRaw.map(function (t, i) {
       var on = money && i === 3;
@@ -352,13 +352,13 @@ class Component extends DCLogic {
     var tiles = [
       { label: 'Fatturato nel periodo', value: D.eur(ctr.canone + 3 * trim + ovNow), sub: '1 fattura di canone, 3 di componente variabile e 1 di overage', color: '#1A1C1E' },
       { label: 'Da pagare', value: paid ? '€ 0' : D.eur(ovNow), sub: paid ? 'pagamento ricevuto, in riconciliazione' : 'overage di ottobre · ' + (PG.invoiceState(payState) ? PG.invoiceState(payState).label.toLowerCase() : 'scadenza 30 nov 2026'), color: paid ? '#1A6B4A' : '#B03A0B' },
-      { label: 'In emissione', value: D.eur(E.upgradeInCorsoPrezzo()), sub: 'upgrade +5.000 Firma FEQ / FEA', color: '#855800' },
+      { label: 'In emissione', value: D.eur(E.upgradeInCorsoPrezzo()), sub: 'upgrade +5.000 Firma elettronica avanzata (FEA)', color: '#855800' },
       { label: 'Prossima fattura di componente variabile', value: '1 dic 2026', sub: D.eur(trim) + ' · 4° trimestre (dic–feb)', color: '#1A1C1E' }
     ];
     var IS = { paid: ['Pagata', '#E3F3EA', '#1A6B4A'], soon: ['In emissione', '#FDF1D6', '#855800'], topay: ['Da pagare', '#FDE7DC', '#B03A0B'], approved: ['Presa visione · da pagare', '#FDF1D6', '#855800'], recon: ['Pagata · in riconciliazione', '#E5EFFF', '#0047BB'] };
     var invoices = [
-      ['FT-2026-11012', '2 nov 2026', 'Overage', 'Overage ottobre: Firma FEQ / FEA, 1.120 firme × € 0,30', D.eur(ovNow), '30 nov 2026', paid ? 'recon' : (approved ? 'approved' : 'topay'), true],
-      ['—', 'all’attivazione', 'Componente variabile', 'Upgrade +5.000 Firma FEQ / FEA (ORD-2026-1187)', D.eur(E.upgradeInCorsoPrezzo()), '30 gg data fattura', 'soon', false],
+      ['FT-2026-11012', '2 nov 2026', 'Overage', 'Overage ottobre: Firma elettronica avanzata (FEA), 1.120 firme × € 0,30', D.eur(ovNow), '30 nov 2026', paid ? 'recon' : (approved ? 'approved' : 'topay'), true],
+      ['—', 'all’attivazione', 'Componente variabile', 'Upgrade +5.000 Firma elettronica avanzata (FEA) (ORD-2026-1187)', D.eur(E.upgradeInCorsoPrezzo()), '30 gg data fattura', 'soon', false],
       ['FT-2026-09044', '1 set 2026', 'Componente variabile', 'Componente variabile · 3° trimestre (set–nov)', D.eur(trim), '30 set 2026', 'paid', true],
       ['FT-2026-06071', '1 giu 2026', 'Componente variabile', 'Componente variabile · 2° trimestre (giu–ago)', D.eur(trim), '30 giu 2026', 'paid', true],
       ['FT-2026-03182', '1 mar 2026', 'Componente variabile', 'Componente variabile · 1° trimestre (mar–mag)', D.eur(trim), '31 mar 2026', 'paid', true],

@@ -5,7 +5,8 @@ import { JSDOM } from 'jsdom';
 
 const mockups = new URL('../public/mockups/', import.meta.url);
 const src = f => readFileSync(new URL(f, mockups), 'utf8');
-const FIVE = ['Document Composition (contratti e atti)', 'Firma FEQ / FEA', 'Fatturazione elettronica', 'Notifiche e Business Communication', 'Conservazione a norma'];
+const FIVE = ['Document Composition', 'Firma elettronica avanzata (FEA)', 'Invio SdI', 'Business Communication', 'Conservazione'];
+const OLD_NAMES = /Document Composition \(contratti e atti\)|Firma FEQ \/ FEA|Notifiche e Business Communication|Conservazione a norma|Notifiche e BC/;
 
 function openPage(file, role, query = '') {
   const dom = new JSDOM(src(file), { runScripts: 'outside-only', url: 'https://example.test/mockups/' + file + query });
@@ -32,24 +33,55 @@ test('gli stati di consumo restano dimostrabili: uno esaurito, uno critico, uno 
   const E = p.w.DTP.esempio;
   const states = Object.values(E.consumi).map(c => c[2]).sort();
   assert.deepEqual(JSON.parse(JSON.stringify(states)), ['crit', 'ok', 'ok', 'out', 'warn']);
-  assert.deepEqual(Object.keys(E.config).sort(), ['cons', 'doc', 'fat', 'firma', 'not']);
+  assert.deepEqual(Object.keys(E.config).sort(), ['cons', 'doc', 'firma', 'not', 'sdi'], 'stessa configurazione, con sdi al posto di fat e senza funnel');
   const t = p.text();
   for (const name of FIVE) assert.ok(t.includes(name), name);
-  assert.match(t, /Firma FEQ \/ FEA.*Esaurito/);
-  assert.match(t, /Document Composition \(contratti e atti\).*Critico/);
-  assert.match(t, /Notifiche e Business Communication.*Attenzione/);
-  assert.match(t, /Servizi in soglia ?3 di 5 ?1 esaurito · 1 critico · 1 in attenzione/);
+  assert.match(t, /Firma elettronica avanzata \(FEA\).*Esaurito/);
+  assert.match(t, /Document Composition.*Critico/);
+  assert.match(t, /Business Communication.*Attenzione/);
+  assert.match(t, /Capability in soglia ?3 di 5 ?1 esaurito · 1 critico · 1 in attenzione/);
   const o5 = openPage('postel-O5-scheda-cliente.html', 'com').text();
   for (const name of FIVE) assert.ok(o5.includes(name), 'O5: ' + name);
 });
 
-test('catalogo di H, configurazione di V-02 e interessi di V-05 mostrano solo i cinque servizi', () => {
+test('catalogo di H e interessi di V-05: capability acquistabili e funnel, senza famiglie né assistenza', () => {
   const h = openPage('cliente-H-catalogo.html', 'lr');
+  const D = h.w.DTP;
   const hNames = [...h.app.querySelectorAll('#catalogo h3')].map(x => x.textContent.trim());
-  assert.deepEqual(hNames.slice().sort(), FIVE.slice().sort(), 'catalogo di H');
+  assert.deepEqual(hNames, JSON.parse(JSON.stringify(D.services.map(s => s.name))), 'catalogo di H: le capability acquistabili');
+  for (const name of FIVE) assert.ok(hNames.includes(name), name);
+  assert.doesNotMatch(h.text(), /Famiglia di servizi|Contratti e documenti/);
   const v5 = openPage('vetrina-V05-consulente.html');
-  assert.deepEqual([...v5.w.document.querySelectorAll('input[name="svc"]')].map(i => i.value), ['doc', 'cons', 'firma', 'fat', 'not'], 'servizi di interesse per famiglia');
+  assert.deepEqual([...v5.w.document.querySelectorAll('input[name="fun"]')].map(i => i.value), ['onboarding', 'firma', 'comunicazioni', 'fatturazione', 'gruppo', 'wallet']);
+  assert.deepEqual([...v5.w.document.querySelectorAll('input[name="svc"]')].map(i => i.value), ['ident', 'doc', 'firma', 'sigillo', 'marca', 'cons', 'not', 'evid', 'acq', 'valid', 'sdi', 'notif', 'gruppo', 'rp', 'issuer', 'eudi']);
   const v5pre = openPage('vetrina-V05-consulente.html', null, '?servizio=not');
   assert.equal(v5pre.w.document.querySelector('input[name="svc"][value="not"]').checked, true);
+  const v5f = openPage('vetrina-V05-consulente.html', null, '?funnel=firma');
+  assert.equal(v5f.w.document.querySelector('input[name="fun"][value="firma"]').checked, true);
+  assert.equal(v5f.w.document.getElementById('side-buy').getAttribute('href'), 'vetrina-V02-contratto.html?funnel=firma');
   assert.equal(openPage('vetrina-V05-consulente.html', null, '?servizio=pix').w.document.querySelector('input[name="svc"][value="pix"]'), null, 'l’assistenza non è un servizio venduto');
+});
+
+test('portale cliente e console: nuovi nomi delle capability, nessun vecchio nome, nessuna fat.svg', () => {
+  /* dtp-modifiche.js contiene i vecchi nomi solo nella tabella di conversione dei dati salvati (vedi il test sotto). */
+  const files = readdirSync(mockups).filter(f => /^(cliente|postel|tecnico)-.*\.html$/.test(f)).concat(['dtp-catalogo.js', 'dtp-contract-pdf.js']);
+  for (const f of files) assert.doesNotMatch(src(f), OLD_NAMES, f);
+  assert.ok(!readdirSync(new URL('img/servizi/', mockups)).includes('fat.svg'));
+  /* «Fatturazione elettronica» resta solo come nome del funnel, non come capability. */
+  for (const f of files.filter(x => x !== 'dtp-catalogo.js')) assert.doesNotMatch(src(f), /Fatturazione elettronica/, f);
+  const o4 = openPage('postel-O4-marginalita.html', 'cdg').text();
+  for (const name of ['Invio SdI', 'Conservazione', 'Firma elettronica avanzata (FEA)']) assert.ok(o4.includes(name), 'O4: ' + name);
+});
+
+test('modifiche già salvate con «fat» e con i vecchi nomi si leggono come «sdi» e con i nomi delle capability', () => {
+  const dom = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only', url: 'https://example.test/mockups/cliente-M5-contratto.html' });
+  const w = dom.window;
+  w.localStorage.setItem('dtp-demo-modifiche', JSON.stringify([{ id: 'RM-099', kind: 'modifica', state: 'done', role: 'lr', what: 'Upgrade Fatturazione elettronica: +2.000 unità', detail: 'Firma FEQ / FEA invariata', data: { config: { fat: 6000, doc: 10000 }, add: { fat: 2000 } } }]));
+  w.eval(src('dtp-modifiche.js'));
+  const r = w.DTPModifiche.list().find(x => x.id === 'RM-099');
+  assert.deepEqual({ ...r.data.config }, { doc: 10000, sdi: 6000 });
+  assert.deepEqual({ ...r.data.add }, { sdi: 2000 });
+  assert.equal(r.what, 'Upgrade Invio SdI: +2.000 unità');
+  assert.equal(r.detail, 'Firma elettronica avanzata (FEA) invariata');
+  w.close();
 });

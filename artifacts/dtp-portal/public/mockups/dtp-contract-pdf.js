@@ -46,27 +46,42 @@
     field('Codice fiscale', d.cf);
     field('E-mail', d.email);
     field('Cellulare', d.tel);
-    var pr = D.price(input.config);
-    heading('3. Servizi configurati e quantità (Allegato A)');
-    pr.lines.forEach(function (line, index) {
+    /* Funnel con le loro capability, capability singole, sconto funnel (prima del codice sconto) e codice sconto. */
+    var pr = D.priceCart({ funnels: input.funnels || [], qty: input.config });
+    var VE = D.ESEMPIO;
+    heading('3. Funnel, capability configurate e quantità (Allegato A)');
+    var n = 0;
+    function capLine(line, extra) {
       if (y + 30 > bottom) newPage();
-      text((index + 1) + '. ' + line.name, true);
+      text((++n) + '. ' + line.name + (extra || ''), true);
       text('Quantità: ' + D.num(line.qty) + ' unità · prezzo unitario di listino ' + D.unit2(line.unit) + ' €');
       text('Importo, IVA esclusa: ' + D.eur(line.amount));
+    }
+    pr.groups.forEach(function (g) {
+      if (y + 40 > bottom) newPage();
+      text('Funnel ' + g.name + ' · ' + g.lines.length + ' capability · sconto funnel ' + D.scontoFunnel + '% (' + VE + ')', true, 11);
+      g.lines.forEach(function (line) { capLine(line, line.opt ? ' (opzionale)' : ''); });
     });
+    if (pr.singles.length) {
+      if (pr.groups.length) text('Capability singole', true, 11);
+      pr.singles.forEach(function (line) { capLine(line, line.funnel ? ' (compone il funnel ' + D.funnelById(line.funnel).name + ')' : ''); });
+    }
     heading('4. Corrispettivi, IVA esclusa');
-    field('Componente variabile (quantità × prezzo unitario)', D.eur(pr.variabile));
+    field('Componente variabile (quantità × prezzo unitario)', D.eur(pr.variabileListino));
+    pr.scontiFunnel.forEach(function (x) { field(D.SCONTO_FUNNEL + ' · ' + x.name + ' (' + VE + ')', '-' + D.eur(x.sconto)); });
+    if (pr.scontoFunnel > 0) field('Componente variabile dopo lo sconto funnel', D.eur(pr.variabile));
     field('Fee di attivazione', D.eur(pr.fee) + ' (' + D.SEGNAPOSTO + ')');
     field('Canone mensile del tenant', D.eur(pr.canone) + ' (' + D.SEGNAPOSTO + ')');
-    /* Sconto della configurazione assistita del commerciale: listino, sconto e prezzo scontato per componente. */
+    /* Sconto della configurazione assistita del commerciale, sull'importo già ridotto dallo sconto funnel:
+       listino, sconto e prezzo scontato per componente. */
     var sc = input.sconto > 0 ? D.applySconto(pr, input.sconto) : null;
     if (sc) {
       var pct = D.num(sc.pct) + '%';
-      heading('Sconto sul prezzo complessivo: ' + pct);
-      [['Componente variabile', sc.variabile], ['Fee di attivazione', sc.fee], ['Canone mensile del tenant', sc.canone]].forEach(function (x) {
+      heading('Sconto sul prezzo complessivo: ' + pct + (pr.scontoFunnel > 0 ? ', dopo lo sconto funnel' : ''));
+      [[pr.scontoFunnel > 0 ? 'Componente variabile dopo lo sconto funnel' : 'Componente variabile', sc.variabile], ['Fee di attivazione', sc.fee], ['Canone mensile del tenant', sc.canone]].forEach(function (x) {
         field(x[0] + ' (con sconto)', 'listino ' + D.eur(x[1].listino) + ' · sconto ' + pct + ' -' + D.eur(x[1].sconto) + ' · prezzo scontato ' + D.eur(x[1].netto));
       });
-      field('Totale di listino', D.eur(sc.totale.listino));
+      field(pr.scontoFunnel > 0 ? 'Totale dopo lo sconto funnel' : 'Totale di listino', D.eur(sc.totale.listino));
       field('Sconto complessivo', '-' + D.eur(sc.totale.sconto));
       heading('Totale scontato, IVA esclusa: ' + D.eur(sc.totale.netto));
     } else heading('Totale, IVA esclusa: ' + D.eur(pr.totale));

@@ -72,9 +72,9 @@
 
   function seed() {
     return [
-      { id: 'RM-014', what: 'Upgrade Document Composition (contratti e atti): +6.000 unità', detail: 'da 10.000 a 16.000 unità', amount: 1200,
+      { id: 'RM-014', what: 'Upgrade Document Composition: +6.000 unità', detail: 'da 10.000 a 16.000 unità', amount: 1200,
         by: 'amm', created: at(0, 9, 14), state: 'approval', approval: null, signed: null, verified: null },
-      { id: 'RM-013', what: 'Upgrade Notifiche e Business Communication: +10.000 unità', detail: 'da 50.000 a 60.000 unità', amount: 500,
+      { id: 'RM-013', what: 'Upgrade Business Communication: +10.000 unità', detail: 'da 50.000 a 60.000 unità', amount: 500,
         by: 'amm', created: at(1, 10, 20), state: 'sign',
         approval: { outcome: 'approved', by: 'lr', at: at(1, 17, 5), reason: '' }, signed: null, verified: null },
       /* La variazione del referente amministrativo per la fatturazione è riservata al legale rappresentante:
@@ -104,8 +104,20 @@
     if (r.state === 'countersign') r.state = 'done';
     if (!r.verified && r.state === 'done' && r.signed) r.verified = { at: r.signed.at };
     delete r.countersigned;
+    /* Nuova offerta in capability: la vecchia «fat» (Fatturazione elettronica) diventa «sdi» (Invio SdI) nelle
+       configurazioni salvate, e i nomi dei servizi precedenti diventano quelli delle capability. */
+    if (r.data && typeof r.data === 'object') Object.keys(r.data).forEach(function (k) {
+      var q = r.data[k];
+      if (q && typeof q === 'object' && !Array.isArray(q) && Object.prototype.hasOwnProperty.call(q, 'fat')) {
+        q.sdi = (Number(q.sdi) || 0) + (Number(q.fat) || 0); delete q.fat;
+      }
+    });
+    ['what', 'detail'].forEach(function (k) { if (typeof r[k] === 'string') r[k] = renameOld(r[k]); });
     return r;
   }
+  var OLD_NAMES = [['Document Composition (contratti e atti)', 'Document Composition'], ['Firma FEQ / FEA', 'Firma elettronica avanzata (FEA)'],
+    ['Fatturazione elettronica', 'Invio SdI'], ['Notifiche e Business Communication', 'Business Communication'], ['Conservazione a norma', 'Conservazione']];
+  function renameOld(t) { OLD_NAMES.forEach(function (n) { t = t.split(n[0]).join(n[1]); }); return t; }
   function save(list) {
     memory = list;
     var s = storage();
