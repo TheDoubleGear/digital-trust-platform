@@ -18,7 +18,7 @@
     amm: { label: 'Amministrativo', one: 'delegato amministrativo', many: 'delegati amministrativi', group: 'Delegati amministrativi', short: 'amministrativa',
       scope: 'Acquisti, soglie, consumi, fatture e pagamenti; avvio delle modifiche dell’offerta e firma dell’atto dopo l’approvazione del legale rappresentante; nomina e modifica dei poteri dei delegati operativi e tecnici.' },
     op: { label: 'Operativo', one: 'delegato operativo', many: 'delegati operativi', group: 'Delegati operativi', short: 'operativa',
-      scope: 'Configurazione di servizi e journey; consumi in quantità; nomina e modifica dei poteri dei delegati tecnici.' },
+      scope: 'Configurazione di capability e journey; consumi in quantità; nomina e modifica dei poteri dei delegati tecnici.' },
     tec: { label: 'Tecnico', one: 'delegato tecnico', many: 'delegati tecnici', group: 'Delegati tecnici', short: 'tecnica',
       scope: 'Developer portal: API, SDK, sandbox, collaudo; consumi in quantità.' }
   };
@@ -28,7 +28,7 @@
      le funzioni proprie di quel tipo. Un eventuale limite «non oltre le proprie funzioni» è [DA DEFINIRE]. */
   var FUNCS = {
     amm: [['acquisti', 'Acquisti, upgrade e modifiche dell’offerta'], ['soglie', 'Soglie e destinatari delle notifiche'], ['fatture', 'Consumi, fatture e pagamenti']],
-    op: [['journey', 'Configurazione di servizi e journey'], ['consumi', 'Consumi in quantità'], ['nomina-tec', 'Nomina e modifica dei poteri dei delegati tecnici']],
+    op: [['journey', 'Configurazione di capability e journey'], ['consumi', 'Consumi in quantità'], ['nomina-tec', 'Nomina e modifica dei poteri dei delegati tecnici']],
     tec: [['api', 'Developer portal: API, SDK, sandbox, collaudo'], ['consumi', 'Consumi in quantità']]
   };
   /* Avvisi di M1-07 per tipo di delega: ai delegati tecnici non ne arrivano. */

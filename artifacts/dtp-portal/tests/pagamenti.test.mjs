@@ -115,18 +115,18 @@ test('O2-08: insoluti con lo stato «Scaduto», solleciti inviati e sospensione;
     const t = p.text();
     assert.match(t, /Solleciti a 7, 15 e 30 giorni e sospensione del tenant a 45 giorni dalla scadenza: valori d'esempio\. Il commerciale e il controllo di gestione ricevono un avviso a ogni sollecito\./, role);
     if (role === 'ops') { assert.doesNotMatch(list.textContent, /€/); assert.match(t, /Insoluti: 5 clienti(?!,)/); }
-    else { assert.match(list.textContent, /€/); assert.match(t, /Insoluti: 5 clienti, €/); }
+    else { assert.match(list.textContent, /€/); assert.match(t, /Insoluti: 5 clienti, [\d.]+,\d{2} €/); }
   }
   const regola = openPage(O2, 'com', { 'dtp-demo-stato-pagamenti': 'scadenza' });
   assert.equal(regola.$('[data-testid="list-insoluti"]').querySelectorAll('li').length, 4, 'non scaduta, il cliente di esempio non è tra gli insoluti');
 });
 
 test('O5-05 e N: stato dei pagamenti In regola, In scadenza o Scaduto; eventi di notifica', () => {
-  assert.match(openPage(O5, 'com', { 'dtp-demo-stato-pagamenti': 'scaduto' }).text(), /Pagamenti ?Scaduto ?FT-2026-11012 da € [\d.,]+ scaduta da 32 giorni \(valore d’esempio\) · solleciti inviati a 7, 15 e 30 giorni.*sospensione del tenant dal 14 gennaio 2027/);
+  assert.match(openPage(O5, 'com', { 'dtp-demo-stato-pagamenti': 'scaduto' }).text(), /Pagamenti ?Scaduto ?FT-2026-11012 da [\d.,]+ € scaduta da 32 giorni \(valore d’esempio\) · solleciti inviati a 7, 15 e 30 giorni.*sospensione del tenant dal 14 gennaio 2027/);
   assert.match(openPage(O5, 'com', { 'dtp-demo-stato-pagamenti': 'scadenza' }).text(), /Pagamenti ?In scadenza ?FT-2026-11012/);
   const ops = openPage(O5, 'ops', { 'dtp-demo-stato-pagamenti': 'scaduto' }).text();
   assert.match(ops, /Pagamenti ?Scaduto ?FT-2026-11012 scaduta da 32 giorni/);
-  assert.doesNotMatch(ops, /FT-2026-11012 da €/);
+  assert.doesNotMatch(ops, /FT-2026-11012 da [\d.,]+ €/);
   const n = openPage(N, 'amm', { 'dtp-demo-stato-pagamenti': 'scaduto' });
   assert.match(n.text(), /Fattura scaduta · FT-2026-11012.*Solleciti inviati a 7, 15 e 30 giorni.*informato anche il commerciale e il controllo di gestione/);
   [...n.app.querySelectorAll('button')].find(b => b.textContent.trim() === 'Preferenze di canale').click();

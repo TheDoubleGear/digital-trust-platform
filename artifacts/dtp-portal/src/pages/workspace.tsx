@@ -36,7 +36,7 @@ const SessionContext = createContext<DemoSession>({ role: null });
 
 /* Collegamento a una schermata: se il ruolo della sessione non può aprirla diventa un'etichetta non attivabile,
    con il motivo leggibile anche dagli screen reader. Le pagine applicano comunque la stessa regola all'ingresso. */
-/* "query" apre la schermata su un esempio (es. la scheda V-04 di un servizio); i permessi dipendono solo dal file. */
+/* "query" apre la schermata su un esempio (es. la scheda V-04 di una capability); i permessi dipendono solo dal file. */
 function GuardedLink({ file, query, className, children, ...rest }: { file: string; query?: string } & Omit<ComponentPropsWithoutRef<'a'>, 'href'>) {
   const auth = demoAuth();
   const { role } = useContext(SessionContext);
@@ -76,27 +76,27 @@ export default function Workspace() {
   }, []);
 
   const catalog = [
-    { code: 'V-01', name: 'Vetrina pubblica dei servizi', detail: 'Pagina iniziale · consulta i servizi, poi acquista o contatta un consulente', group: 'storefront', file: 'vetrina-V01-catalogo.html', icon: Store, tag: 'Vetrina' },
+    { code: 'V-01', name: 'Vetrina pubblica', detail: 'Pagina iniziale · consulta funnel e capability, poi acquista o contatta un consulente', group: 'storefront', file: 'vetrina-V01-catalogo.html', icon: Store, tag: 'Vetrina' },
     { code: 'V-02', name: 'Richiesta di attivazione', detail: 'Servizi e codici, accesso con l’account MyPoste Business, dati e verifiche, contratto firmato, pagamento della prima fattura', group: 'storefront', file: 'vetrina-V02-contratto.html', icon: FileSignature, tag: 'Attivazione' },
     { code: 'V-03', name: 'Subentro del legale rappresentante', detail: 'Il nuovo legale rappresentante subentra con invito o dall’area pubblica, firma e verifiche', group: 'storefront', file: 'vetrina-V03-subentro.html', icon: UserCheck, tag: 'Subentro' },
-    { code: 'V-04', name: 'Scheda del servizio', detail: 'Caratteristiche, prezzi, video, domande frequenti e documentazione; «Acquista» con il servizio nel carrello', group: 'storefront', file: 'vetrina-V04-servizio.html', query: '?servizio=cert', icon: BookOpen, tag: 'Servizio' },
-    { code: 'V-05', name: 'Contatta un consulente', detail: 'Richiesta di contatto con i servizi di interesse, informativa e conferma', group: 'storefront', file: 'vetrina-V05-consulente.html', icon: Headset, tag: 'Contatto' },
+    { code: 'V-04', name: 'Scheda del servizio', detail: 'Caratteristiche, prezzi, video, domande frequenti e documentazione; «Acquista» con la capability o il funnel nel carrello', group: 'storefront', file: 'vetrina-V04-servizio.html', query: '?servizio=cert', icon: BookOpen, tag: 'Servizio' },
+    { code: 'V-05', name: 'Contatta un consulente', detail: 'Richiesta di contatto con funnel e capability di interesse, informativa e conferma', group: 'storefront', file: 'vetrina-V05-consulente.html', icon: Headset, tag: 'Contatto' },
     { code: 'V-06', name: 'Accesso a Postel (simulato)', detail: 'Sistema di accesso e registrazione di Postel, esterno e simulato, raggiunto dal passo Accesso di V-02', group: 'storefront', file: 'vetrina-V06-accesso-postel.html', icon: Fingerprint, tag: 'Esterno' },
     { code: 'V-07', name: 'Pagamento Postel (simulato)', detail: 'Sistema di pagamento di Postel, esterno e simulato, per «Paga ora» della prima fattura', group: 'storefront', file: 'vetrina-V07-pagamento-postel.html', icon: FileText, tag: 'Esterno' },
     { code: 'H', name: 'Catalogo e acquisti', detail: 'Home cliente · offerte, ordini e consumi', group: 'client', file: 'cliente-H-catalogo.html', icon: Layers3, tag: 'Ingresso' },
     { code: 'U', name: 'Utenze e deleghe', detail: 'Accessi, poteri e registro attività', group: 'client', file: 'cliente-U-utenze.html', icon: UsersRound, tag: 'Accessi' },
-    { code: 'M1', name: 'Contratto e consumi', detail: 'Panoramica · servizi, soglie e trend', group: 'client', file: 'cliente-M1-panoramica.html', icon: Gauge, tag: 'Contratto' },
-    { code: 'M2', name: 'Dettaglio servizio', detail: 'Ritmo, proiezioni e copertura', group: 'client', file: 'cliente-M2-dettaglio.html', icon: FileChartColumnIncreasing, tag: 'Contratto' },
+    { code: 'M1', name: 'Contratto e consumi', detail: 'Panoramica · capability, soglie e trend', group: 'client', file: 'cliente-M1-panoramica.html', icon: Gauge, tag: 'Contratto' },
+    { code: 'M2', name: 'Dettaglio capability', detail: 'Ritmo, proiezioni e copertura', group: 'client', file: 'cliente-M2-dettaglio.html', icon: FileChartColumnIncreasing, tag: 'Contratto' },
     { code: 'M3', name: 'Qualità dei processi', detail: 'Funnel, firma, SDI e disponibilità', group: 'client', file: 'cliente-M3-qualita.html', icon: Check, tag: 'Contratto' },
     { code: 'M4', name: 'Fatture', detail: 'Fatture emesse e dettaglio overage', group: 'client', file: 'cliente-M4-fatture.html', icon: FileText, tag: 'Contratto' },
     { code: 'M5', name: 'Contratto', detail: 'Rinnovo, modifiche dell’offerta, recesso e documenti', group: 'client', file: 'cliente-M5-contratto.html', icon: FileSignature, tag: 'Contratto' },
     { code: 'A', name: 'Assistenza', detail: 'Guide, stato dei servizi e richieste', group: 'client', file: 'cliente-A-assistenza.html', icon: LifeBuoy, tag: 'Supporto' },
     { code: 'N', name: 'Notifiche', detail: 'Centro notifiche, canali ed esiti di consegna', group: 'client', file: 'cliente-N-notifiche.html', icon: Bell, tag: 'Avvisi' },
     { code: 'D0', name: 'Home tecnica e catalogo API', detail: 'Developer portal · sandbox, collaudi e credenziali', group: 'technical', file: 'tecnico-D0-developer-portal.html', icon: Code, tag: 'Developer' },
-    { code: 'O1', name: 'Executive overview', detail: 'KPI, ricavi e saturazione per servizio e settore', group: 'postel', file: 'postel-O1-executive.html', icon: Gauge, tag: 'Direzione' },
+    { code: 'O1', name: 'Executive overview', detail: 'KPI, ricavi e saturazione per capability e settore', group: 'postel', file: 'postel-O1-executive.html', icon: Gauge, tag: 'Direzione' },
     { code: 'O2', name: 'Portafoglio e contratti', detail: 'Segmenti, rinnovi e lista di lavoro', group: 'postel', file: 'postel-O2-portafoglio.html', icon: BriefcaseBusiness, tag: 'Clienti' },
     { code: 'O3', name: 'Operations e SLA', detail: 'Volumi, qualità servizio e ticket', group: 'postel', file: 'postel-O3-operations.html', icon: SlidersHorizontal, tag: 'Operations' },
-    { code: 'O4', name: 'Ricavi, costi e marginalità', detail: 'Margini per servizio e ciclo passivo', group: 'postel', file: 'postel-O4-marginalita.html', icon: FileChartColumnIncreasing, tag: 'Finanza' },
+    { code: 'O4', name: 'Ricavi, costi e marginalità', detail: 'Margini per capability e ciclo passivo', group: 'postel', file: 'postel-O4-marginalita.html', icon: FileChartColumnIncreasing, tag: 'Finanza' },
     { code: 'O5', name: 'Scheda cliente 360°', detail: 'Vista Postel del cliente, in sola lettura', group: 'postel', file: 'postel-O5-scheda-cliente.html', icon: Fingerprint, tag: 'Clienti' },
   ] as const;
   const filters: { id: Group; label: string; count: string }[] = [
@@ -164,7 +164,7 @@ export default function Workspace() {
             <article className="flow-card flow-setup">
               <div className="flow-card-head"><span className="flow-number">01</span><span className="flow-type">Acquisto e avvio</span><span className="flow-icon"><SlidersHorizontal size={17} /></span></div>
               <h3>Consulta, scegli e richiedi l’attivazione.</h3>
-              <p>Esplora la vetrina senza acquistare. In V-02 scegli i servizi, accedi con l’account MyPoste Business, completi i dati e alleghi il contratto firmato; dopo le verifiche automatiche paghi la prima fattura e l’area clienti si attiva al pagamento.</p>
+              <p>Esplora la vetrina senza acquistare. In V-02 scegli funnel, capability e quantità, accedi con l’account MyPoste Business, completi i dati e alleghi il contratto firmato; dopo le verifiche automatiche paghi la prima fattura e l’area clienti si attiva al pagamento.</p>
               <div className="setup-track">
                 <div className="setup-sequence"><GuardedLink file="vetrina-V01-catalogo.html"><b>V-01</b><span>Vetrina</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="vetrina-V02-contratto.html"><b>V-02</b><span>Dati e acquisto</span></GuardedLink><span className="sequence-arrow"><ArrowRight size={14} /></span><div><b>Verifica</b><span>Firma e dati</span></div><span className="sequence-arrow"><ArrowRight size={14} /></span><div><b>Pagamento</b><span>Prima fattura</span></div><span className="sequence-arrow"><ArrowRight size={14} /></span><GuardedLink file="cliente-H-catalogo.html"><b>H</b><span>Home cliente</span></GuardedLink></div>
                 <p>Dopo l’attivazione, al primo accesso il Rappresentante Legale entra direttamente nella homepage H.</p>

@@ -237,7 +237,7 @@ test('codice sconto del commerciale: si applica dopo lo sconto funnel e decade s
     const rows = [...t.$('#side .kv').querySelectorAll('li')].map(li => li.firstChild.textContent);
     assert.deepEqual(rows, ['Componente variabile', 'Sconto funnel 10% · Firma e contrattualizzazione', 'Sconto 5%', 'Fee di attivazione', 'Canone mensile del tenant'], 'ordine del riepilogo');
     const p = t.D.priceCart({ funnels: t.draft().funnels, qty: {} });
-    assert.equal(t.$('[data-testid="totale-ordine"]').textContent, t.D.eur2(t.D.applySconto(p, 5).totale.netto));
+    assert.equal(t.$('[data-testid="totale-ordine"]').textContent, t.D.eur(t.D.applySconto(p, 5).totale.netto));
     t.$('[data-fadd="onboarding"]').click();
     assert.equal(t.$('.coupon-ok'), null, 'aggiungere un funnel fa decadere lo sconto');
     assert.match(t.$('#cat').textContent, /lo sconto del 5% vale solo per quella configurazione/);
@@ -271,9 +271,9 @@ test('prima fattura e PDF del contratto: funnel con le capability, capability si
     assert.match(text, /Marca temporale \(opzionale\)/);
     assert.match(text, /Capability singole/);
     assert.match(text, /Business Communication/);
-    assert.match(text, /Componente variabile \(quantità × prezzo unitario\): € 1\.480/);
-    assert.match(text, /Sconto funnel 10% · Firma e contrattualizzazione \(valore d’esempio\): -€ 88/);
-    assert.match(text, /Totale, IVA esclusa: € 3\.392/);
+    assert.match(text, /Componente variabile \(quantità × prezzo unitario\): 1\.480,00 €/);
+    assert.match(text, /Sconto funnel 10% · Firma e contrattualizzazione \(valore d’esempio\): -88,00 €/);
+    assert.match(text, /Totale, IVA esclusa: 3\.392,00 €/);
     assert.doesNotMatch(text, /Sigillo elettronico/, 'solo gli elementi configurati');
     t.$('#file').dispatchEvent(new t.w.Event('change'));
     Object.defineProperty(t.$('#file'), 'files', { value: [new t.w.File(['%PDF-demo'], 'firmato.pdf', { type: 'application/pdf' })], configurable: true });
@@ -284,8 +284,8 @@ test('prima fattura e PDF del contratto: funnel con le capability, capability si
     const recap = t.$('[data-testid="recap-fattura"]').textContent;
     assert.match(recap, /Funnel Firma e contrattualizzazione: Identificazione digitale, Document Composition, Firma elettronica avanzata \(FEA\), Conservazione, Marca temporale/);
     assert.match(recap, /Capability singole: Identificazione digitale, Business Communication, Evidenze di recapito/);
-    assert.match(recap, /Componente variabile \(8 capability\)€ 1\.480/);
-    assert.match(recap, /Sconto funnel 10% · Firma e contrattualizzazione−€ 88/);
+    assert.match(recap, /Componente variabile \(8 capability\)1\.480,00 €/);
+    assert.match(recap, /Sconto funnel 10% · Firma e contrattualizzazione−88,00 €/);
     assert.match(recap, /sconto funnel: valore d’esempio/);
     assert.equal(t.draft().invoice.imponibile, 3392);
   } finally { t.close(); }

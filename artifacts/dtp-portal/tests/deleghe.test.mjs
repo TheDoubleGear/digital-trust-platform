@@ -126,7 +126,7 @@ test('U-02: tipo senza delegati; chi può nominare un tipo gli attribuisce tutte
   assert.equal(D.validate('op', { key: 'tec', nome: 'A', cognome: 'B', email: 'a@b.it', cf: 'NRESRA90A41F205Z', funcs: ['api'] }).funcs, undefined, 'il DO attribuisce il developer portal');
   const da = D.nominate('amm', { key: 'op', ...sara, funcs: ['journey', 'consumi', 'nomina-tec'] });
   assert.equal(da.ok, true);
-  assert.deepEqual(JSON.parse(JSON.stringify(da.delegate.funcs)), ['journey', 'consumi', 'nomina-tec'], 'il DA attribuisce servizi e journey a un operativo');
+  assert.deepEqual(JSON.parse(JSON.stringify(da.delegate.funcs)), ['journey', 'consumi', 'nomina-tec'], 'il DA attribuisce capability e journey a un operativo');
   assert.equal(D.nominate('amm', { key: 'amm', ...sara, funcs: ['acquisti'] }).ok, false, 'il DA non nomina amministrativi');
 });
 

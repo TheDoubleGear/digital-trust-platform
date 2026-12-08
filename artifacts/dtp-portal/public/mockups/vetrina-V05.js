@@ -20,8 +20,8 @@
       return '<label><input type="checkbox" name="' + name + '" value="' + e(x.id) + '"' + (x.id === sel ? ' checked' : '') + '><span>' + e(x.name) + '<small>' + (x.soon ? 'Prossimamente' : sub(x)) + '</small></span></label>';
     }).join('') + '</div></div>';
   }
-  $('svc').innerHTML = group('Funnel', 'fun', soonLast(D.funnels), preF, function (f) { return 'da ' + D.eur2(D.funnelPrice(f.id).netto) + ' con sconto funnel'; }) +
-    group('Capability', 'svc', soonLast(D.capabilities.filter(function (s) { return s.single || s.soon; })), pre, function (s) { return D.unit2(s.unit) + ' € per unità'; });
+  $('svc').innerHTML = group('Funnel', 'fun', soonLast(D.funnels), preF, function (f) { return 'da ' + D.eur(D.funnelPrice(f.id).netto) + ' con sconto funnel'; }) +
+    group('Capability', 'svc', soonLast(D.capabilities.filter(function (s) { return s.single || s.soon; })), pre, function (s) { return D.eur(s.unit) + ' per unità'; });
   var preX = preF ? D.funnelById(preF) : pre ? D.byId(pre) : null;
   if (preX) {
     $('svc').insertAdjacentHTML('beforebegin', '<div class="info" role="status" style="margin-bottom:10px">Hai aperto la richiesta dalla scheda di <strong>' + e(preX.name) + '</strong>: ' + (preF ? 'il funnel è già indicato' : 'la capability è già indicata') + ' tra quelli di interesse.</div>');

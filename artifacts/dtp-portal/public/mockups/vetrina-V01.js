@@ -18,7 +18,7 @@
     var caps = '<ul class="caps" aria-label="Capability del funnel">' + f.incl.map(function (c) { return '<li>' + e(capName(c)) + '</li>'; }).join('') +
       f.opt.map(function (c) { return '<li class="opt">' + e(capName(c)) + ' · opzionale</li>'; }).join('') + '</ul>';
     var foot = f.soon ? soonFoot('Funnel evolutivo, non ancora acquistabile', f.name, href) :
-      '<p class="scard-price"><span class="pr-old">' + D.eur2(p.listino) + '</span><strong>' + D.eur2(p.netto) + '</strong></p>' +
+      '<p class="scard-price"><span class="pr-old">' + D.eur(p.listino) + '</span><strong>' + D.eur(p.netto) + '</strong></p>' +
       '<p class="scard-note">Capability incluse e opzionali alla quantità minima, con sconto funnel ' + D.scontoFunnel + '% (' + VE + '). IVA esclusa, più fee di attivazione e canone</p>' +
       '<a class="btn btn-l more scard-link" href="' + href + '" aria-label="Scopri il funnel ' + e(f.name) + '">Scopri il funnel</a>';
     return '<article class="card scard scard-img reveal' + (f.soon ? ' is-soon' : '') + '" data-funnel="' + e(f.id) + '"><div class="scard-pic"><img src="' + e(f.img) + '" alt="" width="240" height="140" loading="lazy">' +
@@ -33,7 +33,7 @@
     var incl = fs.length ? '<p class="incl">Inclusa nei funnel: <b>' + fs.map(function (x) { return e(x.funnel.name) + (x.opt ? ' (opzionale)' : ''); }).join(', ') + '</b></p>' : '';
     var m = D.prezzoMinimo(s.id);
     var foot = s.soon ? soonFoot('Non ancora acquistabile', s.name, href) :
-      '<p class="scard-price"><span>A partire da</span> <strong>' + D.eur2(m.amount) + '</strong> · ' + D.num(m.qty) + ' unità</p>' +
+      '<p class="scard-price"><span>A partire da</span> <strong>' + D.eur(m.amount) + '</strong> · ' + D.num(m.qty) + ' unità</p>' +
       '<p class="scard-note">Prezzo della quantità minima. IVA esclusa, più fee di attivazione e canone</p>' +
       '<a class="btn btn-l more scard-link" href="' + href + '" aria-label="Scopri la capability ' + e(s.name) + '">Scopri la capability</a>';
     return '<article class="card scard scard-img reveal' + (s.soon ? ' is-soon' : '') + '" data-capability="' + e(s.id) + '"><div class="scard-pic"><img src="' + e(s.img) + '" alt="" width="240" height="140" loading="lazy">' +

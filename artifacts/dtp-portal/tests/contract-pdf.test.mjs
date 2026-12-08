@@ -161,6 +161,12 @@ test('direct PDF download lists only configured services, the three components, 
     assert.ok(text.includes('Totale, IVA esclusa: ' + D.eur(p.totale)));
     assert.ok(text.includes('DA DEFINIRE'));
     const flat = text.replace(/\s+/g, ' ');
+    /* Formato valuta unico (issue #71): due decimali e simbolo dopo l'importo, anche nel PDF. */
+    assert.doesNotMatch(flat, /(?<!\d,\d{2} )€ ?\d/, 'nessun importo con il simbolo davanti');
+    const amounts = flat.match(/\d[\d.,]* ?€/g) || [];
+    assert.ok(amounts.length >= 5, 'importi nel PDF');
+    for (const m of amounts) assert.match(m, /\d,\d{2} €$/, m);
+    assert.ok(flat.includes('prezzo unitario di listino ' + D.eur(chosen[0].unit)), 'prezzo unitario come importo');
     assert.ok(flat.includes("Rinnovo non tacito: alla scadenza, in assenza di rinnovo, l'accesso ai servizi è disabilitato e i dati sono conservati per [DA DEFINIRE] giorni, al termine dei quali sono cancellati."));
     assert.ok(!/modalità di rinnovo/i.test(flat));
     assert.ok(flat.includes("12 mesi dall'attivazione dell'area clienti."));
@@ -502,7 +508,7 @@ test('assisted mode: sales prepares only configuration and discount, never data,
     const x = D.applySconto(D.price({ [D.services[2].id]: D.services[2].step }), 8);
     const side = $('#side').textContent;
     for (const c of [x.variabile, x.fee, x.canone, x.totale]) {
-      for (const v of [c.listino, c.sconto, c.netto]) assert.ok(side.includes(D.eur2(v)), D.eur2(v));
+      for (const v of [c.listino, c.sconto, c.netto]) assert.ok(side.includes(D.eur(v)), D.eur(v));
     }
     $('#confirm').click();
     $('[data-step="2"]').click();
@@ -560,7 +566,7 @@ test('the legal representative restores the sales configuration, applies the dis
     assert.match($('#cat').textContent, new RegExp('Configurazione ripristinata dal codice ' + code));
     assert.doesNotMatch($('#cat').textContent, /Ottica Riviera|Marco Rinaldi/);
     const full = D.price({ [D.services[0].id]: D.services[0].step });
-    assert.ok($('#side').textContent.includes(D.eur2(full.totale)), 'il codice di configurazione non porta lo sconto');
+    assert.ok($('#side').textContent.includes(D.eur(full.totale)), 'il codice di configurazione non porta lo sconto');
     $('#coupon-in').value = 'xx';
     $('#coupon-apply').click();
     assert.match($('#coupon-in-e').textContent, /SC-XXXX-XXXX/);
@@ -573,9 +579,9 @@ test('the legal representative restores the sales configuration, applies the dis
     assert.ok($('#coupon-rm'), '«Rimuovi»');
     const x = D.applySconto(full, 10);
     assert.match($('#side [data-testid="riga-codice-sconto"]').textContent, /Sconto 10%/);
-    assert.ok($('#side [data-testid="riga-codice-sconto"]').textContent.includes(D.eur2(x.totale.sconto)));
-    assert.ok($('#side').textContent.includes(D.eur2(x.totale.netto)));
-    assert.match($('#confirm').textContent, new RegExp(D.eur2(x.totale.netto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.ok($('#side [data-testid="riga-codice-sconto"]').textContent.includes(D.eur(x.totale.sconto)));
+    assert.ok($('#side').textContent.includes(D.eur(x.totale.netto)));
+    assert.match($('#confirm').textContent, new RegExp(D.eur(x.totale.netto).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     configure();
     function configure() { $('#confirm').click(); $('#acc-continue').click(); }
     assert.equal($('#s2').hidden, false);
@@ -625,7 +631,7 @@ test('changing the configuration after applying the discount code drops the disc
     assert.equal($('#side [data-testid="riga-codice-sconto"]'), null);
     assert.equal($('.coupon-ok'), null);
     assert.match($('#cat').textContent, /lo sconto del 5% vale solo per quella configurazione/);
-    assert.ok($('#side').textContent.includes(w.DTP.eur2(w.DTP.price(draft().qty).totale)), 'totale senza sconto');
+    assert.ok($('#side').textContent.includes(w.DTP.eur(w.DTP.price(draft().qty).totale)), 'totale senza sconto');
   } finally { dom.window.close(); }
 });
 test('da V-04, ?servizio=<id> apre la configurazione con il servizio alla quantità minima e i servizi richiesti', () => {
@@ -696,7 +702,7 @@ test('riepilogo «Il tuo ordine»: nel passo 1 codice, «Acquista» e «Genera c
     assert.match($('#code-out').textContent, /Aggiungi almeno un funnel o una capability/);
     // In fondo al passo: «Acquista · € …» accanto a «Genera codice di configurazione».
     $('[data-act="inc"][data-i="2"]').click();
-    assert.equal($('#confirm').textContent, 'Acquista · ' + w.DTP.eur2(w.DTP.price({ [w.DTP.services[2].id]: w.DTP.services[2].step }).totale));
+    assert.equal($('#confirm').textContent, 'Acquista · ' + w.DTP.eur(w.DTP.price({ [w.DTP.services[2].id]: w.DTP.services[2].step }).totale));
     assert.equal($('#gen-code').textContent, 'Genera codice di configurazione');
     // Il codice generato da qualunque pulsante compare una sola volta, nel riepilogo.
     for (const btn of ['#side-gen', '#gen-code']) {
@@ -754,8 +760,8 @@ test('«Seleziona tutto» porta ogni capability acquistabile almeno alla quantit
     assert.equal($('#side').querySelectorAll('.fgroup').length, 0, 'nessun gruppo funnel');
     assert.ok($('#side [data-testid="riga-sconto-funnel"]'), 'sconto funnel riconosciuto in automatico');
     assert.ok(D.priceCart({ qty: atteso }).scontoFunnel > 0);
-    assert.ok($('#side').textContent.includes(D.eur2(D.priceCart({ qty: atteso }).totale)));
-    assert.equal($('#confirm').textContent, 'Acquista · ' + D.eur2(D.priceCart({ qty: atteso }).totale));
+    assert.ok($('#side').textContent.includes(D.eur(D.priceCart({ qty: atteso }).totale)));
+    assert.equal($('#confirm').textContent, 'Acquista · ' + D.eur(D.priceCart({ qty: atteso }).totale));
     for (const s of D.capabilities.filter(c => c.soon)) assert.ok(!$('#side').textContent.includes(s.name), s.name + ' non entra nel carrello');
     assert.equal(w.document.querySelectorAll('#cat .info').length, 0, 'nessuna dipendenza da segnalare');
     btn.click();

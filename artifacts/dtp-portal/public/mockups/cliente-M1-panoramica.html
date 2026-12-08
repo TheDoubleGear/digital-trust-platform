@@ -98,9 +98,6 @@ a{color:#0047BB}a:hover{color:#003A99}
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Periodo
 <select style="min-height: 44px; min-width: 210px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Periodo contrattuale</option><option>Ultimo mese</option><option>Ultimo trimestre</option><option>Intervallo personalizzato</option></select>
 </label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Famiglia di servizi
-<select style="min-height: 44px; min-width: 190px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutte</option><option>Contratti e documenti</option><option>Firma elettronica</option><option>Fatturazione</option><option>Comunicazioni</option><option>Assistenza</option></select>
-</label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Canale
 <select style="min-height: 44px; min-width: 150px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutti</option><option>Web</option><option>App</option><option>API</option></select>
 </label>
@@ -133,7 +130,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section aria-labelledby="titolo-servizi" style="display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
-<h2 id="titolo-servizi" style="margin: 0; font-size: 18px; font-weight: 600">Servizi attivi</h2>
+<h2 id="titolo-servizi" style="margin: 0; font-size: 18px; font-weight: 600">Capability attive</h2>
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ordinati per urgenza. Soglie: attenzione 70%, critico 90%, esaurito 100%.</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #4D5762; align-items: center">
@@ -250,10 +247,10 @@ a{color:#0047BB}a:hover{color:#003A99}
 <sc-if value="{{f.edit}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; font-size: 13px; color: #3A424C">Valori ammessi dal 10% al 99%; la soglia critica deve essere maggiore di quella di attenzione. Valori predefiniti di piattaforma: attenzione {{soglie.defWarn}}%, critica {{soglie.defCrit}}%.</p>
 <div role="group" aria-labelledby="soglia-unica-t" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 12px 14px; border: 1px solid #D9E1EC; border-radius: 6px; background: #F7FAFF">
-<span id="soglia-unica-t" style="flex: 1 1 200px; font-size: 13px; font-weight: 600">Soglia unica per tutti i servizi</span>
+<span id="soglia-unica-t" style="flex: 1 1 200px; font-size: 13px; font-weight: 600">Soglia unica per tutte le capability</span>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762">Attenzione (%)<input type="number" id="soglia-u-warn" data-soglia="u-warn" min="10" max="99" defaultValue="{{soglie.u.warn}}" onInput="{{soglie.input}}" aria-invalid="{{soglie.u.warnBad}}" aria-describedby="soglia-u-e" style="width: 72px; min-height: 40px; padding: 0 8px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"></label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762">Critica (%)<input type="number" id="soglia-u-crit" data-soglia="u-crit" min="10" max="99" defaultValue="{{soglie.u.crit}}" onInput="{{soglie.input}}" aria-invalid="{{soglie.u.critBad}}" aria-describedby="soglia-u-e" style="width: 72px; min-height: 40px; padding: 0 8px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px"></label>
-<button class="dtp-btn dtp-btn-o" type="button" onClick="{{soglie.applyAll}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Applica a tutti i servizi</button>
+<button class="dtp-btn dtp-btn-o" type="button" onClick="{{soglie.applyAll}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Applica a tutte le capability</button>
 <button class="dtp-btn dtp-btn-o" type="button" onClick="{{soglie.defaults}}" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1A1C1E; cursor: pointer">Ripristina i valori predefiniti</button>
 <span id="soglia-u-e" style="flex-basis: 100%; font-size: 12px; color: #A3201A; font-weight: 600">{{soglie.u.err}}</span>
 </div>
@@ -262,9 +259,9 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
 <div style="flex: 999 1 560px; min-width: 0; overflow-x: auto">
-<div role="table" aria-label="Soglie per servizio" style="min-width: 520px; font-size: 13px">
+<div role="table" aria-label="Soglie per capability" style="min-width: 520px; font-size: 13px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC">
-<span role="columnheader" style="padding: 8px 10px">Servizio</span>
+<span role="columnheader" style="padding: 8px 10px">Capability</span>
 <span role="columnheader" style="padding: 8px 10px">Attenzione</span>
 <span role="columnheader" style="padding: 8px 10px">Critico</span>
 </div>
@@ -436,15 +433,15 @@ class Component extends DCLogic {
     /* Consumi del cliente di esempio sui cinque servizi (dtp-catalogo.js, DTP.esempio): un servizio esaurito, uno critico,
        uno in attenzione, gli altri regolari. Quantità e prezzi sono valori d'esempio. */
     var raw = [
-      ['Firma elettronica', 'Firma elettronica avanzata (FEA)', '21.120', '20.000', 105.6, '0 (+1.120)', '17 ott 2026', '1,60', 'out', money ? 'Overage attivo: € 0,30 per firma' : 'Overage attivo: 1.120 firme oltre soglia', '#A3201A'],
-      ['Contratti e documenti', 'Document Composition', '9.220', '10.000', 92.2, '780', '13 nov 2026', '1,40', 'crit', 'Si esaurirà 107 giorni prima del rinnovo', '#B03A0B'],
-      ['Comunicazioni', 'Business Communication', '39.700', '50.000', 79.4, '10.300', '17 dic 2026', '1,20', 'warn', 'Si esaurirà prima del rinnovo', '#B03A0B'],
-      ['Contratti e documenti', 'Conservazione', '11.400', '25.000', 45.6, '13.600', 'oltre rinnovo', '0,69', 'ok', 'Copertura fino a giu 2027', '#1A6B4A'],
-      ['Fatturazione', 'Invio SdI', '2.380', '6.000', 39.7, '3.620', 'oltre rinnovo', '0,60', 'ok', 'Copertura fino a ago 2027', '#1A6B4A']
+      ['Firma elettronica avanzata (FEA)', '21.120', '20.000', 105.6, '0 (+1.120)', '17 ott 2026', '1,60', 'out', money ? 'Overage attivo: 0,30 € per firma' : 'Overage attivo: 1.120 firme oltre soglia', '#A3201A'],
+      ['Document Composition', '9.220', '10.000', 92.2, '780', '13 nov 2026', '1,40', 'crit', 'Si esaurirà 107 giorni prima del rinnovo', '#B03A0B'],
+      ['Business Communication', '39.700', '50.000', 79.4, '10.300', '17 dic 2026', '1,20', 'warn', 'Si esaurirà prima del rinnovo', '#B03A0B'],
+      ['Conservazione', '11.400', '25.000', 45.6, '13.600', 'oltre rinnovo', '0,69', 'ok', 'Copertura fino a giu 2027', '#1A6B4A'],
+      ['Invio SdI', '2.380', '6.000', 39.7, '3.620', 'oltre rinnovo', '0,60', 'ok', 'Copertura fino a ago 2027', '#1A6B4A']
     ];
     var services = raw.map(function (r) {
-      var s = ST[r[8]];
-      return { family: r[0], name: r[1], used: r[2], incl: r[3], pct: r[4].toFixed(1).replace('.', ',') + '%', barW: Math.min(r[4], 100) + '%', left: r[5], exhaust: r[6], pacing: r[7], state: s.state, fg: s.fg, bg: s.bg, bar: s.bar, icon: s.icon, note: r[9], noteColor: r[10] };
+      var s = ST[r[7]];
+      return { name: r[0], used: r[1], incl: r[2], pct: r[3].toFixed(1).replace('.', ',') + '%', barW: Math.min(r[3], 100) + '%', left: r[4], exhaust: r[5], pacing: r[6], state: s.state, fg: s.fg, bg: s.bg, bar: s.bar, icon: s.icon, note: r[8], noteColor: r[9] };
     });
     var kpis = money ? [
       { label: 'Capability in soglia', value: '3 di 5', sub: '1 esaurito · 1 critico · 1 in attenzione', color: '#1A1C1E' },
@@ -494,10 +491,10 @@ class Component extends DCLogic {
       var e = document.getElementById('soglia-' + key + '-e'); if (e) e.textContent = r.err;
     };
     var rowChecks = SV.rows.map(checkPair), errCount = rowChecks.filter(function (r) { return r.err; }).length;
-    var thresholds = raw.map(function (r, i) { var c = rowChecks[i]; return { i: i, name: r[1], warn: SV.rows[i].warn, crit: SV.rows[i].crit, warnBad: c.warnBad, critBad: c.critBad, err: c.err }; });
+    var thresholds = raw.map(function (r, i) { var c = rowChecks[i]; return { i: i, name: r[0], warn: SV.rows[i].warn, crit: SV.rows[i].crit, warnBad: c.warnBad, critBad: c.critBad, err: c.err }; });
     var uc = checkPair(SV.u);
     var soglie = {
-      defWarn: DEF.warn, defCrit: DEF.crit, errCount: errCount === 1 ? '1 servizio' : errCount + ' servizi',
+      defWarn: DEF.warn, defCrit: DEF.crit, errCount: errCount === 1 ? '1 capability' : errCount + ' capability',
       u: { warn: SV.u.warn, crit: SV.u.crit, warnBad: uc.warnBad, critBad: uc.critBad, err: st.uTried ? uc.err : '' },
       blocked: !!st.sogTried && errCount > 0, saved: !!st.sogSaved && errCount === 0,
       input: function (ev) {

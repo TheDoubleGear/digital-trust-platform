@@ -138,7 +138,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <sc-if value="{{f.config}}" hint-placeholder-val="{{ true }}">
-<a class="dtp-btn dtp-btn-o" href="#configurazione" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px">Configura servizi e journey <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a>
+<a class="dtp-btn dtp-btn-o" href="#configurazione" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 8px">Configura capability e journey <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a>
 </sc-if>
 <sc-if value="{{f.delegati}}" hint-placeholder-val="{{ true }}">
 <button class="dtp-btn dtp-btn-p" type="button" onClick="{{openNomina}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Nomina delegato</button>
@@ -479,7 +479,7 @@ class Component extends DCLogic {
     var f = { delegati: allowed.length > 0, revoca: P === 'lr', config: P !== 'amm', hasNotice: P !== 'lr' };
     var notice = P === 'amm'
       ? 'Puoi nominare delegati operativi e tecnici e modificarne i poteri. La sostituzione e la revoca dei delegati spettano al legale rappresentante.'
-      : 'Puoi nominare delegati tecnici e modificarne i poteri. La sostituzione e la revoca dei delegati spettano al legale rappresentante. Da qui puoi accedere alla configurazione di servizi e journey.';
+      : 'Puoi nominare delegati tecnici e modificarne i poteri. La sostituzione e la revoca dei delegati spettano al legale rappresentante. Da qui puoi accedere alla configurazione di capability e journey.';
     var MOD = window.DTPModifiche, SUB = window.DTPSubentro;
     /* U-02: cambio del legale rappresentante, avviato dal legale rappresentante o dal delegato amministrativo (dtp-subentro.js).
        Invito dimostrativo con il codice da usare in V-03; l'utenza attuale resta attiva fino all'approvazione di Postel. */
@@ -515,7 +515,7 @@ class Component extends DCLogic {
     ];
     var POWERS = {
       amm: ['Comporre e avviare upgrade e modifiche dell’offerta', 'Firmare rinnovi e modifiche approvate', 'Gestire soglie e destinatari delle notifiche', 'Consultare e pagare le fatture', 'Nominare e modificare i poteri dei delegati operativi e tecnici'],
-      op: ['Configurare servizi e journey', 'Consultare consumi in quantità', 'Nominare e modificare i poteri dei delegati tecnici'],
+      op: ['Configurare capability e journey', 'Consultare consumi in quantità', 'Nominare e modificare i poteri dei delegati tecnici'],
       tec: ['Integrare API, SDK e componenti white label', 'Consultare consumi in quantità']
     };
     var short = function (ts) { var s = DLG.full(ts).split(' '); return s[0] + ' ' + s[1]; };
@@ -663,7 +663,7 @@ class Component extends DCLogic {
       ['Gestire soglie e destinatari delle notifiche', Y, Y, N, N],
       ['Consultare consumi e previsioni', Y, Y, Y, Y],
       ['Consultare e pagare le fatture', Y, Y, N, N],
-      ['Configurare servizi e journey', Y, N, Y, N],
+      ['Configurare capability e journey', Y, N, Y, N],
       ['Integrare API, SDK e componenti white label', Y, N, N, Y],
       ['Aprire richieste di assistenza', Y, Y, Y, Y]
     ].map(function (r) { return { name: r[0], v1: r[1][0], c1: r[1][1], v2: r[2][0], c2: r[2][1], v3: r[3][0], c3: r[3][1], v4: r[4][0], c4: r[4][1] }; });
