@@ -67,7 +67,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <a href="{{t.href}}" aria-current="{{t.current}}" style="padding: 12px 16px; font-size: 14px; font-weight: {{t.weight}}; text-decoration: none; color: {{t.color}}; border-bottom: 3px solid {{t.line}}; margin-bottom: -1px">{{t.label}}</a>
 </sc-for>
 </nav>
-<p style="margin: 0; font-size: 13px; color: #4D5762">5 servizi configurati · periodo 01 mar 2026 → 28 feb 2027 · scadenza tra 124 giorni · aggiornato 27 ott 2026, 06:00</p>
+<p style="margin: 0; font-size: 13px; color: #4D5762">5 capability configurate · periodo 01 mar 2026 → 28 feb 2027 · scadenza tra 124 giorni · aggiornato 27 ott 2026, 06:00</p>
 
 <div role="group" aria-label="Seleziona il servizio" style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="9">
@@ -76,7 +76,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
-<h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Document Composition (contratti e atti)</h1>
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Document Composition</h1>
 <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #B03A0B; background: #FDE7DC"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Critico</span>
 <span style="font-size: 13px; color: #4D5762">{{unitLine}}</span>
 </div>
@@ -123,7 +123,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #0B2A5B"></span>Quantità inclusa</span>
 </div>
 </div>
-<svg viewBox="0 0 900 340" width="100%" role="img" aria-label="Consumo cumulato di Document Composition (contratti e atti): 9.220 al 27 ottobre, esaurimento stimato il 13 novembre, 15.010 previsti a fine periodo contro 10.000 inclusi" style="display: block; font-family: inherit">
+<svg viewBox="0 0 900 340" width="100%" role="img" aria-label="Consumo cumulato di Document Composition: 9.220 al 27 ottobre, esaurimento stimato il 13 novembre, 15.010 previsti a fine periodo contro 10.000 inclusi" style="display: block; font-family: inherit">
 <line x1="56" x2="880" y1="{{c.y8}}" y2="{{c.y8}}" stroke="#EAEFF5"></line>
 <line x1="56" x2="880" y1="{{c.y6}}" y2="{{c.y6}}" stroke="#EAEFF5"></line>
 <line x1="56" x2="880" y1="{{c.y4}}" y2="{{c.y4}}" stroke="#EAEFF5"></line>
@@ -392,7 +392,7 @@ class Component extends DCLogic {
       tec: { name: 'Andrea Colombo', role: 'Delegato tecnico', ini: 'AC' }
     };
     var money = P === 'lr' || P === 'amm';
-    var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio servizio', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
+    var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio capability', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
     if (money) { tabsRaw.push(['Fatture', 'cliente-M4-fatture.html']); tabsRaw.push(['Contratto', 'cliente-M5-contratto.html']); }
     var subtabs = tabsRaw.map(function (t, i) {
       var on = i === 1;
@@ -418,10 +418,10 @@ class Component extends DCLogic {
     };
     var dots = { out: '#C7322A', crit: '#E8692A', warn: '#E0A100', ok: '#2E8B62' };
     var tabs = [
-      ['Firma FEQ / FEA', 'out'], ['Document Composition (contratti e atti)', 'crit'], ['Notifiche e Business Communication', 'warn'],
-      ['Conservazione a norma', 'ok'], ['Fatturazione elettronica', 'ok']
+      ['Firma elettronica avanzata (FEA)', 'out'], ['Document Composition', 'crit'], ['Business Communication', 'warn'],
+      ['Conservazione', 'ok'], ['Invio SdI', 'ok']
     ].map(function (t) {
-      var on = t[0] === 'Document Composition (contratti e atti)';
+      var on = t[0] === 'Document Composition';
       return { name: t[0], dot: dots[t[1]], pressed: on ? 'true' : 'false', bg: on ? '#0047BB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1A1C1E', border: on ? '#0047BB' : '#B8C2CF' };
     });
     var dv = [56, 54, 56, 50, 50, 24, 26, 54, 54, 56, 54, 52, 26, 26, 52, 56, 56, 60, 58, 24, 28, 50, 54, 58, 52, 54, 22, 26, 58, 54];

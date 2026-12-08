@@ -64,7 +64,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `public/mockups/`: le 22 schermate come pagine HTML indipendenti, più i moduli condivisi
     (`dtp-auth.js`, `dtp-catalogo.js`, `dtp-contract-pdf.js`, `dtp-modifiche.js`, `dtp-subentro.js`, `dtp-deleghe.js`, `dtp-pagamenti.js`, `dtp-tour.js`, `dtp-theme.css`, `dtp-acquisto.css`,
     `dtp-vetrina.css` e `dtp-vetrina.js` per testata, banner, card e modulo di contatto dell'area pubblica).
-    Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per ciascuno dei cinque servizi: `doc`, `firma`, `fat`, `not`, `cons`).
+    Le immagini sono in `img/`: `dtp-hero.svg` (banner), `dtp-accesso.svg` (pagina di accesso), `servizi/<id>.svg` (una per ciascuna delle 16 capability) e `funnel/<id>.svg` (una per ciascuno dei 6 funnel), copiate da `design/img/`.
     `dtp-postel-ext.css` dà l'aspetto ai sistemi esterni di Postel simulati (accesso e registrazione V-06, pagamento V-07)
     e `dtp-postel-ext.js` ne gestisce il comportamento: l'account simulato va in `sessionStorage` `dtp-demo-account`
     senza password, il pagamento si registra nella bozza di V-02.
@@ -108,8 +108,8 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
-    soglie di M1-07, visita guidata della homepage, catalogo dei cinque servizi, rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
-    revoca e sostituzione dei delegati con data di efficacia, allineamenti trasversali (prezzi a due decimali, cinque servizi,
+    soglie di M1-07, visita guidata della homepage, catalogo di funnel e capability, carrello a gruppi funnel di V-02 (sconto funnel, riconoscimento, suggerimento, conferma della rimozione), rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
+    revoca e sostituzione dei delegati con data di efficacia, allineamenti trasversali (prezzi a due decimali, nomi delle capability nel portale e nella console,
     account MyPoste Business, codici senza «BOZZA», nessun testo sulla controfirma).
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
@@ -153,31 +153,47 @@ Sono le regole decise dall'analisi. Dove il sito non è ancora allineato, l'alli
 issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
 
 - Offerta componibile: non esistono bundle predefiniti (Base, Medium, Pro, Enterprise) né ricariche. Il cliente
-  sceglie servizi e quantità; il prezzo è calcolato dalla piattaforma come componente variabile, fee di attivazione
+  sceglie funnel, capability e quantità; il prezzo è calcolato dalla piattaforma come componente variabile, fee di attivazione
   e canone mensile, riferito al tenant e non ai servizi. Ogni variazione è un upgrade o una modifica dell'offerta e del
   contratto. Base, Medium, Pro e Integrator sono solo tipologie con cui Postel raggrupperà i clienti, non pacchetti.
-  L'offerta è venduta per workflow. I servizi in perimetro sono cinque: Document Composition, Firma FEQ / FEA, Fatturazione elettronica, Notifiche e Business Communication, Conservazione a norma; prezzi e quantità sono valori d'esempio
-  (dipendenze tra servizi `[DA DEFINIRE]`, per ora nessuna). I prezzi unitari dei servizi si mostrano con due decimali
+  L'offerta è venduta per workflow. Il catalogo ha 16 capability (dodici acquistabili; `gruppo`, `rp`, `issuer` ed `eudi`
+  sono «Prossimamente») e 6 funnel, cioè combinazioni di capability incluse e opzionali (quattro acquistabili; `gruppo` e
+  `wallet` sono «Prossimamente»). Nel portale e nella console le capability si chiamano Document Composition, Firma
+  elettronica avanzata (FEA), Invio SdI, Business Communication e Conservazione; un vecchio codice `fat` si legge come `sdi`.
+  Un funnel completo dà lo sconto funnel del 10% (valore d'esempio) sulla sola componente variabile delle sue capability,
+  prima del codice sconto del commerciale; fee e canone non hanno sconto funnel. Il campo famiglia non compare
+  nell'interfaccia. I prodotti «Prossimamente» non si acquistano. Prezzi e quantità sono valori d'esempio
+  (dipendenze tra capability `[DA DEFINIRE]`, per ora nessuna). Funnel in modifiche, rinnovi e atti del commerciale
+  (M5, O5) sono `[DA DEFINIRE]`. I prezzi unitari delle capability si mostrano con due decimali
   (fanno eccezione i costi unitari interni di O4). L'assistenza (PIX) è un servizio della piattaforma per tutti i clienti
   e non si vende: restano la pagina Assistenza (A) e PIX come sistema di ticketing della console.
 - Un'azienda può avere più tenant, cioè più configurazioni tecnico-commerciali distinte; il primo tenant è abilitato
   dopo il pagamento della prima fattura. Creazione dei tenant aggiuntivi e scelta del tenant nel portale sono `[DA DEFINIRE]`.
 - V-01 è la pagina iniziale del sito, in sola consultazione e senza carrello: testata con le aree di offerta, banner
-  con le azioni «Acquista» (verso V-02) e «Contatta un consulente» (verso V-05); card con immagine,
-  breve descrizione e prezzo "a partire da" (prezzo della quantità minima con la quantità); caratteristiche, finalità,
-  dipendenze e condizioni di utilizzo sono nella scheda del servizio V-04. Ogni card apre la scheda, da cui «Acquista» apre
-  V-02 con il servizio già nel carrello alla quantità minima.
-- V-04 (`?servizio=<id>`): presentazione con prezzo e azioni, caratteristiche e passi di acquisto, offerta e prezzi,
-  video, domande frequenti, documentazione e servizi correlati; un identificativo sconosciuto mostra «Servizio non trovato».
+  con le azioni «Acquista» (verso V-02) e «Contatta un consulente» (verso V-05); due sezioni, Funnel e poi Capability,
+  con la sola ricerca (nessun filtro per famiglia). La card del funnel mostra immagine, capability incluse e opzionali,
+  prezzo di listino barrato e prezzo con lo sconto funnel; la card della capability immagine, breve descrizione, prezzo
+  "a partire da" (prezzo della quantità minima con la quantità) e i funnel che la includono; i prodotti «Prossimamente»
+  hanno una card dedicata senza acquisto. Ogni card apre la scheda V-04, da cui «Acquista» apre V-02 con la capability
+  alla quantità minima o con il funnel già nel carrello.
+- V-04 (`?servizio=<id>` per una capability, `?funnel=<id>` per un funnel): presentazione con prezzo e azioni,
+  caratteristiche e passi di acquisto, offerta e prezzi (per il funnel tabella con listino, sconto funnel e prezzo
+  scontato), video, domande frequenti, documentazione e prodotti correlati; i prodotti «Prossimamente» non hanno «Acquista»;
+  un identificativo sconosciuto mostra «Servizio non trovato».
 - Le pagine pubbliche (V-01 … V-05) condividono la testata a due livelli: segmenti di clientela con
   «Contatta un consulente» e barra di sessione, marchio Postel e menu delle aree di offerta. L'accesso demo è su `/accesso`.
 - V-05 raccoglie la richiesta di contatto con controlli formali e conferma; nel prototipo nulla viene inviato o salvato.
-- V-02 segue l'ordine: configurazione di servizi e quantità con carrello, con il comando «Seleziona tutto» (ogni servizio
-  almeno alla quantità minima, le quantità più alte restano), "Genera codice di configurazione", campo per inserire
+- V-02 segue l'ordine: configurazione di funnel, capability e quantità con carrello a gruppi funnel (capability incluse
+  senza ×, opzionali con × e «+ Aggiungi», «Rimuovi il funnel»; togliere un'inclusa chiede conferma e scioglie il gruppo
+  in capability singole), riconoscimento automatico dei funnel composti da capability singole (vince lo sconto più alto,
+  ogni riga conta per un solo funnel), suggerimento quando manca una sola capability, riepilogo nell'ordine componente
+  variabile, sconti funnel, codice sconto, fee, canone e totale con la nota «Sconto funnel: valore d'esempio»; il comando
+  «Seleziona tutto» (ogni capability acquistabile almeno alla quantità minima come capability singola, le quantità più
+  alte restano), "Genera codice di configurazione" (anche con i funnel), campo per inserire
   un codice esistente e campo per il codice sconto del commerciale; accesso o registrazione con le credenziali del
   sistema di accesso di Postel (account MyPoste Business, esterno e simulato, senza SPID né CIE), con i dati riportati nel modulo; dati di azienda
   e legale rappresentante con controlli formali all'inserimento e verifica di codice fiscale e partita IVA, compresa la
-  loro corrispondenza, prima di generare il contratto; contratto con i soli servizi configurati, firmato con la firma
+  loro corrispondenza, prima di generare il contratto; contratto con i soli funnel e capability configurati (con le righe di sconto funnel), firmato con la firma
   digitale del legale rappresentante fuori dalla pagina e caricato come allegato; verifica automatica della firma e
   della visura camerale (per chi non è iscritto al Registro delle imprese, corrispondenza tra codice fiscale del titolare
   e partita IVA); riepilogo con la prima fattura e la scelta tra «Paga ora» (sistema di pagamento di Postel, esterno e
@@ -189,10 +205,10 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   e non serve un'azione del commerciale. In O2-07 il commerciale vede origine, stato ed esito delle verifiche; resta
   solo l'approvazione del subentro del legale rappresentante.
 - Il primo acquisto è concluso solo dal legale rappresentante. Il commerciale può preparare in V-02, in modalità
-  assistita, solo la configurazione di servizi e quantità con uno sconto entro una soglia controllata dal sistema,
-  e genera per il legale rappresentante il codice di configurazione, che contiene solo servizi e quantità, e il codice
+  assistita, solo la configurazione di funnel, capability e quantità con uno sconto entro una soglia controllata dal sistema,
+  e genera per il legale rappresentante il codice di configurazione, che contiene solo funnel, capability e quantità, e il codice
   sconto, da inserire nel campo dedicato dell'acquisto. Lo sconto decade se il legale rappresentante modifica la
-  configurazione. Il commerciale non inserisce dati, non carica il
+  configurazione, anche aggiungendo o togliendo un funnel. Il commerciale non inserisce dati, non carica il
   contratto e non invia la richiesta.
 - Modifiche dell'offerta: il delegato amministrativo avvia, il legale rappresentante approva (evidenza conservata),
   il delegato firma l'atto, la piattaforma verifica la firma in automatico e la modifica è attiva. Il legale

@@ -42,7 +42,7 @@ dell'applicazione. Il comando di avvio prepara automaticamente la libreria PDF.
 Il login simula i ruoli nel browser: **non è un sistema di autenticazione sicuro**.
 Gli account di esempio sono mostrati nella pagina di login. Non inserire dati reali
 o password personali. Invio contratti, verifiche d'identità, pagamenti ed email
-non sono servizi reali. I servizi in perimetro sono cinque: Document Composition, Firma FEQ / FEA, Fatturazione elettronica, Notifiche e Business Communication, Conservazione a norma (l'assistenza è un servizio della piattaforma e non si vende); prezzi e quantità sono valori d'esempio. Al primo accesso il Legale Rappresentante entra direttamente
+non sono servizi reali. Il catalogo ha 16 capability e 6 funnel (alcuni «Prossimamente»); un funnel completo dà lo sconto funnel del 10% sulla componente variabile (valore d'esempio). L'assistenza è un servizio della piattaforma e non si vende; prezzi e quantità sono valori d'esempio. Al primo accesso il Legale Rappresentante entra direttamente
 nella homepage H.
 
 Questa esportazione contiene il codice corrente, senza la cronologia dei checkpoint

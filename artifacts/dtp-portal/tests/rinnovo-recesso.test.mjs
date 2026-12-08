@@ -54,7 +54,7 @@ test('rinnovo alle stesse condizioni (LR): riepilogo, poteri verificati, firma e
   p.pick('stesse');
   const d = p.box('dlg-rinnovo');
   assert.match(d, /Servizi e quantità del nuovo periodo/);
-  assert.match(d, /Firma FEQ \/ FEA come nel periodo in corso 20.000 € 6.000/);
+  assert.match(d, /Firma elettronica avanzata \(FEA\) come nel periodo in corso 20.000 € 6.000/);
   assert.match(d, /Nuovo periodo dal 1 mar 2027 al 29 feb 2028/);
   assert.match(d, /Durata 12 mesi valore d’esempio/);
   assert.match(d, /Canone mensile del tenant € 1.000 valore segnaposto \[DA DEFINIRE\]/);
@@ -88,23 +88,23 @@ test('rinnovo con «Cambia offerta»: composizione con prezzo ricalcolato, senza
   p.click('Rinnova');
   p.pick('cambia');
   assert.match(p.box('dlg-rinnovo'), /Nuova composizione dell’offerta/);
-  const less = p.app.querySelector('[aria-label="Togli 1.000 unità a Firma FEQ / FEA"]');
+  const less = p.app.querySelector('[aria-label="Togli 1.000 unità a Firma elettronica avanzata (FEA)"]');
   assert.ok(less.disabled, 'non si scende sotto la quantità in corso');
   p.click('Firma e conferma il rinnovo');
   assert.match(p.text(), /Aumenta almeno una quantità/);
-  p.app.querySelector('[aria-label="Aggiungi 1.000 unità a Firma FEQ / FEA"]').click();
-  p.app.querySelector('[aria-label="Aggiungi 1.000 unità a Firma FEQ / FEA"]').click();
+  p.app.querySelector('[aria-label="Aggiungi 1.000 unità a Firma elettronica avanzata (FEA)"]').click();
+  p.app.querySelector('[aria-label="Aggiungi 1.000 unità a Firma elettronica avanzata (FEA)"]').click();
   const d = p.box('dlg-rinnovo');
-  assert.match(d, /Firma FEQ \/ FEA da 20.000 a 22.000 unità/);
+  assert.match(d, /Firma elettronica avanzata \(FEA\) da 20.000 a 22.000 unità/);
   assert.match(d, /Componente variabile € 12.200 periodo in corso € 11.600/);
   assert.match(d, /Valore del nuovo periodo € 13.200 \/ anno/);
-  assert.match(d, /Riduzione di servizi o quantità: \[DA DEFINIRE\]/);
+  assert.match(d, /Riduzione di capability o quantità: \[DA DEFINIRE\]/);
   p.click('Firma e conferma il rinnovo');
   const r = p.w.DTPModifiche.latest('rinnovo');
   assert.equal(r.what, 'Rinnovo del contratto con cambio dell’offerta');
   assert.equal(r.data.config.firma, 22000);
   assert.equal(r.amount, 13200);
-  assert.match(r.detail, /Firma FEQ \/ FEA da 20.000 a 22.000 unità/);
+  assert.match(r.detail, /Firma elettronica avanzata \(FEA\) da 20.000 a 22.000 unità/);
 });
 
 test('rinnovo dal DA: invio per approvazione, il LR approva e firma; il DA non firma', () => {

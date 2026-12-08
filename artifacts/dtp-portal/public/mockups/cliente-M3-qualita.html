@@ -328,7 +328,7 @@ class Component extends DCLogic {
       tec: { name: 'Andrea Colombo', role: 'Delegato tecnico', ini: 'AC' }
     };
     var money = P === 'lr' || P === 'amm';
-    var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio servizio', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
+    var tabsRaw = [['Panoramica', 'cliente-M1-panoramica.html'], ['Dettaglio capability', 'cliente-M2-dettaglio.html'], ['Qualità processi', 'cliente-M3-qualita.html']];
     if (money) { tabsRaw.push(['Fatture', 'cliente-M4-fatture.html']); tabsRaw.push(['Contratto', 'cliente-M5-contratto.html']); }
     var subtabs = tabsRaw.map(function (t, i) {
       var on = i === 2;

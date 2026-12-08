@@ -378,13 +378,13 @@ class Component extends DCLogic {
     var AS = { crit: ['#FDE7DC', '#B03A0B'], warn: ['#FDF1D6', '#855800'], info: ['#E5EFFF', '#0047BB'] };
     var alerts = [
       ['crit', 'Credenziale di produzione in scadenza', 'Il segreto dell\'applicazione «Portale web» scade il 30 nov 2026. Ruotalo prima per evitare interruzioni.', 'Ruota ora'],
-      ['warn', 'Notifiche e Business Communication v1 in dismissione', 'La versione 1 sarà dismessa il 31 gen 2027. La v2 è disponibile in sandbox con la guida di migrazione.', 'Guida'],
-      ['warn', '3 webhook non consegnati', 'Eventi di esito Fatturazione elettronica in timeout verso l\'endpoint registrato nelle ultime 24 ore.', 'Registro'],
+      ['warn', 'Business Communication v1 in dismissione', 'La versione 1 sarà dismessa il 31 gen 2027. La v2 è disponibile in sandbox con la guida di migrazione.', 'Guida'],
+      ['warn', '3 webhook non consegnati', 'Eventi di esito Invio SdI in timeout verso l\'endpoint registrato nelle ultime 24 ore.', 'Registro'],
       ['info', 'SDK mobile 3.2 disponibile', 'Aggiunge il componente white label di firma per Android e iOS.', 'Note di rilascio']
     ].map(function (a) { var s = AS[a[0]]; return { bg: s[0], fg: s[1], link: s[1], icon: AI[a[0]], title: a[1], text: a[2], cta: a[3] }; });
     var tests = [
-      ['Notifiche e Business Communication', 6, 0, 2, 'In esecuzione', '#855800', 'Mancano i casi di consegna non riuscita e di destinatario non raggiungibile.'],
-      ['Firma FEQ / FEA', 3, 1, 3, '1 caso fallito', '#A3201A', 'Fallito: codice OTP scaduto non gestito dall\'app. Correggi e ripeti il caso.']
+      ['Business Communication', 6, 0, 2, 'In esecuzione', '#855800', 'Mancano i casi di consegna non riuscita e di destinatario non raggiungibile.'],
+      ['Firma elettronica avanzata (FEA)', 3, 1, 3, '1 caso fallito', '#A3201A', 'Fallito: codice OTP scaduto non gestito dall\'app. Correggi e ripeti il caso.']
     ].map(function (t) {
       var tot = t[1] + t[2] + t[3];
       return { name: t[0], pass: t[1], fail: t[2], todo: t[3], status: t[4], fg: t[5], note: t[6], passW: (t[1] / tot * 100) + '%', failW: (t[2] / tot * 100) + '%', aria: t[1] + ' casi superati, ' + t[2] + ' falliti, ' + t[3] + ' da eseguire su ' + tot };
@@ -396,11 +396,11 @@ class Component extends DCLogic {
     };
     var SB = 'https://sandbox.developer.postel.example/try/';
     var raw = [
-      ['doc', 'Composizione documentale', '/composizioni', 'Document Composition (contratti e atti)', 'Contratti e documenti', 'Sincrona', 'v1', 'prod', 'doc-composition'],
-      ['fea', 'Firma', '/firme', 'Firma FEQ / FEA', 'Firma elettronica', 'Asincrona con webhook · componente white label', 'v1', 'test', 'firma-feq-fea'],
-      ['fat', 'Fatturazione elettronica', '/fatture', 'Fatturazione elettronica', 'Fatturazione', 'Asincrona con webhook', 'v1', 'prod', 'fatturazione-elettronica'],
-      ['com', 'Notifiche', '/notifiche', 'Notifiche e Business Communication', 'Comunicazioni', 'Asincrona con webhook', 'v1', 'mig', 'notifiche'],
-      ['doc', 'Conservazione', '/conservazione', 'Conservazione a norma', 'Contratti e documenti', 'Asincrona con webhook', 'v1', 'prod', 'conservazione'],
+      ['doc', 'Composizione documentale', '/composizioni', 'Document Composition', 'Contratti e documenti', 'Sincrona', 'v1', 'prod', 'doc-composition'],
+      ['fea', 'Firma', '/firme', 'Firma elettronica avanzata (FEA)', 'Firma elettronica', 'Asincrona con webhook · componente white label', 'v1', 'test', 'firma-feq-fea'],
+      ['fat', 'Invio SdI', '/fatture', 'Invio SdI', 'Fatturazione', 'Asincrona con webhook', 'v1', 'prod', 'fatturazione-elettronica'],
+      ['com', 'Notifiche', '/notifiche', 'Business Communication', 'Comunicazioni', 'Asincrona con webhook', 'v1', 'mig', 'notifiche'],
+      ['doc', 'Conservazione', '/conservazione', 'Conservazione', 'Contratti e documenti', 'Asincrona con webhook', 'v1', 'prod', 'conservazione'],
       ['tr', 'Autenticazione', '/oauth/token', 'Tutti i servizi', 'Trasversale', 'Sincrona · token OAuth 2.0', 'v1', 'prod', 'autenticazione'],
       ['tr', 'Eventi e webhook', '/webhook', 'Tutti i servizi', 'Trasversale', 'Asincrona · notifiche al cliente', 'v1', 'prod', 'webhook'],
       ['tr', 'Stato delle transazioni', '/transazioni/{id}', 'Tutti i servizi', 'Trasversale', 'Sincrona · per identificativo', 'v1', 'prod', 'stato-transazioni'],
@@ -419,10 +419,10 @@ class Component extends DCLogic {
     var baseUrl = sb ? 'https://sandbox.api.postel.example/v1' : 'https://api.postel.example/v1';
     var snippet = 'curl -X POST ' + baseUrl + '/oauth/token \\\n  -u "$CLIENT_ID:$CLIENT_SECRET" \\\n  -d "grant_type=client_credentials" \\\n  -d "scope=notifiche"\n\ncurl ' + baseUrl + '/notifiche \\\n  -H "Authorization: Bearer $ACCESS_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"canale": "email", "valore": "' + (sb ? 'esito.positivo@test.postel.example' : 'cliente@dominio.it') + '"}\'';
     var apps = sb ? [
-      { name: 'Portale web', state: 'Sandbox', bg: '#FDF1D6', fg: '#855800', cid: 'sbx_web_7f3a91c2', secret: '••••••••4kQ2', scopes: 'Tutti i servizi del contratto', exp: 'nessuna', expColor: '#1A1C1E', expWeight: 400 },
-      { name: 'App mobile', state: 'Sandbox', bg: '#FDF1D6', fg: '#855800', cid: 'sbx_app_2c8d04e7', secret: '••••••••Zr8m', scopes: 'Firma FEQ / FEA, notifiche', exp: 'nessuna', expColor: '#1A1C1E', expWeight: 400 }
+      { name: 'Portale web', state: 'Sandbox', bg: '#FDF1D6', fg: '#855800', cid: 'sbx_web_7f3a91c2', secret: '••••••••4kQ2', scopes: 'Tutte le capability del contratto', exp: 'nessuna', expColor: '#1A1C1E', expWeight: 400 },
+      { name: 'App mobile', state: 'Sandbox', bg: '#FDF1D6', fg: '#855800', cid: 'sbx_app_2c8d04e7', secret: '••••••••Zr8m', scopes: 'Firma elettronica avanzata (FEA), notifiche', exp: 'nessuna', expColor: '#1A1C1E', expWeight: 400 }
     ] : [
-      { name: 'Portale web', state: 'Produzione', bg: '#E3F3EA', fg: '#1A6B4A', cid: 'prd_web_b51e3a08', secret: '••••••••n7Ws', scopes: 'Tutti i servizi del contratto', exp: '30 nov 2026 · tra 20 giorni', expColor: '#B03A0B', expWeight: 600 },
+      { name: 'Portale web', state: 'Produzione', bg: '#E3F3EA', fg: '#1A6B4A', cid: 'prd_web_b51e3a08', secret: '••••••••n7Ws', scopes: 'Tutte le capability del contratto', exp: '30 nov 2026 · tra 20 giorni', expColor: '#B03A0B', expWeight: 600 },
       { name: 'App mobile', state: 'Collaudo non concluso', bg: '#EAEFF5', fg: '#3A424C', cid: '—', secret: '—', scopes: 'Credenziali disponibili dopo il collaudo', exp: '—', expColor: '#4D5762', expWeight: 400 }
     ];
     return {

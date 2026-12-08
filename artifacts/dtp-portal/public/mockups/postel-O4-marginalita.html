@@ -102,8 +102,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-servizi" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
 <div>
-<h2 id="titolo-servizi" style="margin: 0; font-size: 18px; font-weight: 600">Conservazione a norma trattiene solo il 17,5% dei ricavi</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Margine lordo per servizio, dal più basso · ogni barra è il ricavo del servizio, diviso in costo diretto e margine</p>
+<h2 id="titolo-servizi" style="margin: 0; font-size: 18px; font-weight: 600">Conservazione trattiene solo il 17,5% dei ricavi</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Margine lordo per capability, dal più basso · ogni barra è il ricavo del servizio, diviso in costo diretto e margine</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; align-items: center">
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #E8692A"></span>Costo diretto</span>
@@ -122,7 +122,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </li>
 </sc-for>
 </ul>
-<p style="margin: 0; font-size: 13px; color: #4D5762">Lettura: la Conservazione a norma costa € 0,017 per documento (servizio di conservazione esterno) contro un prezzo medio di € 0,020. Document Composition, il servizio con più volumi documentali, resta sotto il 50%.</p>
+<p style="margin: 0; font-size: 13px; color: #4D5762">Lettura: la Conservazione costa € 0,017 per documento (servizio di conservazione esterno) contro un prezzo medio di € 0,020. Document Composition, il servizio con più volumi documentali, resta sotto il 50%.</p>
 </section>
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px">
@@ -355,7 +355,7 @@ class Component extends DCLogic {
     var EXT = { com: [['co', 'Commercial orchestration']], ops: [['pix', 'PIX · assistenza']], cdg: [['rf', 'Rating e fatturazione'], ['co', 'Commercial orchestration']] };
     var ext = EXT[P].map(function (e) { return { id: e[0], label: e[1] }; });
     var isCdg = P === 'cdg';
-    var filters = [{ label: 'Periodo', value: 'Gen → ott 2026' }, { label: 'Settore', value: 'Tutti' }, { label: 'Servizio', value: 'Tutti' }, { label: 'Cliente', value: 'Tutti' }];
+    var filters = [{ label: 'Periodo', value: 'Gen → ott 2026' }, { label: 'Settore', value: 'Tutti' }, { label: 'Capability', value: 'Tutte' }, { label: 'Cliente', value: 'Tutti' }];
     if (isCdg) filters.push({ label: 'Fornitore', value: 'Tutti' });
     var kpis = [
       { label: 'Ricavi YTD', value: '€ 3,42 M', color: '#1A1C1E', sub: 'canoni € 3,07 M · overage € 357k' },
@@ -368,11 +368,11 @@ class Component extends DCLogic {
       kpis.push({ label: 'Fatture passive da approvare', value: '6', color: '#855800', sub: '€ 61k da 4 fornitori' });
     }
     var S = [
-      ['Conservazione a norma', 286.5, 236.3, 14.33, 0.020, 0.0165],
-      ['Document Composition (contratti e atti)', 861.9, 466.3, 4.31, 0.200, 0.108],
-      ['Firma FEQ / FEA', 1102.9, 491.2, 3.68, 0.300, 0.134],
-      ['Notifiche e Business Communication', 165.1, 69.0, 3.83, 0.043, 0.018],
-      ['Fatturazione elettronica', 89.4, 33.1, 1.10, 0.081, 0.030]
+      ['Conservazione', 286.5, 236.3, 14.33, 0.020, 0.0165],
+      ['Document Composition', 861.9, 466.3, 4.31, 0.200, 0.108],
+      ['Firma elettronica avanzata (FEA)', 1102.9, 491.2, 3.68, 0.300, 0.134],
+      ['Business Communication', 165.1, 69.0, 3.83, 0.043, 0.018],
+      ['Invio SdI', 89.4, 33.1, 1.10, 0.081, 0.030]
     ];
     var pct = function (x) { return x.toFixed(1).replace('.', ',') + '%'; };
     var k = function (x) { return '€ ' + Math.round(x).toLocaleString('it-IT') + 'k'; };
@@ -406,11 +406,11 @@ class Component extends DCLogic {
       ticks: ml.map(function (l, i) { return { l: l, x: f1(X(i)) }; })
     };
     var suppliers = [
-      ['Certa Trust S.p.A.', 'Certificati e firma FEQ / FEA', 'Firma FEQ / FEA', 491.2, 470, '1 · € 9k'],
+      ['Certa Trust S.p.A.', 'Certificati e firma FEQ / FEA', 'Firma elettronica avanzata (FEA)', 491.2, 470, '1 · € 9k'],
       ['DocFactory S.r.l.', 'Composizione documenti', 'Document Composition', 466.3, 450, '2 · € 21k'],
-      ['ArchiviaNorma S.r.l.', 'Conservazione a norma', 'Conservazione a norma', 236.3, 190, '2 · € 26k'],
-      ['MessaggiPro S.r.l.', 'SMS, e-mail e codici OTP', 'Notifiche, Firma FEQ / FEA', 152.2, 160, '1 · € 5k'],
-      ['Canale SDI S.r.l.', 'Canale SDI', 'Fatturazione elettronica', 33.1, 35, '—']
+      ['ArchiviaNorma S.r.l.', 'Conservazione', 'Conservazione', 236.3, 190, '2 · € 26k'],
+      ['MessaggiPro S.r.l.', 'SMS, e-mail e codici OTP', 'Notifiche, Firma elettronica avanzata (FEA)', 152.2, 160, '1 · € 5k'],
+      ['Canale SDI S.r.l.', 'Canale SDI', 'Invio SdI', 33.1, 35, '—']
     ].map(function (r) {
       var d = (r[3] / r[4] - 1) * 100;
       return { name: r[0], cat: r[1], svc: r[2], cost: k(r[3]), budget: k(r[4]), delta: (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1).replace('.', ',') + '%', dColor: d > 10 ? '#A3201A' : (d > 0 ? '#B03A0B' : '#1A6B4A'), todo: r[5] };

@@ -98,7 +98,7 @@ test('percorso nelle pagine: DA invia da H, LR vede H-10 e approva in M5-03, evi
   assert.match(openPage('cliente-H-catalogo.html', 'amm', stored).text(), /RM-015 .*In approvazione del LR/);
 
   const lrH = openPage('cliente-H-catalogo.html', 'lr', stored);
-  assert.match(lrH.text(), /Da decidere · 5 .*Modifica da approvare Upgrade Firma FEQ \/ FEA: \+15.000 unità/);
+  assert.match(lrH.text(), /Da decidere · 5 .*Modifica da approvare Upgrade Firma elettronica avanzata \(FEA\): \+15.000 unità/);
 
   const lrM5 = openPage('cliente-M5-contratto.html', 'lr', stored);
   assert.equal(lrM5.buttons('Approva').length, 2);

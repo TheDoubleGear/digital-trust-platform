@@ -1,26 +1,34 @@
 /* V05 – richiesta di contatto con un consulente. Prototipo: nessun invio, nessun salvataggio.
-   Con ?servizio=<id> (da V-04) il servizio è già indicato tra quelli di interesse.
+   Con ?servizio=<id> o ?funnel=<id> (da V-04) la capability o il funnel è già indicato tra quelli di interesse.
    Nel sistema reale la richiesta è registrata in commercial orchestration e assegnata a un commerciale (RF-O26). */
 (function () {
   var D = window.DTP, e = D.esc;
   var $ = function (id) { return document.getElementById(id); };
 
-  var pre = '';
-  try { pre = (new URLSearchParams(window.location.search).get('servizio') || '').trim(); } catch (x) {}
+  var pre = '', preF = '';
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    pre = (qs.get('servizio') || '').trim(); preF = (qs.get('funnel') || '').trim();
+  } catch (x) {}
   if (!D.byId(pre)) pre = '';
+  if (!D.funnelById(preF)) preF = '';
 
-  /* Servizi di interesse, raggruppati per famiglia */
-  $('svc').innerHTML = D.families.map(function (f) {
-    var list = D.services.filter(function (s) { return s.family === f; });
-    if (!list.length) return '';
-    return '<div class="pv-group" role="group" aria-label="' + e(f) + '"><h3>' + e(f) + '</h3><div class="pv-checks">' + list.map(function (s) {
-      return '<label><input type="checkbox" name="svc" value="' + e(s.id) + '"' + (s.id === pre ? ' checked' : '') + '><span>' + e(s.name) + '<small>' + D.unit2(s.unit) + ' € per unità</small></span></label>';
+  /* Interessi: funnel e capability, come nella vetrina (prima gli acquistabili, poi i Prossimamente) */
+  function soonLast(list) { return list.filter(function (x) { return !x.soon; }).concat(list.filter(function (x) { return x.soon; })); }
+  function group(title, name, list, sel, sub) {
+    return '<div class="pv-group" role="group" aria-label="' + e(title) + '"><h3>' + e(title) + '</h3><div class="pv-checks">' + list.map(function (x) {
+      return '<label><input type="checkbox" name="' + name + '" value="' + e(x.id) + '"' + (x.id === sel ? ' checked' : '') + '><span>' + e(x.name) + '<small>' + (x.soon ? 'Prossimamente' : sub(x)) + '</small></span></label>';
     }).join('') + '</div></div>';
-  }).join('');
-  if (pre) {
-    $('svc').insertAdjacentHTML('beforebegin', '<div class="info" role="status" style="margin-bottom:10px">Hai aperto la richiesta dalla scheda di <strong>' + e(D.byId(pre).name) + '</strong>: il servizio è già indicato tra quelli di interesse.</div>');
-    var buy = 'vetrina-V02-contratto.html?servizio=' + encodeURIComponent(pre);
-    $('side-buy').href = buy; $('done-buy').href = buy;
+  }
+  $('svc').innerHTML = group('Funnel', 'fun', soonLast(D.funnels), preF, function (f) { return 'da ' + D.eur2(D.funnelPrice(f.id).netto) + ' con sconto funnel'; }) +
+    group('Capability', 'svc', soonLast(D.capabilities.filter(function (s) { return s.single || s.soon; })), pre, function (s) { return D.unit2(s.unit) + ' € per unità'; });
+  var preX = preF ? D.funnelById(preF) : pre ? D.byId(pre) : null;
+  if (preX) {
+    $('svc').insertAdjacentHTML('beforebegin', '<div class="info" role="status" style="margin-bottom:10px">Hai aperto la richiesta dalla scheda di <strong>' + e(preX.name) + '</strong>: ' + (preF ? 'il funnel è già indicato' : 'la capability è già indicata') + ' tra quelli di interesse.</div>');
+    if (!preX.soon) {
+      var buy = 'vetrina-V02-contratto.html?' + (preF ? 'funnel=' : 'servizio=') + encodeURIComponent(preX.id);
+      $('side-buy').href = buy; $('done-buy').href = buy;
+    }
   }
 
   /* Controlli formali al momento dell'inserimento */
@@ -65,13 +73,14 @@
       return;
     }
     sum.hidden = true;
-    var svc = [].slice.call(document.querySelectorAll('input[name=svc]:checked')).map(function (i) { return D.byId(i.value).name; });
+    var svc = [].slice.call(document.querySelectorAll('input[name=fun]:checked')).map(function (i) { return D.funnelById(i.value).name; })
+      .concat([].slice.call(document.querySelectorAll('input[name=svc]:checked')).map(function (i) { return D.byId(i.value).name; }));
     var pref = document.querySelector('input[name=pref]:checked').value;
     $('recap').innerHTML = [
       ['Richiedente', $('nome').value.trim() + ' ' + $('cognome').value.trim()],
       ['Azienda', $('ragione').value.trim()],
       ['Contatto preferito', pref === 'Telefono' ? 'Telefono · ' + $('tel').value.trim() : 'E-mail · ' + $('email').value.trim()],
-      ['Servizi di interesse', svc.length ? svc.join(', ') : 'Da definire con il consulente']
+      ['Funnel e capability di interesse', svc.length ? svc.join(', ') : 'Da definire con il consulente']
     ].map(function (r) { return '<div><dt>' + e(r[0]) + '</dt><dd>' + e(r[1]) + '</dd></div>'; }).join('');
     /* Prototipo: i dati inseriti non vengono conservati. */
     $('lead').reset();

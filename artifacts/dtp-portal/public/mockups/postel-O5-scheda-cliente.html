@@ -71,7 +71,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em">Assicurazioni Aurora S.p.A.</h1>
 <span style="font-size: 13px; color: #4D5762">Assicurazioni · Nord-Ovest · account manager Marco Rinaldi · cliente dal mar 2025</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<span style="padding: 3px 10px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 12px; font-weight: 600">5 servizi configurati</span>
+<span style="padding: 3px 10px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 12px; font-weight: 600">5 capability configurate</span>
 <span style="padding: 3px 10px; border-radius: 999px; background: #E3F3EA; color: #1A6B4A; font-size: 12px; font-weight: 600">Contratto attivo fino al 28 feb 2027</span>
 <span style="padding: 3px 10px; border-radius: 999px; background: #FBE3E1; color: #A3201A; font-size: 12px; font-weight: 600">Segmento: Overage</span>
 </div>
@@ -167,7 +167,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="overflow-x: auto">
 <div role="table" aria-label="Servizi e quantità dell’atto di modifica" style="min-width: 720px; font-size: 14px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1.6fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #D9E1EC; color: #4D5762; font-size: 12px">
-<span role="columnheader">Servizio</span><span role="columnheader" style="text-align: right">Quantità attiva</span><span role="columnheader" style="text-align: center">Nuova quantità</span><span role="columnheader" style="text-align: right">Differenza a listino</span>
+<span role="columnheader">Capability</span><span role="columnheader" style="text-align: right">Quantità attiva</span><span role="columnheader" style="text-align: center">Nuova quantità</span><span role="columnheader" style="text-align: right">Differenza a listino</span>
 </div>
 <sc-for list="{{prep.rows}}" as="x" hint-placeholder-count="6">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1.6fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EAEFF5; align-items: center">
@@ -367,7 +367,7 @@ class Component extends DCLogic {
     var head = [
       { k: 'Health score', v: '82', sub: 'consumi alti, processi stabili', color: '#1A6B4A' },
       { k: 'Scadenza', v: '124 gg', sub: 'scadenza 28 feb 2027 · rinnovo non tacito', color: '#1A1C1E' },
-      { k: 'Servizio più urgente', v: 'ritmo 1,60', sub: 'Firma FEQ / FEA, esaurito', color: '#A3201A' }
+      { k: 'Servizio più urgente', v: 'ritmo 1,60', sub: 'Firma elettronica avanzata (FEA), esaurito', color: '#A3201A' }
     ];
     if (money) head.unshift({ k: 'Valore annuo', v: DTP.eur(DTP.esempio.contratto().totale), sub: 'overage YTD ' + DTP.eur(DTP.esempio.overageOra()), color: '#1A1C1E' });
     var vtab = st.vtab || 'm1';
@@ -379,24 +379,24 @@ class Component extends DCLogic {
       return { label: t[1], sel: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', weight: on ? 600 : 500, pick: function () { self.setState({ vtab: t[0] }); } };
     });
     var VT = {
-      m2: ['Dettaglio servizio', 'Consumo cumulato, proiezione a fine periodo, consumo giornaliero ed esiti di un servizio del cliente.' + (money ? '' : ' Senza importi né simulatore di upgrade.'), 'cliente-M2-dettaglio.html'],
+      m2: ['Dettaglio capability', 'Consumo cumulato, proiezione a fine periodo, consumo giornaliero ed esiti di una capability del cliente.' + (money ? '' : ' Senza importi né simulatore di upgrade.'), 'cliente-M2-dettaglio.html'],
       m3: ['Qualità processi', 'Funnel di onboarding, motivi di KO, firma dei contratti, esiti SDI e disponibilità, come li vede il cliente.', 'cliente-M3-qualita.html'],
       m4: ['Fatture', 'Fatture di fee di attivazione, canone mensile del tenant, componente variabile e overage emesse al cliente, con il dettaglio dell’overage per servizio.', 'cliente-M4-fatture.html']
     };
     var view = vtab === 'm1' ? { m1: true, other: false, title: '', text: '', href: '' } : { m1: false, other: true, title: VT[vtab][0], text: VT[vtab][1], href: VT[vtab][2] };
     var m1kpi = [
-      { label: 'Servizi in soglia', value: '3 di 5', color: '#1A1C1E' },
+      { label: 'Capability in soglia', value: '3 di 5', color: '#1A1C1E' },
       { label: 'Primo esaurimento', value: '13 nov 2026', color: '#B03A0B' },
       { label: money ? 'Overage maturato' : 'Servizi in overage', value: money ? DTP.eur(DTP.esempio.overageOra()) : '1 (1.120 unità)', color: '#1A1C1E' },
       { label: money ? 'Overage previsto' : 'Oltre soglia a fine periodo', value: money ? DTP.eur(DTP.esempio.overageTotale()) : '3 servizi', color: '#1A1C1E' }
     ];
     var ST = { out: ['Esaurito', '#FBE3E1', '#A3201A', '#C7322A'], crit: ['Critico', '#FDE7DC', '#B03A0B', '#E8692A'], warn: ['Attenzione', '#FDF1D6', '#855800', '#E0A100'], ok: ['Regolare', '#E3F3EA', '#1A6B4A', '#2E8B62'] };
     var svc = [
-      ['Firma FEQ / FEA', '21.120', '20.000', 105.6, 'out', '17 ott 2026', '1,60'],
-      ['Document Composition (contratti e atti)', '9.220', '10.000', 92.2, 'crit', '13 nov 2026', '1,40'],
-      ['Notifiche e Business Communication', '39.700', '50.000', 79.4, 'warn', '17 dic 2026', '1,20'],
-      ['Conservazione a norma', '11.400', '25.000', 45.6, 'ok', 'oltre rinnovo', '0,69'],
-      ['Fatturazione elettronica', '2.380', '6.000', 39.7, 'ok', 'oltre rinnovo', '0,60']
+      ['Firma elettronica avanzata (FEA)', '21.120', '20.000', 105.6, 'out', '17 ott 2026', '1,60'],
+      ['Document Composition', '9.220', '10.000', 92.2, 'crit', '13 nov 2026', '1,40'],
+      ['Business Communication', '39.700', '50.000', 79.4, 'warn', '17 dic 2026', '1,20'],
+      ['Conservazione', '11.400', '25.000', 45.6, 'ok', 'oltre rinnovo', '0,69'],
+      ['Invio SdI', '2.380', '6.000', 39.7, 'ok', 'oltre rinnovo', '0,60']
     ].map(function (r) { var s = ST[r[4]]; return { name: r[0], used: r[1], incl: r[2], pct: r[3].toFixed(1).replace('.', ',') + '%', w: Math.min(r[3], 100) + '%', state: s[0], bg: s[1], fg: s[2], bar: s[3], ex: r[5], pace: r[6] }; });
     /* O5-05: modifiche dell'offerta dal portale cliente (dtp-modifiche.js) con lo stato dell'approvazione del LR. */
     var MOD = window.DTPModifiche;
@@ -408,25 +408,25 @@ class Component extends DCLogic {
     var inCorso = MOD.pending()[0] || null;
     var OS = { act: ['In attivazione', '#E5EFFF', '#0047BB'], on: ['Attivo', '#E3F3EA', '#1A6B4A'], done: ['Concluso', '#EAEFF5', '#3A424C'] };
     var orders = [
-      ['24 ott 2026', 'Upgrade +5.000 Firma FEQ / FEA', 'ORD-2026-1187 · modifica dell’offerta avviata da G. Marchetti (delegato amministrativo)', 'act', DTP.eur(DTP.esempio.upgradeInCorsoPrezzo())],
-      ['1 mar 2026', 'Contratto · 5 servizi configurati · 2026/27', 'DTP-2026-0418 · rinnovo firmato da P. Ferretti', 'on', DTP.eur(DTP.esempio.contratto().totale)],
-      ['15 nov 2025', 'Upgrade +4.000 Firma FEQ / FEA', 'ORD-2025-0866 · modifica dell’offerta firmata da P. Ferretti', 'done', '€ 1.200'],
-      ['1 mar 2025', 'Contratto · 5 servizi configurati · 2025/26', 'DTP-2025-0127 · primo contratto con fee di attivazione, firmato da P. Ferretti', 'done', DTP.eur(DTP.esempio.primoContratto().totale)]
+      ['24 ott 2026', 'Upgrade +5.000 Firma elettronica avanzata (FEA)', 'ORD-2026-1187 · modifica dell’offerta avviata da G. Marchetti (delegato amministrativo)', 'act', DTP.eur(DTP.esempio.upgradeInCorsoPrezzo())],
+      ['1 mar 2026', 'Contratto · 5 capability configurate · 2026/27', 'DTP-2026-0418 · rinnovo firmato da P. Ferretti', 'on', DTP.eur(DTP.esempio.contratto().totale)],
+      ['15 nov 2025', 'Upgrade +4.000 Firma elettronica avanzata (FEA)', 'ORD-2025-0866 · modifica dell’offerta firmata da P. Ferretti', 'done', '€ 1.200'],
+      ['1 mar 2025', 'Contratto · 5 capability configurate · 2025/26', 'DTP-2025-0127 · primo contratto con fee di attivazione, firmato da P. Ferretti', 'done', DTP.eur(DTP.esempio.primoContratto().totale)]
     ].map(function (r) { var s = OS[r[3]]; return { date: r[0], what: r[1], meta: r[2], state: s[0], bg: s[1], fg: s[2], amount: money ? r[4] : '' }; });
     var ORD_TS = [new Date(2026, 9, 24).getTime(), new Date(2026, 2, 1).getTime(), new Date(2025, 10, 15).getTime(), new Date(2025, 2, 1).getTime()];
     orders.forEach(function (o, i) { o.ts = ORD_TS[i]; });
     orders = mods.concat(orders).sort(function (a, b) { return b.ts - a.ts; });
     var TS = { P3: ['#FDF1D6', '#855800'], P4: ['#EAEFF5', '#3A424C'] };
     var tickets = [
-      ['P4', 'Chiarimento sull’overage di Firma FEQ / FEA', 'PIX-48190', '21 ott 2026', 'aperto'],
+      ['P4', 'Chiarimento sull’overage di Firma elettronica avanzata (FEA)', 'PIX-48190', '21 ott 2026', 'aperto'],
       ['P3', 'Errori di generazione su un modello di contratto', 'PIX-47711', '2 set 2026', 'risolto in 6 h'],
       ['P4', 'Aggiunta di un destinatario delle notifiche', 'PIX-46920', '12 giu 2026', 'risolto in 2 h']
     ].map(function (r) { var c = TS[r[0]]; return { p: r[0], bg: c[0], fg: c[1], what: r[1], id: r[2], when: r[3], state: r[4] }; });
     var alerts = [
-      { what: 'Notifiche e Business Communication oltre il 70%', when: '24 ott' },
-      { what: 'Document Composition (contratti e atti) oltre il 90%', when: '23 ott' },
-      { what: 'Firma FEQ / FEA esaurito', when: '17 ott' },
-      { what: 'Document Composition (contratti e atti) oltre il 70%', when: '2 ott' }
+      { what: 'Business Communication oltre il 70%', when: '24 ott' },
+      { what: 'Document Composition oltre il 90%', when: '23 ott' },
+      { what: 'Firma elettronica avanzata (FEA) esaurito', when: '17 ott' },
+      { what: 'Document Composition oltre il 70%', when: '2 ott' }
     ];
     /* O5-05: stato dei pagamenti, In regola, In scadenza o Scaduto (dtp-pagamenti.js, stato dimostrativo dei pagamenti). */
     var PG = window.DTPPagamenti, ps = PG.effectiveState(), INV = PG.INVOICE, pst = PG.STATES.filter(function (x) { return x.key === ps; })[0];
