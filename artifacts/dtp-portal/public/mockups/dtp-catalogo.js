@@ -279,12 +279,17 @@
 
   function round(n) { return Math.round(n * 100) / 100; }
   function grp(n, opt) { return n.toLocaleString('it-IT', Object.assign({ useGrouping: 'always' }, opt || {})); }
-  function eur(n) { return '€ ' + grp(n, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  /* Formato valuta unico del sito: separatore delle migliaia, due decimali e simbolo dopo l'importo («1.234,56 €»);
+     i negativi hanno il segno meno tipografico («−93,00 €»). */
+  function dec2(n) { return grp(Math.abs(n), { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function eur(n) { return (n < 0 ? '−' : '') + dec2(n) + ' €'; }
+  var eur2 = eur; /* alias storico */
+  /* Importi abbreviati degli indicatori e dei grafici della console: n in euro, due decimali, «38,00 k€» e «3,42 M€»
+     (da un milione di euro in su si passa a M€). */
+  function eurK(n) { var a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 999995 ? s + dec2(a / 1e6) + ' M€' : s + dec2(a / 1e3) + ' k€'; }
   function num(n) { return grp(n); }
-  /* Importi di funnel e capability nella vetrina e nel carrello, come nel riferimento grafico: due decimali, «930,00 €». */
-  function eur2(n) { return grp(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
-  /* Prezzo unitario dei servizi, sempre con due decimali (es. «0,20»). */
-  function unit2(n) { return grp(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  /* Prezzo unitario come numero con due decimali (es. «0,20»), senza simbolo: per gli importi usare eur. */
+  function unit2(n) { return dec2(n); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.DTP = {
     services: services, capabilities: capabilities, byId: byId, buyable: buyable, normalizeQty: normalizeQty,
@@ -294,6 +299,6 @@
     feeAttivazione: feeAttivazione, canonePeriodico: canonePeriodico, periodicita: periodicita, SEGNAPOSTO: SEGNAPOSTO,
     lines: lines, price: price, prezzoMinimo: prezzoMinimo, missingDeps: missingDeps, esempio: esempio,
     sogliaSconto: sogliaSconto, SOGLIA_SCONTO_STATO: SOGLIA_SCONTO_STATO, applySconto: applySconto, checkSconto: checkSconto,
-    eur: eur, eur2: eur2, num: num, unit2: unit2, esc: esc
+    eur: eur, eur2: eur2, eurK: eurK, num: num, unit2: unit2, esc: esc
   };
 })();

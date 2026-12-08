@@ -54,7 +54,7 @@
     function capLine(line, extra) {
       if (y + 30 > bottom) newPage();
       text((++n) + '. ' + line.name + (extra || ''), true);
-      text('Quantità: ' + D.num(line.qty) + ' unità · prezzo unitario di listino ' + D.unit2(line.unit) + ' €');
+      text('Quantità: ' + D.num(line.qty) + ' unità · prezzo unitario di listino ' + D.eur(line.unit));
       text('Importo, IVA esclusa: ' + D.eur(line.amount));
     }
     pr.groups.forEach(function (g) {

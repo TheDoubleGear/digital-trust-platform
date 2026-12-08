@@ -87,7 +87,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
 <div>
 <h2 id="titolo-volumi" style="margin: 0; font-size: 18px; font-weight: 600">Circa 43 mila transazioni per giorno feriale, picco il 21 ottobre</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Transazioni giornaliere su tutti i servizi e i clienti</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Transazioni giornaliere su tutte le capability e i clienti</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; align-items: center">
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0047BB"></span>Giorni feriali</span>
@@ -113,13 +113,13 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <section class="dtp-card" aria-labelledby="titolo-sla" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
-<h2 id="titolo-sla" style="margin: 0; font-size: 18px; font-weight: 600">Due servizi sotto l'obiettivo SLA del 98%: Conservazione e Document Composition</h2>
+<h2 id="titolo-sla" style="margin: 0; font-size: 18px; font-weight: 600">Due capability sotto l'obiettivo SLA del 98%: Conservazione e Document Composition</h2>
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Livello di servizio per servizio · obiettivo: almeno 98% delle transazioni entro il tempo contrattuale</p>
 </div>
 <div style="overflow-x: auto">
-<div role="table" aria-label="Livelli di servizio per servizio" style="min-width: 1000px; font-size: 13px">
+<div role="table" aria-label="Livelli di servizio per capability" style="min-width: 1000px; font-size: 13px">
 <div role="row" style="display: grid; grid-template-columns: 2.2fr 1fr 1fr 0.9fr 0.9fr 1.5fr 0.9fr 1fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC">
-<span role="columnheader" style="padding: 10px">Servizio</span>
+<span role="columnheader" style="padding: 10px">Capability</span>
 <span role="columnheader" style="padding: 10px; text-align: right">Volume 30 gg</span>
 <span role="columnheader" style="padding: 10px; text-align: right">Errore tecnico</span>
 <span role="columnheader" style="padding: 10px; text-align: right">Tempo p95</span>
@@ -184,7 +184,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-ko" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h2 id="titolo-ko" style="margin: 0; font-size: 18px; font-weight: 600">Motivi di esito negativo</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">41.380 KO di processo in 30 giorni, tutti i servizi</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">41.380 KO di processo in 30 giorni, tutte le capability</p>
 </div>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
 <sc-for list="{{ko}}" as="k" hint-placeholder-count="6">
@@ -350,14 +350,14 @@ class Component extends DCLogic {
     var EXT = { com: [['co', 'Commercial orchestration']], ops: [['pix', 'PIX · assistenza']], cdg: [['rf', 'Rating e fatturazione'], ['co', 'Commercial orchestration']] };
     var ext = EXT[P].map(function (e) { return { id: e[0], label: e[1] }; });
     var filters = [
-      { label: 'Periodo', value: 'Ultimi 30 giorni' }, { label: 'Famiglia', value: 'Tutte' },
+      { label: 'Periodo', value: 'Ultimi 30 giorni' }, { label: 'Capability', value: 'Tutte' },
       { label: 'Capability', value: 'Tutte' }, { label: 'Canale', value: 'Tutti' },
       { label: 'Cliente', value: 'Tutti' }, { label: 'Capability', value: 'Tutte' }
     ];
     var kpis = [
       { label: 'Transazioni', value: '1,09 M', color: '#1A1C1E', sub: '+8,1% rispetto ai 30 giorni precedenti' },
       { label: 'Tasso errore tecnico', value: '0,30%', color: '#1A1C1E', sub: 'obiettivo ≤ 0,50%' },
-      { label: 'Transazioni entro SLA', value: '99,4%', color: '#1A1C1E', sub: '2 servizi sotto il 98%' },
+      { label: 'Transazioni entro SLA', value: '99,4%', color: '#1A1C1E', sub: '2 capability sotto il 98%' },
       { label: 'Uptime piattaforma', value: '99,96%', color: '#1A6B4A', sub: 'obiettivo 99,90%' },
       { label: 'Ticket aperti', value: '37', color: '#1A1C1E', sub: '1 P1 · 6 P2 · 18 P3 · 12 P4' },
       { label: 'Tempo medio di risoluzione', value: '6,4 h', color: '#1A1C1E', sub: '−1,1 h rispetto al mese precedente' }

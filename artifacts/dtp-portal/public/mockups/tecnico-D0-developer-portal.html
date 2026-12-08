@@ -91,7 +91,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Integrazioni DTP</h1>
-<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">5 servizi abilitati dal contratto · 2 applicazioni · {{envNote}}</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">5 capability abilitate dal contratto · 2 applicazioni · {{envNote}}</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <button class="dtp-btn dtp-btn-o" type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #1A1C1E; cursor: pointer">Crea applicazione</button>
@@ -172,7 +172,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div role="table" aria-label="Catalogo API" style="min-width: 1040px; font-size: 13px">
 <div role="row" style="display: grid; grid-template-columns: 1.25fr 1.55fr 1.15fr 1.45fr 0.5fr 1.25fr 1.05fr; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #D9E1EC; color: #4D5762; font-weight: 500">
 <span role="columnheader">Tipologia API</span>
-<span role="columnheader">Servizio di riferimento</span>
+<span role="columnheader">Capability di riferimento</span>
 <span role="columnheader">Famiglia</span>
 <span role="columnheader">Modalità</span>
 <span role="columnheader">Versione</span>
@@ -359,16 +359,16 @@ class Component extends DCLogic {
       { phase: 'Prova', items: [{ label: 'Sandbox', href: '#', icon: I.box }] },
       { phase: 'Integra', items: [{ label: 'Applicazioni e credenziali', href: '#', icon: I.key }, { label: 'Webhook ed eventi', href: '#', icon: I.hook }] },
       { phase: 'Rilascia', items: [{ label: 'Collaudo e go-live', href: '#', icon: I.check }] },
-      { phase: 'Opera', items: [{ label: 'Log e monitoraggio', href: '#', icon: I.log }, { label: 'Consumi dei servizi', href: 'cliente-M1-panoramica.html', icon: I.cat }, { label: 'SDK e supporto', href: 'cliente-A-assistenza.html', icon: I.help }] }
+      { phase: 'Opera', items: [{ label: 'Log e monitoraggio', href: '#', icon: I.log }, { label: 'Consumi delle capability', href: 'cliente-M1-panoramica.html', icon: I.cat }, { label: 'SDK e supporto', href: 'cliente-A-assistenza.html', icon: I.help }] }
     ];
     var kpis = sb ? [
-      { label: 'Servizi in produzione', value: '5 di 5', sub: 'integrati sul canale web', color: '#1A1C1E' },
+      { label: 'Capability in produzione', value: '5 di 5', sub: 'integrati sul canale web', color: '#1A1C1E' },
       { label: 'Collaudi aperti', value: '2', sub: 'app mobile · 1 caso fallito', color: '#855800' },
       { label: 'Chiamate di prova, ultime 24 ore', value: '342', sub: '27 con esito simulato negativo', color: '#1A1C1E' },
       { label: 'Eventi webhook simulati', value: '58', sub: 'tutti consegnati', color: '#1A6B4A' },
       { label: 'Rifiutate dal gateway', value: '12', sub: 'schema della richiesta non valido', color: '#855800' }
     ] : [
-      { label: 'Servizi in produzione', value: '5 di 5', sub: 'integrati sul canale web', color: '#1A1C1E' },
+      { label: 'Capability in produzione', value: '5 di 5', sub: 'integrati sul canale web', color: '#1A1C1E' },
       { label: 'Chiamate API, ultime 24 ore', value: '1.284', sub: 'errore tecnico 0,6%', color: '#1A1C1E' },
       { label: 'Latenza mediana', value: '410 ms', sub: '95° percentile 1,8 s', color: '#1A1C1E' },
       { label: 'Webhook non consegnati', value: '3', sub: 'endpoint fatture in timeout', color: '#B03A0B' },
@@ -401,10 +401,10 @@ class Component extends DCLogic {
       ['fat', 'Invio SdI', '/fatture', 'Invio SdI', 'Fatturazione', 'Asincrona con webhook', 'v1', 'prod', 'fatturazione-elettronica'],
       ['com', 'Notifiche', '/notifiche', 'Business Communication', 'Comunicazioni', 'Asincrona con webhook', 'v1', 'mig', 'notifiche'],
       ['doc', 'Conservazione', '/conservazione', 'Conservazione', 'Contratti e documenti', 'Asincrona con webhook', 'v1', 'prod', 'conservazione'],
-      ['tr', 'Autenticazione', '/oauth/token', 'Tutti i servizi', 'Trasversale', 'Sincrona · token OAuth 2.0', 'v1', 'prod', 'autenticazione'],
-      ['tr', 'Eventi e webhook', '/webhook', 'Tutti i servizi', 'Trasversale', 'Asincrona · notifiche al cliente', 'v1', 'prod', 'webhook'],
-      ['tr', 'Stato delle transazioni', '/transazioni/{id}', 'Tutti i servizi', 'Trasversale', 'Sincrona · per identificativo', 'v1', 'prod', 'stato-transazioni'],
-      ['tr', 'Stato della piattaforma', '/stato', 'Tutti i servizi', 'Trasversale', 'Sincrona · disponibilità per servizio', 'v1', 'prod', 'stato-piattaforma']
+      ['tr', 'Autenticazione', '/oauth/token', 'Tutte le capability', 'Trasversale', 'Sincrona · token OAuth 2.0', 'v1', 'prod', 'autenticazione'],
+      ['tr', 'Eventi e webhook', '/webhook', 'Tutte le capability', 'Trasversale', 'Asincrona · notifiche al cliente', 'v1', 'prod', 'webhook'],
+      ['tr', 'Stato delle transazioni', '/transazioni/{id}', 'Tutte le capability', 'Trasversale', 'Sincrona · per identificativo', 'v1', 'prod', 'stato-transazioni'],
+      ['tr', 'Stato della piattaforma', '/stato', 'Tutte le capability', 'Trasversale', 'Sincrona · disponibilità per capability', 'v1', 'prod', 'stato-piattaforma']
     ];
     var famList = [['all', 'Tutte'], ['doc', 'Contratti e documenti'], ['fea', 'Firma elettronica'], ['fat', 'Fatturazione'], ['com', 'Comunicazioni'], ['tr', 'Trasversali']];
     var fams = famList.map(function (f) {

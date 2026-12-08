@@ -41,7 +41,7 @@ test('visita guidata: parte una sola volta alla prima apertura di H del legale r
     if (i === 1) { p.$('[data-tour="back"]').click(); assert.match(p.tour().querySelector('h2').textContent, /Benvenuto/); p.$('[data-tour="next"]').click(); }
     if (i < 4) p.$('[data-tour="next"]').click();
   }
-  assert.deepEqual(titles, ['Benvenuto nell’area clienti', 'Le decisioni che spettano a te', 'Avvisi sui servizi', 'Catalogo e modifiche dell’offerta', 'Menu']);
+  assert.deepEqual(titles, ['Benvenuto nell’area clienti', 'Le decisioni che spettano a te', 'Avvisi sulle capability', 'Catalogo e modifiche dell’offerta', 'Menu']);
   assert.match(p.tour().querySelector('p').textContent, /La visita si può rivedere dalla homepage, con «Rivedi la visita guidata»\./);
   assert.ok(p.$('nav[aria-label="Pagine del portale"]').classList.contains('tour-spot'), 'ultimo passo sul menu');
   p.$('[data-tour="end"]').click();
@@ -118,7 +118,7 @@ test('M1-07: soglie dal 10% al 99%, critica maggiore di attenzione, salvataggio 
   assert.match(p.$('#soglia-1-e').textContent, /critica deve essere maggiore di quella di attenzione \(70%\)/);
   set('soglia-2-warn', '100');
   p.$('#soglie-salva').click();
-  assert.match(p.$('#soglie-blocco').textContent, /Salvataggio bloccato.*3 servizi/);
+  assert.match(p.$('#soglie-blocco').textContent, /Salvataggio bloccato.*3 capability/);
   assert.equal(p.$('#soglie-ok'), null);
   assert.equal(p.$('#soglia-0-warn').value, '5', 'i valori restano dopo il nuovo render');
   set('soglia-0-warn', '75'); set('soglia-1-crit', '95'); set('soglia-2-warn', '80');
@@ -126,13 +126,13 @@ test('M1-07: soglie dal 10% al 99%, critica maggiore di attenzione, salvataggio 
   p.$('#soglie-salva').click();
   assert.equal(p.$('#soglie-blocco'), null);
   assert.match(p.$('#soglie-ok').textContent, /Soglie salvate/);
-  // Soglia unica per tutti i servizi: stesse regole.
+  // Soglia unica per tutte le capability: stesse regole.
   set('soglia-u-warn', '90'); set('soglia-u-crit', '90');
   assert.match(p.$('#soglia-u-e').textContent, /maggiore di quella di attenzione/);
-  [...p.w.document.querySelectorAll('button')].find(b => b.textContent === 'Applica a tutti i servizi').click();
+  [...p.w.document.querySelectorAll('button')].find(b => b.textContent === 'Applica a tutte le capability').click();
   assert.equal(p.$('#soglia-3-warn').value, '70', 'una soglia unica non valida non si applica');
   set('soglia-u-warn', '60'); set('soglia-u-crit', '85');
-  [...p.w.document.querySelectorAll('button')].find(b => b.textContent === 'Applica a tutti i servizi').click();
+  [...p.w.document.querySelectorAll('button')].find(b => b.textContent === 'Applica a tutte le capability').click();
   assert.deepEqual([0, 3, 4].map(i => [p.$(`#soglia-${i}-warn`).value, p.$(`#soglia-${i}-crit`).value]), [['60', '85'], ['60', '85'], ['60', '85']]);
   [...p.w.document.querySelectorAll('button')].find(b => b.textContent === 'Ripristina i valori predefiniti').click();
   assert.deepEqual([p.$('#soglia-0-warn').value, p.$('#soglia-0-crit').value], ['70', '90']);

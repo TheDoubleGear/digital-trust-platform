@@ -126,7 +126,7 @@ test('V-01: card del funnel con sconto e prezzo barrato, card della capability c
       assert.doesNotMatch(svg, /<image|<script/i, s.id + ': nessuna risorsa esterna');
       assert.equal(card.querySelector('h3').textContent, s.name);
       assert.equal(card.querySelector('.scard-desc').textContent, s.desc);
-      assert.equal(card.querySelector('.scard-price').textContent, 'A partire da ' + D.eur2(m.amount) + ' · ' + D.num(m.qty) + ' unità');
+      assert.equal(card.querySelector('.scard-price').textContent, 'A partire da ' + D.eur(m.amount) + ' · ' + D.num(m.qty) + ' unità');
       assert.doesNotMatch(card.textContent, /Finalità|Dipendenze|Condizioni di utilizzo|per unità|Listino/, s.id);
     }
     assert.match($('[data-capability="gruppo"] .incl').textContent, /Attivazione servizi di Gruppo/);

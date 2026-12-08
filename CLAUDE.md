@@ -109,7 +109,8 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
     soglie di M1-07, visita guidata della homepage, catalogo di funnel e capability, carrello a gruppi funnel di V-02 (sconto funnel, riconoscimento, suggerimento, conferma della rimozione), rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
-    revoca e sostituzione dei delegati con data di efficacia, allineamenti trasversali (prezzi a due decimali, nomi delle capability nel portale e nella console,
+    revoca e sostituzione dei delegati con data di efficacia, allineamenti trasversali (formato valuta di `DTP.eur` e `DTP.eurK` su file, pagine e PDF, costi interni di O4 ogni 1.000 unità,
+    nessuna famiglia visibile, «capability» per le voci dell'offerta, banner di V-01, nomi delle capability nel portale e nella console,
     account MyPoste Business, codici senza «BOZZA», nessun testo sulla controfirma).
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
@@ -164,9 +165,17 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   prima del codice sconto del commerciale; fee e canone non hanno sconto funnel. Il campo famiglia non compare
   nell'interfaccia. I prodotti «Prossimamente» non si acquistano. Prezzi e quantità sono valori d'esempio
   (dipendenze tra capability `[DA DEFINIRE]`, per ora nessuna). Funnel in modifiche, rinnovi e atti del commerciale
-  (M5, O5) sono `[DA DEFINIRE]`. I prezzi unitari delle capability si mostrano con due decimali
-  (fanno eccezione i costi unitari interni di O4). L'assistenza (PIX) è un servizio della piattaforma per tutti i clienti
+  (M5, O5) sono `[DA DEFINIRE]`. L'assistenza (PIX) è un servizio della piattaforma per tutti i clienti
   e non si vende: restano la pagina Assistenza (A) e PIX come sistema di ticketing della console.
+- Importi: ogni importo in euro si scrive nel formato valuta standard, con separatore delle migliaia, due decimali e
+  simbolo dopo l'importo (`1.234,56 €`, `930,00 €`, `0,50 €`; negativi `−93,00 €`), in tutte le pagine, nel PDF del
+  contratto, nelle e-mail simulate e nelle notifiche. Il formattatore unico è `DTP.eur` (`DTP.eur2` ne è un alias);
+  nessuna pagina costruisce importi a mano. Solo negli indicatori e nei grafici della console gli importi si abbreviano
+  con `DTP.eurK`: due decimali e `k€` o `M€` (da 1.000 k€ in su si passa a `M€`, per esempio `38,00 k€`, `3,42 M€`).
+  I costi unitari interni di O4 si esprimono ogni 1.000 unità (per esempio `16,50 € ogni 1.000 documenti`).
+  Percentuali, quantità e date non cambiano. Il campo famiglia non compare nell'interfaccia (restano solo le famiglie
+  API di D0) e le voci dell'offerta si chiamano «capability»; «servizio» resta per il processo del cliente o l'accesso
+  alla piattaforma (per esempio «servizio disabilitato per mancato rinnovo»).
 - Un'azienda può avere più tenant, cioè più configurazioni tecnico-commerciali distinte; il primo tenant è abilitato
   dopo il pagamento della prima fattura. Creazione dei tenant aggiuntivi e scelta del tenant nel portale sono `[DA DEFINIRE]`.
 - V-01 è la pagina iniziale del sito, in sola consultazione e senza carrello: testata con le aree di offerta, banner

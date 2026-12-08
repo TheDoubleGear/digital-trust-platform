@@ -15,6 +15,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="dtp-auth.css">
 <script src="dtp-auth.js"></script>
+<script src="dtp-catalogo.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -90,7 +91,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
 <div>
 <h2 id="titolo-ricavi" style="margin: 0; font-size: 18px; font-weight: 600">Ricavi sopra il 2025 in ogni mese, trainati anche dall'overage</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ricavi mensili di competenza 2026 (migliaia di €) · il trattino indica lo stesso mese 2025</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ricavi mensili di competenza 2026 in k€ · il trattino indica lo stesso mese 2025</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; align-items: center">
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0047BB"></span>Canoni</span>
@@ -98,9 +99,9 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 3px; background: #0B2A5B"></span>Totale 2025</span>
 </div>
 </div>
-<div role="img" aria-label="Ricavi mensili 2026 da 319 mila euro a gennaio a 370 mila euro a ottobre, sempre sopra il 2025" style="display: flex; gap: 10px">
-<div style="display: flex; flex-direction: column; justify-content: space-between; height: 250px; padding-top: 10px; font-size: 11px; color: #4D5762; text-align: right; width: 32px">
-<span>400</span><span>300</span><span>200</span><span>100</span><span>0</span>
+<div role="img" aria-label="Ricavi mensili 2026 da 319,00 k€ a gennaio a 370,00 k€ a ottobre, sempre sopra il 2025" style="display: flex; gap: 10px">
+<div style="display: flex; flex-direction: column; justify-content: space-between; height: 250px; padding-top: 10px; font-size: 11px; color: #4D5762; text-align: right; width: 58px">
+<span>400,00 k€</span><span>300,00 k€</span><span>200,00 k€</span><span>100,00 k€</span><span>0,00 k€</span>
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
 <div style="position: relative; height: 250px; display: flex; align-items: flex-end; gap: 3%; padding: 10px 1% 0; border-bottom: 1px solid #B8C2CF">
@@ -110,7 +111,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="position: absolute; left: 0; right: 0; top: 190px; border-top: 1px dashed #DDE4EE"></div>
 <sc-for list="{{rev}}" as="r" hint-placeholder-count="10">
 <div style="position: relative; flex: 1; min-width: 0; height: 240px; display: flex; flex-direction: column; justify-content: flex-end">
-<span style="position: absolute; left: 0; right: 0; bottom: {{r.labelB}}; text-align: center; font-size: 11px; font-weight: 600">{{r.total}}</span>
+<span style="position: absolute; left: -12px; right: -12px; bottom: {{r.labelB}}; text-align: center; font-size: 10px; white-space: nowrap; font-weight: 600">{{r.total}}</span>
 <div style="height: {{r.hOver}}; background: #13877E; border-radius: 3px 3px 0 0"></div>
 <div style="height: {{r.hBase}}; background: #0047BB; border-top: 1px solid #FFFFFF"></div>
 <div style="position: absolute; left: -4px; right: -4px; bottom: {{r.prevB}}; height: 3px; background: #0B2A5B"></div>
@@ -128,8 +129,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <section class="dtp-card" aria-labelledby="titolo-servizi" style="flex: 1 1 340px; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div>
-<h2 id="titolo-servizi" style="margin: 0; font-size: 18px; font-weight: 600">Clienti e ARR per servizio</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Firma elettronica avanzata (FEA): 89% dei clienti, 35% dell'ARR · un cliente configura più servizi</p>
+<h2 id="titolo-servizi" style="margin: 0; font-size: 18px; font-weight: 600">Clienti e ARR per capability</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Firma elettronica avanzata (FEA): 89% dei clienti, 35% dell'ARR · un cliente configura più capability</p>
 </div>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px">
 <sc-for list="{{bysvc}}" as="b" hint-placeholder-count="9">
@@ -148,7 +149,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
 <div>
 <h2 id="titolo-heatmap" style="margin: 0; font-size: 18px; font-weight: 600">Le assicurazioni consumano sopra ritmo Firma elettronica avanzata (FEA) e Document Composition</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Saturazione servizio × settore: ritmo medio di consumo delle quantità configurate (1,00 = in linea con il periodo trascorso)</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Saturazione capability × settore: ritmo medio di consumo delle quantità configurate (1,00 = in linea con il periodo trascorso)</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #4D5762">
 <span>sotto ritmo</span>
@@ -297,18 +298,18 @@ class Component extends DCLogic {
     var ext = EXT[P].map(function (e) { return { id: e[0], label: e[1] }; });
     var filters = [
       { label: 'Periodo', value: 'Anno 2026 (YTD)' },
-      { label: 'Famiglia / servizio', value: 'Tutti' }, { label: 'Settore', value: 'Tutti' },
+      { label: 'Capability', value: 'Tutte' }, { label: 'Settore', value: 'Tutti' },
       { label: 'Area', value: 'Tutte' }, { label: 'Account manager', value: 'Tutti' },
       { label: 'Stato contratto', value: 'Attivo' }, { label: 'Canale', value: 'Tutti' }
     ];
     var up = '#1A6B4A';
     var kpis = [
       { label: 'Clienti attivi', value: '148', delta: '+9 netti da inizio anno', deltaColor: up, sub: '17 nuovi · 8 cessati' },
-      { label: 'ARR contratti', value: '€ 3,96 M', delta: '+12,4% vs ott 2025', deltaColor: up, sub: 'valore annuo dei contratti attivi' },
-      { label: 'Ricavi YTD', value: '€ 3,42 M', delta: '+14,8% vs YTD 2025', deltaColor: up, sub: 'canone mensile del tenant, componente variabile e overage' },
-      { label: 'di cui overage', value: '€ 357k', delta: '+41% vs YTD 2025', deltaColor: up, sub: '10,4% dei ricavi YTD' },
+      { label: 'ARR contratti', value: '3,96 M€', delta: '+12,4% vs ott 2025', deltaColor: up, sub: 'valore annuo dei contratti attivi' },
+      { label: 'Ricavi YTD', value: '3,42 M€', delta: '+14,8% vs YTD 2025', deltaColor: up, sub: 'canone mensile del tenant, componente variabile e overage' },
+      { label: 'di cui overage', value: '357,00 k€', delta: '+41% vs YTD 2025', deltaColor: up, sub: '10,4% dei ricavi YTD' },
       { label: 'Tasso di rinnovo', value: '87,3%', delta: 'ultimi 12 mesi', deltaColor: '#4D5762', sub: 'contratti rinnovati / scaduti' },
-      { label: 'In scadenza a 90 gg', value: '23', delta: '€ 512k di ARR', deltaColor: '#B03A0B', sub: 'di cui 7 entro 30 giorni' }
+      { label: 'In scadenza a 90 gg', value: '23', delta: '512,00 k€ di ARR', deltaColor: '#B03A0B', sub: 'di cui 7 entro 30 giorni' }
     ];
     var base = [294.6, 297.3, 300.1, 302.9, 305.6, 308.4, 311.2, 313.9, 315.8, 318.1];
     var over = [24, 27, 29, 33, 36, 38, 41, 30, 47, 52];
@@ -318,7 +319,7 @@ class Component extends DCLogic {
     var rev = mm.map(function (m, i) {
       var t = base[i] + over[i];
       return {
-        m: m, total: Math.round(t).toString(),
+        m: m, total: DTP.eurK(Math.round(t) * 1000),
         hBase: (base[i] * k).toFixed(1) + 'px', hOver: (over[i] * k).toFixed(1) + 'px',
         prevB: (prev[i] * k - 1.5).toFixed(1) + 'px', labelB: (Math.max(t, prev[i]) * k + 6).toFixed(1) + 'px'
       };
@@ -328,7 +329,7 @@ class Component extends DCLogic {
       var s = b[2] / 3963.4 * 100;
       return {
         name: b[0], clients: b[1],
-        arr: b[2] >= 1000 ? '€ ' + (b[2] / 1000).toFixed(2).replace('.', ',') + ' M' : '€ ' + Math.round(b[2]) + 'k',
+        arr: DTP.eurK(b[2] * 1000),
         w: (b[2] / 1368.1 * 100).toFixed(1) + '%',
         share: s.toFixed(1).replace('.', ',') + '%',
         cshare: Math.round(b[1] / 148 * 100) + '%'

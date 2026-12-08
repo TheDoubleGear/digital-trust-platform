@@ -207,7 +207,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <section class="dtp-card" aria-labelledby="titolo-uptime" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div>
-<h2 id="titolo-uptime" style="margin: 0; font-size: 18px; font-weight: 600">Disponibilità dei servizi, ultimi 30 giorni</h2>
+<h2 id="titolo-uptime" style="margin: 0; font-size: 18px; font-weight: 600">Disponibilità per capability, ultimi 30 giorni</h2>
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Obiettivo contrattuale 99,90% · tutti i servizi nel livello di servizio</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
@@ -377,10 +377,10 @@ class Component extends DCLogic {
       x4: X(4).toFixed(1), x5: X(5).toFixed(1), x6: X(6).toFixed(1), x7: X(7).toFixed(1)
     };
     var uptime = [
-      { name: 'Contratti e documenti', v: '99,97%' },
-      { name: 'Firma elettronica', v: '99,96%' },
-      { name: 'Fatturazione', v: '99,99%' },
-      { name: 'Comunicazioni', v: '99,94%' }
+      { name: 'Document Composition', v: '99,97%' },
+      { name: 'Firma elettronica avanzata (FEA)', v: '99,96%' },
+      { name: 'Invio SdI', v: '99,99%' },
+      { name: 'Business Communication', v: '99,94%' }
     ];
     return { navFull: P !== 'tec', navTec: P === 'tec' || P === 'lr', kpis: kpis, funnel: funnel, ko: ko, t: t, uptime: uptime, who: WHO[P], subtabs: subtabs };
   }

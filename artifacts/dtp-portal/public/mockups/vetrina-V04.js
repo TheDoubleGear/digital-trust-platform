@@ -46,8 +46,8 @@
     $('h-ask').href = askUrl; $('b-ask').href = askUrl;
   } else {
     $('h-price').innerHTML = isF
-      ? '<b><span class="pr-old">' + D.eur2(fp.listino) + '</span>' + D.eur2(fp.netto) + '</b><span>capability incluse e opzionali alla quantità minima · sconto funnel ' + D.scontoFunnel + '% · ' + VE + '</span>'
-      : '<b>' + D.unit2(s.unit) + ' €</b><span>per ' + e(per) + ' · quantità minima ' + D.num(s.step) + ' unità · ' + VE + '</span>';
+      ? '<b><span class="pr-old">' + D.eur(fp.listino) + '</span>' + D.eur(fp.netto) + '</b><span>capability incluse e opzionali alla quantità minima · sconto funnel ' + D.scontoFunnel + '% · ' + VE + '</span>'
+      : '<b>' + D.eur(s.unit) + '</b><span>per ' + e(per) + ' · quantità minima ' + D.num(s.step) + ' unità · ' + VE + '</span>';
     ['h-buy', 't-buy', 'b-buy'].forEach(function (k) { $(k).href = buyUrl; $(k).setAttribute('aria-label', 'Acquista ' + s.name); });
     ['h-ask', 'b-ask'].forEach(function (k) { $(k).href = askUrl; });
   }
@@ -84,10 +84,10 @@
   /* Offerta e prezzi */
   if (isF && !s.soon) {
     $('price-card').innerHTML = '<table class="ftable" data-testid="tabella-funnel"><caption class="sr">Offerta e prezzi del funnel ' + e(s.name) + '</caption><thead><tr><th>Capability</th><th>Nel funnel</th><th class="n">Quantità minima</th><th class="n">Prezzo unitario</th><th class="n">Importo</th></tr></thead><tbody>' +
-      fp.lines.map(function (l) { return '<tr><td>' + e(l.name) + '</td><td>' + (l.opt ? 'Opzionale' : 'Inclusa') + '</td><td class="n">' + D.num(l.qty) + '</td><td class="n">' + D.unit2(l.unit) + ' €</td><td class="n">' + D.eur2(l.amount) + '</td></tr>'; }).join('') +
-      '<tr><td colspan="4"><strong>Prezzo di listino</strong></td><td class="n"><strong>' + D.eur2(fp.listino) + '</strong></td></tr>' +
-      '<tr><td colspan="4">Sconto funnel ' + D.scontoFunnel + '% (' + VE + ')</td><td class="n disc">−' + D.eur2(fp.sconto) + '</td></tr>' +
-      '<tr><td colspan="4"><strong>Prezzo del funnel</strong>, IVA esclusa, più fee di attivazione e canone</td><td class="n"><strong>' + D.eur2(fp.netto) + '</strong></td></tr></tbody></table>' +
+      fp.lines.map(function (l) { return '<tr><td>' + e(l.name) + '</td><td>' + (l.opt ? 'Opzionale' : 'Inclusa') + '</td><td class="n">' + D.num(l.qty) + '</td><td class="n">' + D.eur(l.unit) + '</td><td class="n">' + D.eur(l.amount) + '</td></tr>'; }).join('') +
+      '<tr><td colspan="4"><strong>Prezzo di listino</strong></td><td class="n"><strong>' + D.eur(fp.listino) + '</strong></td></tr>' +
+      '<tr><td colspan="4">Sconto funnel ' + D.scontoFunnel + '% (' + VE + ')</td><td class="n disc">−' + D.eur(fp.sconto) + '</td></tr>' +
+      '<tr><td colspan="4"><strong>Prezzo del funnel</strong>, IVA esclusa, più fee di attivazione e canone</td><td class="n"><strong>' + D.eur(fp.netto) + '</strong></td></tr></tbody></table>' +
       '<ul class="pv-facts" style="margin-top:14px"><li><span>Fee di attivazione</span><strong>[DA DEFINIRE]</strong></li><li><span>Canone mensile del tenant</span><strong>[DA DEFINIRE]</strong></li>' +
       '<li><span>Sconto funnel</span><strong>solo sulla componente variabile, prima di un eventuale codice sconto</strong></li><li><span>Durata</span><strong>12 mesi dall\'attivazione, rinnovo non tacito</strong></li></ul>';
   } else if (s.soon) {
@@ -98,12 +98,12 @@
     var minPrice = D.price((function () { var c = {}; c[s.id] = s.step; return c; })());
     $('price-card').innerHTML =
       '<span class="eyebrow">Prezzo unitario di listino</span>' +
-      '<div class="pv-amount"><b>' + D.unit2(s.unit) + ' €</b><span>per ' + e(per) + ', IVA esclusa · ' + VE + '</span></div>' +
+      '<div class="pv-amount"><b>' + D.eur(s.unit) + '</b><span>per ' + e(per) + ', IVA esclusa · ' + VE + '</span></div>' +
       '<ul class="pv-facts">' +
       '<li><span>Unità di misura</span><strong data-testid="unita-misura">' + e(s.measure || 'unità') + '</strong></li>' +
       '<li><span>Quantità minima acquistabile</span><strong>' + D.num(s.step) + ' unità · ' + VE + '</strong></li>' +
       '<li><span>Quantità acquistabili</span><strong>multipli di ' + D.num(s.step) + ' unità · ' + VE + '</strong></li>' +
-      '<li><span>Componente variabile alla quantità minima</span><strong class="nw">' + D.eur2(minPrice.variabile) + '</strong></li>' +
+      '<li><span>Componente variabile alla quantità minima</span><strong class="nw">' + D.eur(minPrice.variabile) + '</strong></li>' +
       '<li><span>Fee di attivazione</span><strong>[DA DEFINIRE]</strong></li>' +
       '<li><span>Canone mensile del tenant</span><strong>[DA DEFINIRE]</strong></li>' +
       '<li><span>Oltre la quantità configurata</span><strong>overage al prezzo unitario di listino</strong></li>' +
@@ -173,7 +173,7 @@
     if (!list.length) return '';
     return '<div class="pv-group"><h3>' + title + '</h3><div class="pv-rel">' + list.map(function (x) {
       var fu = !!x.incl, href = 'vetrina-V04-servizio.html?' + (fu ? 'funnel=' : 'servizio=') + encodeURIComponent(x.id);
-      var sub = x.soon ? 'Prossimamente' : fu ? D.eur2(D.funnelPrice(x.id).netto) + ' con sconto funnel · ' + VE : D.unit2(x.unit) + ' € per unità · minimo ' + D.num(x.step) + ' unità';
+      var sub = x.soon ? 'Prossimamente' : fu ? D.eur(D.funnelPrice(x.id).netto) + ' con sconto funnel · ' + VE : D.eur(x.unit) + ' per unità · minimo ' + D.num(x.step) + ' unità';
       return '<a href="' + href + '"><em>' + e(typeof tag === 'function' ? tag(x) : tag) + '</em><b>' + e(x.name) + '</b><small>' + sub + '</small></a>';
     }).join('') + '</div></div>';
   }

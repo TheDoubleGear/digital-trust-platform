@@ -107,9 +107,9 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </div>
 <div style="overflow-x: auto">
-<div role="table" aria-label="Consumi per servizio del cliente" style="min-width: 820px; font-size: 13px">
+<div role="table" aria-label="Consumi per capability del cliente" style="min-width: 820px; font-size: 13px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1.3fr 1.6fr 1fr 1.1fr 0.7fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC">
-<span role="columnheader" style="padding: 8px 10px">Servizio</span>
+<span role="columnheader" style="padding: 8px 10px">Capability</span>
 <span role="columnheader" style="padding: 8px 10px; text-align: right">Consumato / incluso</span>
 <span role="columnheader" style="padding: 8px 10px">% consumo</span>
 <span role="columnheader" style="padding: 8px 10px">Stato</span>
@@ -165,7 +165,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 <sc-if value="{{prep.form}}" hint-placeholder-val="{{ true }}">
 <div style="overflow-x: auto">
-<div role="table" aria-label="Servizi e quantità dell’atto di modifica" style="min-width: 720px; font-size: 14px">
+<div role="table" aria-label="Capability e quantità dell’atto di modifica" style="min-width: 720px; font-size: 14px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1.6fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #D9E1EC; color: #4D5762; font-size: 12px">
 <span role="columnheader">Capability</span><span role="columnheader" style="text-align: right">Quantità attiva</span><span role="columnheader" style="text-align: center">Nuova quantità</span><span role="columnheader" style="text-align: right">Differenza a listino</span>
 </div>
@@ -367,7 +367,7 @@ class Component extends DCLogic {
     var head = [
       { k: 'Health score', v: '82', sub: 'consumi alti, processi stabili', color: '#1A6B4A' },
       { k: 'Scadenza', v: '124 gg', sub: 'scadenza 28 feb 2027 · rinnovo non tacito', color: '#1A1C1E' },
-      { k: 'Servizio più urgente', v: 'ritmo 1,60', sub: 'Firma elettronica avanzata (FEA), esaurito', color: '#A3201A' }
+      { k: 'Capability più urgente', v: 'ritmo 1,60', sub: 'Firma elettronica avanzata (FEA), esaurito', color: '#A3201A' }
     ];
     if (money) head.unshift({ k: 'Valore annuo', v: DTP.eur(DTP.esempio.contratto().totale), sub: 'overage YTD ' + DTP.eur(DTP.esempio.overageOra()), color: '#1A1C1E' });
     var vtab = st.vtab || 'm1';
@@ -381,14 +381,14 @@ class Component extends DCLogic {
     var VT = {
       m2: ['Dettaglio capability', 'Consumo cumulato, proiezione a fine periodo, consumo giornaliero ed esiti di una capability del cliente.' + (money ? '' : ' Senza importi né simulatore di upgrade.'), 'cliente-M2-dettaglio.html'],
       m3: ['Qualità processi', 'Funnel di onboarding, motivi di KO, firma dei contratti, esiti SDI e disponibilità, come li vede il cliente.', 'cliente-M3-qualita.html'],
-      m4: ['Fatture', 'Fatture di fee di attivazione, canone mensile del tenant, componente variabile e overage emesse al cliente, con il dettaglio dell’overage per servizio.', 'cliente-M4-fatture.html']
+      m4: ['Fatture', 'Fatture di fee di attivazione, canone mensile del tenant, componente variabile e overage emesse al cliente, con il dettaglio dell’overage per capability.', 'cliente-M4-fatture.html']
     };
     var view = vtab === 'm1' ? { m1: true, other: false, title: '', text: '', href: '' } : { m1: false, other: true, title: VT[vtab][0], text: VT[vtab][1], href: VT[vtab][2] };
     var m1kpi = [
       { label: 'Capability in soglia', value: '3 di 5', color: '#1A1C1E' },
       { label: 'Primo esaurimento', value: '13 nov 2026', color: '#B03A0B' },
-      { label: money ? 'Overage maturato' : 'Servizi in overage', value: money ? DTP.eur(DTP.esempio.overageOra()) : '1 (1.120 unità)', color: '#1A1C1E' },
-      { label: money ? 'Overage previsto' : 'Oltre soglia a fine periodo', value: money ? DTP.eur(DTP.esempio.overageTotale()) : '3 servizi', color: '#1A1C1E' }
+      { label: money ? 'Overage maturato' : 'Capability in overage', value: money ? DTP.eur(DTP.esempio.overageOra()) : '1 (1.120 unità)', color: '#1A1C1E' },
+      { label: money ? 'Overage previsto' : 'Oltre soglia a fine periodo', value: money ? DTP.eur(DTP.esempio.overageTotale()) : '3 capability', color: '#1A1C1E' }
     ];
     var ST = { out: ['Esaurito', '#FBE3E1', '#A3201A', '#C7322A'], crit: ['Critico', '#FDE7DC', '#B03A0B', '#E8692A'], warn: ['Attenzione', '#FDF1D6', '#855800', '#E0A100'], ok: ['Regolare', '#E3F3EA', '#1A6B4A', '#2E8B62'] };
     var svc = [
@@ -410,7 +410,7 @@ class Component extends DCLogic {
     var orders = [
       ['24 ott 2026', 'Upgrade +5.000 Firma elettronica avanzata (FEA)', 'ORD-2026-1187 · modifica dell’offerta avviata da G. Marchetti (delegato amministrativo)', 'act', DTP.eur(DTP.esempio.upgradeInCorsoPrezzo())],
       ['1 mar 2026', 'Contratto · 5 capability configurate · 2026/27', 'DTP-2026-0418 · rinnovo firmato da P. Ferretti', 'on', DTP.eur(DTP.esempio.contratto().totale)],
-      ['15 nov 2025', 'Upgrade +4.000 Firma elettronica avanzata (FEA)', 'ORD-2025-0866 · modifica dell’offerta firmata da P. Ferretti', 'done', '€ 1.200'],
+      ['15 nov 2025', 'Upgrade +4.000 Firma elettronica avanzata (FEA)', 'ORD-2025-0866 · modifica dell’offerta firmata da P. Ferretti', 'done', '1.200,00 €'],
       ['1 mar 2025', 'Contratto · 5 capability configurate · 2025/26', 'DTP-2025-0127 · primo contratto con fee di attivazione, firmato da P. Ferretti', 'done', DTP.eur(DTP.esempio.primoContratto().totale)]
     ].map(function (r) { var s = OS[r[3]]; return { date: r[0], what: r[1], meta: r[2], state: s[0], bg: s[1], fg: s[2], amount: money ? r[4] : '' }; });
     var ORD_TS = [new Date(2026, 9, 24).getTime(), new Date(2026, 2, 1).getTime(), new Date(2025, 10, 15).getTime(), new Date(2025, 2, 1).getTime()];

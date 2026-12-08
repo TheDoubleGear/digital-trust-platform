@@ -211,11 +211,11 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <section class="dtp-card" aria-labelledby="titolo-offerta" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
 <div>
-<h2 id="titolo-offerta" style="margin: 0; font-size: 18px; font-weight: 600">Servizi e quantità configurati</h2>
+<h2 id="titolo-offerta" style="margin: 0; font-size: 18px; font-weight: 600">Capability e quantità configurate</h2>
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Allegato A del contratto · quantità per il periodo contrattuale · {{offerLine}}</p>
 </div>
 <div style="overflow-x: auto">
-<div role="table" aria-label="Servizi e quantità configurati" style="min-width: 620px; font-size: 14px">
+<div role="table" aria-label="Capability e quantità configurate" style="min-width: 620px; font-size: 14px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1.6fr 1fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #D9E1EC; color: #4D5762; font-size: 12px">
 <span role="columnheader">Capability</span><span role="columnheader">Unità di misura</span><span role="columnheader" style="text-align: right">Quantità</span><span role="columnheader" style="text-align: right">Componente variabile</span>
 </div>
@@ -517,7 +517,7 @@ class Component extends DCLogic {
     /* M5-05: stato dimostrativo commutabile tra contratto in corso e contratto scaduto, in conservazione. */
     var expired = st.mode === 'expired', soon = st.mode === 'soon';
     var tiles = [
-      { label: 'Offerta configurata', value: '5 servizi', sub: DTP.eur(DTP.esempio.contratto().totale) + ' / anno · componente variabile e canone mensile del tenant', color: '#1A1C1E' },
+      { label: 'Offerta configurata', value: '5 capability', sub: DTP.eur(DTP.esempio.contratto().totale) + ' / anno · componente variabile e canone mensile del tenant', color: '#1A1C1E' },
       expired ? { label: 'Scadenza', value: '28 feb 2027', sub: 'scaduto · servizio disabilitato', color: '#A3201A' } : { label: 'Scadenza', value: '28 feb 2027', sub: soon ? 'tra 30 giorni' : 'tra 124 giorni', color: soon ? '#B03A0B' : '#1A1C1E' },
       { label: 'Decisione sul rinnovo', value: 'entro 30 nov', sub: 'Rinnovo non tacito: rinnova entro la scadenza', color: '#B03A0B' },
       { label: 'Upgrade in attivazione', value: '1', sub: 'upgrade +5.000 Firma elettronica avanzata (FEA)', color: '#1A1C1E' }
@@ -605,7 +605,7 @@ class Component extends DCLogic {
       open: dlg === 'rinnovo', form: dlg === 'rinnovo' && !outcome, done: dlg === 'rinnovo' ? outcome : null,
       dal: RN.dal, lrName: LR, lr: isLr, amm: !isLr, err: dlg === 'rinnovo' ? st.dlgErr : '',
       chosen: !!opt, change: opt === 'cambia',
-      tableTitle: opt === 'cambia' ? 'Nuova composizione dell’offerta' : 'Servizi e quantità del nuovo periodo',
+      tableTitle: opt === 'cambia' ? 'Nuova composizione dell’offerta' : 'Capability e quantità del nuovo periodo',
       opts: [['stesse', 'Rinnova alle stesse condizioni', 'Stesse capability e quantità per un nuovo periodo di ' + RN.durata + '.'],
         ['cambia', 'Cambia offerta', 'Componi capability e quantità del nuovo periodo: il prezzo viene ricalcolato.']].map(function (o) {
         return { key: o[0], label: o[1], text: o[2], checked: opt === o[0], pick: function () { set({ opt: o[0], dlgErr: '' }); } };
@@ -632,7 +632,7 @@ class Component extends DCLogic {
         if (opt === 'cambia' && !changed.length) { set({ dlgErr: 'Aumenta almeno una quantità, oppure scegli «Rinnova alle stesse condizioni».' }); return; }
         var detail = 'nuovo periodo dal ' + RN.dal + ' al ' + RN.al + ' · ' + (opt === 'cambia'
           ? changed.map(function (sv) { return sv.name + ' da ' + DTP.num(E.config[sv.id] || 0) + ' a ' + DTP.num(cfg[sv.id]) + ' unità'; }).join(', ')
-          : 'stessi servizi e quantità');
+          : 'stesse capability e quantità');
         var r = MOD.create({ role: P, kind: 'rinnovo', what: opt === 'cambia' ? 'Rinnovo del contratto con cambio dell’offerta' : 'Rinnovo del contratto alle stesse condizioni',
           detail: detail, amount: after.totale, data: { opzione: opt, config: opt === 'cambia' ? cfg : E.config, dal: RN.dal, al: RN.al } });
         if (!r) return;
@@ -779,7 +779,7 @@ class Component extends DCLogic {
     });
     var docs = [
       ['Contratto DTP-2026-0418', 'Firma elettronica avanzata del LR, verifica automatica della firma, marca temporale · conservato a norma', 'Conservato', '#E3F3EA', '#1A6B4A', 'Scarica'],
-      ['Allegato A · servizi e quantità', 'Servizi e quantità configurati, listino 2026', 'Conservato', '#E3F3EA', '#1A6B4A', 'Scarica']
+      ['Allegato A · capability e quantità', 'Capability e quantità configurate, listino 2026', 'Conservato', '#E3F3EA', '#1A6B4A', 'Scarica']
     ].concat(acts, evidences, [
       ['Condizioni generali, versione 1 dic 2026', isLr ? 'Da accettare prima del prossimo acquisto o modifica' : 'In attesa di accettazione del legale rappresentante', 'Da accettare', '#FDF1D6', '#855800', isLr ? 'Leggi e accetta' : 'Leggi']
     ]).map(function (d) { return { name: d[0], meta: d[1], state: d[2], bg: d[3], fg: d[4], link: d[5] }; });

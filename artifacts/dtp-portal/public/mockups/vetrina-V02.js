@@ -86,7 +86,7 @@
   function quote() { return D.priceCart(cart()); }
   function items() {
     return quote().lines.map(function (l) {
-      return { key: l.id, name: l.name, funnel: l.funnel, detail: D.num(l.qty) + ' unità × ' + D.unit2(l.unit) + ' €', price: l.amount };
+      return { key: l.id, name: l.name, funnel: l.funnel, detail: D.num(l.qty) + ' unità × ' + D.eur(l.unit), price: l.amount };
     });
   }
   function scontato() { return D.applySconto(quote(), S.sconto); }
@@ -403,7 +403,7 @@
       f.opt.map(function (c) { return '<li class="opt">' + e(D.byId(c).name) + ' · opzionale</li>'; }).join('') + '</ul>';
     var foot = f.soon
       ? '<p class="scard-price"><strong>Prezzo [DA DEFINIRE]</strong></p><p class="scard-note">Funnel evolutivo, non ancora acquistabile</p><button type="button" class="btn btn-l more" disabled>Prossimamente</button>'
-      : '<p class="scard-price"><span class="pr-old">' + D.eur2(p.listino) + '</span><strong>' + D.eur2(p.netto) + '</strong></p><p class="scard-note">Alla quantità minima, con sconto funnel ' + D.scontoFunnel + '% (' + VE + ')</p>' +
+      : '<p class="scard-price"><span class="pr-old">' + D.eur(p.listino) + '</span><strong>' + D.eur(p.netto) + '</strong></p><p class="scard-note">Alla quantità minima, con sconto funnel ' + D.scontoFunnel + '% (' + VE + ')</p>' +
         (inCart ? '<button type="button" class="btn btn-o more" disabled aria-label="' + e(f.name) + ' è già nel carrello">Nel carrello</button>'
           : '<button type="button" class="btn btn-p more" data-fadd="' + e(f.id) + '" aria-label="Aggiungi il funnel ' + e(f.name) + '">Aggiungi il funnel</button>');
     return '<article class="card scard scard-img' + (f.soon ? ' is-soon' : '') + '"><div class="scard-pic"><img src="' + e(f.img) + '" alt="" width="240" height="140" loading="lazy">' +
@@ -416,9 +416,9 @@
     var f = D.funnelById(g.id);
     var rows = f.incl.concat(f.opt).filter(function (c) { return g.qty[c] > 0; }).map(function (c) {
       var sv = D.byId(c), q = g.qty[c], opt = f.opt.indexOf(c) >= 0;
-      return '<tr><td><strong>' + e(sv.name) + '</strong>' + (opt ? '<span class="tag-opt">Opzionale</span>' : '') + '<small>' + D.unit2(sv.unit) + ' € per unità · minimo ' + D.num(sv.step) + '</small></td>' +
+      return '<tr><td><strong>' + e(sv.name) + '</strong>' + (opt ? '<span class="tag-opt">Opzionale</span>' : '') + '<small>' + D.eur(sv.unit) + ' per unità · minimo ' + D.num(sv.step) + '</small></td>' +
         '<td><span class="qty"><button type="button" data-gact="dec" data-f="' + e(f.id) + '" data-c="' + e(c) + '" aria-label="' + (q > sv.step ? 'Riduci ' : opt ? 'Togli ' : 'Togli dal funnel ') + e(sv.name) + ' · ' + e(f.name) + '">−</button><output aria-live="polite">' + D.num(q) + '</output><button type="button" data-gact="inc" data-f="' + e(f.id) + '" data-c="' + e(c) + '" aria-label="Aumenta ' + e(sv.name) + ' · ' + e(f.name) + '">+</button></span></td>' +
-        '<td class="r"><strong>' + D.eur2(Math.round(q * sv.unit * 100) / 100) + '</strong></td></tr>';
+        '<td class="r"><strong>' + D.eur(Math.round(q * sv.unit * 100) / 100) + '</strong></td></tr>';
     }).join('');
     return '<h3 style="font-size:15px;margin:14px 0 8px">' + e(f.name) + ' · quantità</h3><div class="tscroll"><table class="tbl stack" data-group="' + e(f.id) + '"><thead><tr><th>Capability del funnel</th><th>Quantità</th><th class="r">Importo</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
@@ -438,10 +438,10 @@
       var q = S.qty[s.id] || 0, req = requiredBy(s.id);
       var locked = q > 0 && q <= s.step && req.length > 0;
       var dep = s.deps.length ? ' · richiede ' + s.deps.map(function (d) { return D.byId(d).name; }).join(', ') : '';
-      h += '<tr class="' + (q ? '' : 'off') + '"><td><strong>' + e(s.name) + '</strong><small>' + D.unit2(s.unit) + ' € per unità · multipli di ' + D.num(s.step) + e(dep) + '</small>' +
+      h += '<tr class="' + (q ? '' : 'off') + '"><td><strong>' + e(s.name) + '</strong><small>' + D.eur(s.unit) + ' per unità · multipli di ' + D.num(s.step) + e(dep) + '</small>' +
         (req.length && q ? '<span class="dep" id="lock-' + s.id + '">Necessario per ' + e(req.join(', ')) + ': non si può togliere finché ' + (req.length === 1 ? 'è' : 'sono') + ' nel carrello.</span>' : '') + '</td>' +
         '<td><span class="qty"><button type="button" data-act="dec" data-i="' + i + '" aria-label="Riduci ' + e(s.name) + '"' + (locked ? ' aria-describedby="lock-' + s.id + '"' : '') + (q && !locked ? '' : ' disabled') + '>−</button><output aria-live="polite">' + (q ? D.num(q) : 'Non incluso') + '</output><button type="button" data-act="inc" data-i="' + i + '" aria-label="Aumenta ' + e(s.name) + '">+</button></span></td>' +
-        '<td class="r"><strong>' + (q ? D.eur2(Math.round(q * s.unit * 100) / 100) : '—') + '</strong></td></tr>';
+        '<td class="r"><strong>' + (q ? D.eur(Math.round(q * s.unit * 100) / 100) : '—') + '</strong></td></tr>';
     });
     D.capabilities.filter(function (s) { return s.soon; }).forEach(function (s) {
       h += '<tr class="off"><td><strong>' + e(s.name) + '</strong> <span class="soon inl">Prossimamente</span><small>Non ancora acquistabile · prezzo [DA DEFINIRE]</small></td><td>—</td><td class="r">—</td></tr>';
@@ -453,7 +453,7 @@
     var n = items().length;
     var why = !n ? 'Aggiungi almeno un funnel o una capability al carrello' : S.scontoErr ? 'Correggi lo sconto' : '';
     $('confirm').disabled = $('side-buy').disabled = !n || !!S.scontoErr;
-    $('confirm').textContent = n ? 'Acquista · ' + D.eur2(total()) : 'Acquista';
+    $('confirm').textContent = n ? 'Acquista · ' + D.eur(total()) : 'Acquista';
     $('confirm').title = $('side-buy').title = why;
   }
   /* Codici generati: nel passo 1, nel riepilogo «Il tuo ordine» sotto i pulsanti. */
@@ -550,7 +550,7 @@
   /* ---------- riepilogo laterale «Il tuo ordine»: gruppi funnel, capability singole, suggerimento e totali ---------- */
   var X_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   function lineLi(l, rm, tag, extra) {
-    return '<li><div class="c"><strong>' + e(l.name) + (tag || '') + '</strong><small>' + D.num(l.qty) + ' unità × ' + D.unit2(l.unit) + ' €</small><span style="font-weight:600">' + D.eur2(l.amount) + '</span>' + (extra || '') + '</div>' + (rm || '') + '</li>';
+    return '<li><div class="c"><strong>' + e(l.name) + (tag || '') + '</strong><small>' + D.num(l.qty) + ' unità × ' + D.eur(l.unit) + '</small><span style="font-weight:600">' + D.eur(l.amount) + '</span>' + (extra || '') + '</div>' + (rm || '') + '</li>';
   }
   function andList(list) { var last = list[list.length - 1] || ''; return list.length > 1 ? list.slice(0, -1).join(', ') + (/^[Ee]/.test(last) ? ' ed ' : ' e ') + last : list.join(''); }
   function renderSide() {
@@ -582,24 +582,24 @@
       var mn = D.byId(sg.missing).name;
       h += '<div class="notice" role="status" style="border-left-color:#0047BB;background:#F2F7FF" data-testid="suggerimento-funnel"><span class="ic" style="background:#0047BB;color:#fff" aria-hidden="true">%</span><div class="b"><strong>Ti manca una capability per lo sconto funnel</strong><span>Aggiungi ' + e(mn) + ': con ' + e(andList(sg.have.map(function (c) { return D.byId(c).name; }))) + ' completi il funnel ' + e(D.funnelById(sg.id).name) + ' e ottieni lo sconto funnel del ' + D.scontoFunnel + '%.</span><button type="button" class="btn btn-o" style="align-self:flex-start;margin-top:4px" data-sugg="' + e(sg.missing) + '">Aggiungi ' + e(mn) + '</button></div></div>';
     }
-    var fRows = p.scontiFunnel.map(function (x) { return '<li class="disc" data-testid="riga-sconto-funnel"><span>' + e(D.SCONTO_FUNNEL) + ' · ' + e(x.name) + '</span><strong>−' + D.eur2(x.sconto) + '</strong></li>'; }).join('');
+    var fRows = p.scontiFunnel.map(function (x) { return '<li class="disc" data-testid="riga-sconto-funnel"><span>' + e(D.SCONTO_FUNNEL) + ' · ' + e(x.name) + '</span><strong>−' + D.eur(x.sconto) + '</strong></li>'; }).join('');
     var fNote = p.scontiFunnel.length ? 'Sconto funnel: ' + VE + '. ' : '';
     if (p.lines.length && S.sconto > 0 && ASSIST) {
       /* Modalità assistita: dettaglio per componente di listino, sconto e prezzo scontato (dopo lo sconto funnel). */
       var x = scontato(), pc = D.num(x.pct) + '%';
-      if (fRows) h += '<ul class="kv"><li><span>Componente variabile di listino</span><strong>' + D.eur2(p.variabileListino) + '</strong></li>' + fRows + '</ul>';
-      var row = function (label, c) { return '<tr><th scope="row">' + label + '</th><td>' + D.eur2(c.listino) + '</td><td>−' + D.eur2(c.sconto) + '</td><td><strong>' + D.eur2(c.netto) + '</strong></td></tr>'; };
+      if (fRows) h += '<ul class="kv"><li><span>Componente variabile di listino</span><strong>' + D.eur(p.variabileListino) + '</strong></li>' + fRows + '</ul>';
+      var row = function (label, c) { return '<tr><th scope="row">' + label + '</th><td>' + D.eur(c.listino) + '</td><td>−' + D.eur(c.sconto) + '</td><td><strong>' + D.eur(c.netto) + '</strong></td></tr>'; };
       h += '<table class="sctbl" data-testid="table-sconto"><caption class="sr">Prezzo di listino, sconto del ' + pc + ' e prezzo scontato per componente</caption><thead><tr><th scope="col">Componente</th><th scope="col">Listino</th><th scope="col">Sconto ' + pc + '</th><th scope="col">Scontato</th></tr></thead><tbody>' +
         row(fRows ? 'Componente variabile dopo lo sconto funnel' : 'Componente variabile', x.variabile) + row('Fee di attivazione', x.fee) + row('Canone mensile del tenant', x.canone) +
         '</tbody><tfoot>' + row('Totale', x.totale) + '</tfoot></table>';
       h += '<p class="muted" style="margin:0;font-size:12px">' + fNote + 'Sconto sul prezzo complessivo, entro la soglia massima' + (fRows ? ', applicato dopo lo sconto funnel' : '') + '. Fee di attivazione e canone: valori segnaposto [DA DEFINIRE].</p>';
     } else if (p.lines.length) {
-      h += '<ul class="kv"><li><span>Componente variabile</span><strong>' + D.eur2(p.variabileListino) + '</strong></li>' + fRows +
-        (S.sconto > 0 ? '<li class="disc" data-testid="riga-codice-sconto"><span>Sconto ' + D.num(S.sconto) + '%</span><strong>−' + D.eur2(scontato().totale.sconto) + '</strong></li>' : '') +
-        '<li><span>Fee di attivazione</span><strong>' + D.eur2(p.fee) + '</strong></li><li><span>Canone mensile del tenant</span><strong>' + D.eur2(p.canone) + '</strong></li></ul>';
+      h += '<ul class="kv"><li><span>Componente variabile</span><strong>' + D.eur(p.variabileListino) + '</strong></li>' + fRows +
+        (S.sconto > 0 ? '<li class="disc" data-testid="riga-codice-sconto"><span>Sconto ' + D.num(S.sconto) + '%</span><strong>−' + D.eur(scontato().totale.sconto) + '</strong></li>' : '') +
+        '<li><span>Fee di attivazione</span><strong>' + D.eur(p.fee) + '</strong></li><li><span>Canone mensile del tenant</span><strong>' + D.eur(p.canone) + '</strong></li></ul>';
       h += '<p class="muted" style="margin:0;font-size:12px">' + fNote + 'Fee di attivazione e canone: valori segnaposto [DA DEFINIRE].</p>';
     }
-    h += '<div class="tot"><span class="muted" style="font-size:14px">' + (S.sconto > 0 && p.lines.length ? 'Totale scontato' : 'Totale') + ', IVA esclusa</span><strong data-testid="totale-ordine">' + D.eur2(total()) + '</strong></div>';
+    h += '<div class="tot"><span class="muted" style="font-size:14px">' + (S.sconto > 0 && p.lines.length ? 'Totale scontato' : 'Totale') + ', IVA esclusa</span><strong data-testid="totale-ordine">' + D.eur(total()) + '</strong></div>';
     h += '<p class="muted" style="margin:0;font-size:12px">Durata 12 mesi dall\'attivazione. Nessun addebito in questa fase: dopo le verifiche scegli come pagare la prima fattura.</p>';
     $('side-body').innerHTML = h;
   }
