@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-labelledby="t">
+<title id="t">Invio della fattura al Sistema di Interscambio</title>
+<defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0B2A5B" flood-opacity=".16"/></filter></defs>
+<rect width="240" height="140" fill="#F2F7FF"/>
+<circle cx="120" cy="74" r="58" fill="#E1ECFF"/>
+<g fill="#9DBDF2" opacity=".45"><circle cx="26" cy="24" r="2"/><circle cx="38" cy="24" r="2"/><circle cx="50" cy="24" r="2"/><circle cx="26" cy="36" r="2"/><circle cx="38" cy="36" r="2"/><circle cx="50" cy="36" r="2"/><circle cx="190" cy="108" r="2"/><circle cx="202" cy="108" r="2"/><circle cx="214" cy="108" r="2"/><circle cx="190" cy="120" r="2"/><circle cx="202" cy="120" r="2"/><circle cx="214" cy="120" r="2"/></g>
+<g filter="url(#s)"><rect x="54" y="22" width="86" height="102" rx="8" fill="#FFFFFF"/><text x="70" y="50" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#0047BB">€</text><rect x="92" y="36" width="34" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="92" y="45" width="26" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="70" y="62" width="56" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="70" y="72" width="56" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="70" y="82" width="56" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="70" y="98" width="56" height="12" rx="4" fill="#E5EFFF"/><rect x="104" y="100.5" width="18" height="7" rx="3.5" fill="#0047BB"/></g>
+<g filter="url(#s)"><path d="M150 70l48-22-14 52-12-16-14 10 2-16z" fill="#FFFFFF"/><path d="M150 70l48-22-36 28z" fill="#C9DAF7"/><path d="M162 76l36-28-26 36z" fill="#0047BB"/></g>
+</svg>
