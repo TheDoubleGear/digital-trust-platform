@@ -164,15 +164,15 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 </div>
 <div style="overflow-x: auto">
-<div role="table" aria-label="Ritmo medio di consumo per settore e capability" style="min-width: 900px; display: flex; flex-direction: column; gap: 4px; font-size: 13px">
-<div role="row" style="display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)); gap: 4px; align-items: end">
+<div role="table" aria-label="Ritmo medio di consumo per settore e capability" style="min-width: 1000px; display: flex; flex-direction: column; gap: 4px; font-size: 13px">
+<div role="row" style="display: grid; grid-template-columns: 150px repeat(6, minmax(0, 1fr)); gap: 4px; align-items: end">
 <span role="columnheader" style="font-size: 12px; color: #4D5762; font-weight: 500; padding: 4px 8px">Settore</span>
 <sc-for list="{{svcCols}}" as="c" hint-placeholder-count="6">
 <span role="columnheader" style="font-size: 12px; color: #4D5762; font-weight: 500; padding: 4px; text-align: center; line-height: 1.3">{{c.name}}</span>
 </sc-for>
 </div>
 <sc-for list="{{heat}}" as="row" hint-placeholder-count="5">
-<div role="row" style="display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)); gap: 4px; align-items: stretch">
+<div role="row" style="display: grid; grid-template-columns: 150px repeat(6, minmax(0, 1fr)); gap: 4px; align-items: stretch">
 <span role="rowheader" style="font-weight: 600; padding: 0 8px; display: flex; align-items: center">{{row.name}}</span>
 <sc-for list="{{row.cells}}" as="cell" hint-placeholder-count="9">
 <a role="cell" href="postel-O2-portafoglio.html" style="height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: {{cell.bg}}; font-weight: {{cell.weight}}; color: #1A1C1E; text-decoration: none">{{cell.v}}</a>
@@ -327,7 +327,7 @@ class Component extends DCLogic {
         prevB: (prev[i] * k - 1.5).toFixed(1) + 'px', labelB: (Math.max(t, prev[i]) * k + 6).toFixed(1) + 'px'
       };
     });
-    var bRaw = [['Firma elettronica avanzata (FEA)', 132, 1368.1], ['Document Composition', 118, 1121.5], ['Business Communication', 126, 742.6], ['Conservazione', 97, 412.3], ['Invio SdI', 92, 318.9]];
+    var bRaw = [['Firma elettronica avanzata (FEA)', 132, 1368.1], ['Document Composition', 118, 1121.5], ['Business Communication', 126, 742.6], ['Conservazione', 97, 412.3], ['Identificazione digitale', 104, 210.4], ['Sigillo e marca temporale', 61, 108.5]];
     var bysvc = bRaw.map(function (b) {
       var s = b[2] / 3963.4 * 100;
       return {
@@ -338,13 +338,13 @@ class Component extends DCLogic {
         cshare: Math.round(b[1] / 148 * 100) + '%'
       };
     });
-    var svcCols = ['Document Composition', 'Firma elettronica avanzata (FEA)', 'Invio SdI', 'Business Communication', 'Conservazione'].map(function (n) { return { name: n }; });
+    var svcCols = ['Identificazione digitale', 'Document Composition', 'Firma elettronica avanzata (FEA)', 'Sigillo e marca temporale', 'Conservazione', 'Business Communication'].map(function (n) { return { name: n }; });
     var hRaw = [
-      ['Assicurazioni', [1.21, 1.30, 0.71, 1.08, 0.97]],
-      ['Banche e finanza', [1.05, 1.12, 0.66, 0.95, 0.90]],
-      ['Energia e utility', [0.88, 0.93, 1.18, 0.82, 0.79]],
-      ['Telecomunicazioni', [0.96, 0.86, 0.92, 1.22, 0.74]],
-      ['Retail e servizi', [0.71, 0.64, 0.88, 0.62, 0.58]]
+      ['Assicurazioni', [1.10, 1.21, 1.30, 1.05, 0.97, 1.08]],
+      ['Banche e finanza', [1.02, 1.05, 1.12, 0.98, 0.90, 0.95]],
+      ['Energia e utility', [0.84, 0.88, 0.93, 0.76, 0.79, 0.82]],
+      ['Telecomunicazioni', [0.91, 0.96, 0.86, 0.70, 0.74, 1.22]],
+      ['Retail e servizi', [0.66, 0.71, 0.64, 0.55, 0.58, 0.62]]
     ];
     var color = function (v) {
       if (v < 0.6) return '#BFD6FA';

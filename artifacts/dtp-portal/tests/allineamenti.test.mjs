@@ -235,3 +235,37 @@ test('console: «Ricavi a consumo» in O1 e segmento «Oltre la stima» in O2', 
   assert.match(o2, /Superamento previsto/);
   assert.match(render('postel-O5-scheda-cliente.html', 'com').text, /Importo a consumo maturato 5\.780,00 € · Scaglione 2 · 0,25 € per firma/);
 });
+
+/* Issue #78: le viste per capability della console usano le sei capability del catalogo; «Invio SdI» resta solo come API
+   nel D0. In O3 l'incidente SDI riguarda il «Sistema di Interscambio (esterno)», in O4 il fornitore Canale SDI è un
+   «Passaggio interno · invio SdI». */
+test('console: viste per capability con le sei capability del catalogo, senza «Invio SdI»', () => {
+  const SIX = ['Identificazione digitale', 'Document Composition', 'Firma elettronica avanzata (FEA)', 'Sigillo e marca temporale', 'Conservazione', 'Business Communication'];
+  const rows = (w, sel) => [...w.document.querySelectorAll(sel)].map(x => x.textContent.trim());
+  const o1 = render('postel-O1-executive.html', 'com');
+  assert.doesNotMatch(o1.text, /Invio SdI/, 'O1');
+  const arr = rows(o1.w, 'section[aria-labelledby="titolo-servizi"] ul li > div > strong');
+  assert.deepEqual([...arr].sort(), [...SIX].sort(), 'O1: clienti e ARR per capability');
+  assert.deepEqual(rows(o1.w, '[aria-label="Ritmo medio di consumo per settore e capability"] [role="columnheader"]').slice(1), SIX, 'O1: matrice di saturazione');
+  for (const r of o1.w.document.querySelectorAll('[aria-label="Ritmo medio di consumo per settore e capability"] [role="row"]')) {
+    if (r.querySelector('[role="rowheader"]')) assert.equal(r.querySelectorAll('[role="cell"]').length, 6);
+  }
+  const shares = rows(o1.w, 'section[aria-labelledby="titolo-servizi"] ul li > span').map(t => parseFloat(t.replace(',', '.')));
+  assert.ok(Math.abs(shares.reduce((a, b) => a + b, 0) - 100) < 0.5, 'O1: le quote dell’ARR sommano a 100%');
+
+  const o3 = render('postel-O3-operations.html', 'ops');
+  assert.deepEqual([...rows(o3.w, '[aria-label="Livelli di servizio per capability"] [role="rowheader"]')].sort(), [...SIX].sort(), 'O3: livelli di servizio');
+  assert.doesNotMatch(o3.text, /Invio SdI/, 'O3');
+  assert.match(o3.text, /Sistema di Interscambio \(esterno\) ?Ritardo nella ricezione degli esiti SDI \(esterno\)/);
+
+  const o4 = render('postel-O4-marginalita.html', 'cdg');
+  assert.deepEqual([...rows(o4.w, '[aria-label="Prezzo e costo unitario per capability, ogni 1.000 unità"] [role="rowheader"]')].sort(), [...SIX].sort(), 'O4: costi unitari');
+  assert.doesNotMatch(o4.text, /Invio SdI/, 'O4');
+  assert.equal(o4.text.match(/invio SdI/gi).length, 1, 'O4: l’invio SdI compare solo come passaggio interno del fornitore Canale SDI');
+  assert.match(o4.text, /Canale SDI S\.r\.l\. ?Canale SDI ?Passaggio interno · invio SdI/);
+  assert.match(render('postel-O4-marginalita.html', 'com').text, /Identificazione digitale/);
+
+  /* D0 e M3 non cambiano: l'API di invio al Sistema di Interscambio e gli esiti SDI restano. */
+  assert.match(src('tecnico-D0-developer-portal.html'), /'Invio SdI', '\/fatture'/);
+  assert.match(render('cliente-M3-qualita.html', 'lr').text, /SDI|SdI/);
+});
