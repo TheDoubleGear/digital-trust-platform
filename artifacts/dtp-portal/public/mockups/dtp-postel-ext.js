@@ -118,7 +118,7 @@
       if (f) f.causale = 'DTP ' + f.ref + ' ' + f.num;
     }
     if (!f) { $('px-missing').hidden = false; $('px-form-wrap').hidden = true; return; }
-    var eur = window.DTP ? window.DTP.eur : function (n) { return n.toFixed(2).replace('.', ',') + ' €'; };
+    var eur = window.DTP ? window.DTP.eur : function (n) { return n.toFixed(2).replace('.', ',') + '\u00A0€'; };
     $('px-amount').textContent = eur(f.totale);
     $('px-invoice').textContent = f.num;
     $('px-causale').textContent = f.causale;

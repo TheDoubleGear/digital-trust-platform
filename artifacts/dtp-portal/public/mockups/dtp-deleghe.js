@@ -27,12 +27,12 @@
   /* Funzioni attribuibili per tipo di delega. Chi può nominare un tipo (deleghe gerarchiche) gli attribuisce tutte
      le funzioni proprie di quel tipo. Un eventuale limite «non oltre le proprie funzioni» è [DA DEFINIRE]. */
   var FUNCS = {
-    amm: [['acquisti', 'Acquisti, upgrade e modifiche dell’offerta'], ['soglie', 'Soglie e destinatari delle notifiche'], ['fatture', 'Consumi, fatture e pagamenti']],
+    amm: [['acquisti', 'Acquisti, modifiche dell’offerta e aggiornamenti delle stime'], ['soglie', 'Gestione soglie e stime, destinatari delle notifiche'], ['fatture', 'Consumi, fatture e pagamenti']],
     op: [['journey', 'Configurazione di servizi e journey'], ['consumi', 'Consumi in quantità'], ['nomina-tec', 'Nomina e modifica dei poteri dei delegati tecnici']],
     tec: [['api', 'Developer portal: API, SDK, sandbox, collaudo'], ['consumi', 'Consumi in quantità']]
   };
   /* Avvisi di M1-07 per tipo di delega: ai delegati tecnici non ne arrivano. */
-  var ALERTS = { amm: 'tutte le soglie, ordini, fatture', op: 'solo avvisi sui consumi: soglie critiche ed esaurimento, in unità' };
+  var ALERTS = { amm: 'tutte le soglie, ordini, fatture', op: 'solo avvisi sui consumi: soglie critiche e superamento della stima, in unità' };
   var PEOPLE = {
     lr: { name: 'Paolo Ferretti' },
     amm: { name: 'Giulia Marchetti' },

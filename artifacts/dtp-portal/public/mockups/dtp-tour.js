@@ -10,8 +10,8 @@
   var STEPS = [
     { sel: '.dtp-hero', title: 'Benvenuto nell’area clienti', text: 'Qui vedi lo stato del contratto: capability configurate, scadenza e capability in soglia.' },
     { sel: 'section[aria-labelledby="titolo-decidere"]', title: 'Le decisioni che spettano a te', text: 'Quando un delegato chiede un’approvazione o una scadenza si avvicina, la trovi qui con l’azione da compiere. Ti avvisiamo anche via e-mail.' },
-    { sel: 'section[aria-label="Avvisi"]', title: 'Avvisi sulle capability', text: 'Esaurimenti, soglie superate, proposte di upgrade e avvisi sui pagamenti compaiono qui.' },
-    { sel: '#catalogo', title: 'Catalogo e modifiche dell’offerta', text: 'Aggiungi capability o quantità: ogni variazione è un upgrade o una modifica dell’offerta e del contratto.' },
+    { sel: 'section[aria-label="Avvisi"]', title: 'Avvisi sulle capability', text: 'Superamenti della stima, soglie superate, proposte facoltative di aggiornamento della stima e avvisi sui pagamenti compaiono qui. Il superamento della stima non ha effetti economici.' },
+    { sel: '#catalogo', title: 'Catalogo e modifiche dell’offerta', text: 'Aggiungi capability o aggiorna le quantità stimate: ogni variazione è una modifica dell’offerta e del contratto, con il canone ricalcolato.' },
     { sel: 'nav[aria-label="Pagine del portale"]', title: 'Menu', text: 'Da qui raggiungi Utenze e deleghe, Contratto e consumi, Assistenza e le Notifiche. La visita si può rivedere dalla homepage, con «Rivedi la visita guidata».' }
   ];
 

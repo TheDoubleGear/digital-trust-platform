@@ -70,7 +70,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-direction: column; gap: 8px">
 <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em">Contratto e consumi</h1>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-<span style="padding: 4px 10px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 12px; font-weight: 600">5 capability configurate</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 12px; font-weight: 600">{{capCount}}</span>
 <span style="font-size: 13px; color: #4D5762">{{contractLine}}</span>
 </div>
 </div>
@@ -118,9 +118,9 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 6px; background: #FDE7DC; border: 1px solid #F3C2A8">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B03A0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
-<p style="margin: 0; flex: 1 1 480px; font-size: 14px; line-height: 1.45; color: #5C1F06"><strong style="font-weight: 600">3 capability su 5 si esauriranno prima del rinnovo del 28 feb 2027</strong> al ritmo attuale. {{bannerText}}</p>
+<p style="margin: 0; flex: 1 1 480px; font-size: 14px; line-height: 1.45; color: #5C1F06"><strong style="font-weight: 600" data-testid="avviso-superamento">{{bannerTitle}}</strong> {{bannerText}}</p>
 <sc-if value="{{f.buy}}" hint-placeholder-val="{{ true }}">
-<a class="dtp-btn" href="cliente-H-catalogo.html" style="min-height: 44px; padding: 0 20px; border-radius: 999px; background: #B03A0B; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Upgrade</a>
+<a class="dtp-btn" href="cliente-H-catalogo.html#modifica" style="min-height: 44px; padding: 0 20px; border-radius: 999px; background: #B03A0B; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Aggiorna la stima</a>
 </sc-if>
 <sc-if value="{{f.noBuy}}" hint-placeholder-val="{{ false }}">
 <button class="dtp-btn" type="button" onClick="{{signal}}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #B03A0B; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{signalLabel}}</button>
@@ -131,7 +131,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h2 id="titolo-servizi" style="margin: 0; font-size: 18px; font-weight: 600">Capability attive</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ordinati per urgenza. Soglie: attenzione 70%, critico 90%, esaurito 100%.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Consumato rispetto alla quantità stimata. Soglie: attenzione 70%, critico 90%, oltre la stima dal 100%. Nessuno stato genera addebiti e il servizio non è limitato.</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #4D5762; align-items: center">
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 2px; height: 14px; background: #4D5762"></span>soglie 70% e 90%</span>
@@ -143,12 +143,12 @@ a{color:#0047BB}a:hover{color:#003A99}
 <article class="dtp-card" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
 <span style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #4D5762; font-weight: 600">Capability</span>
-<span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: {{s.fg}}; background: {{s.bg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg>{{s.state}}</span>
+<span style="display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px"><sc-if value="{{s.anticipato}}" hint-placeholder-val="{{ false }}"><span data-testid="stato-anticipato" style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #855800; background: #FDF1D6">Superamento anticipato</span></sc-if><span data-testid="stato-soglia" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: {{s.fg}}; background: {{s.bg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg>{{s.state}}</span></span>
 </div>
-<h3 style="margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; min-height: 42px">{{s.name}}</h3>
+<h3 style="margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; min-height: 42px" data-capability="{{s.id}}">{{s.name}}</h3>
 <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap">
 <span style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em">{{s.used}}</span>
-<span style="font-size: 14px; color: #4D5762">di {{s.incl}} · <strong style="color: #1A1C1E; font-weight: 600">{{s.pct}}</strong></span>
+<span style="font-size: 14px; color: #4D5762">di {{s.incl}} stimate · <strong style="color: #1A1C1E; font-weight: 600">{{s.pct}}</strong></span>
 </div>
 <div style="position: relative; padding-bottom: 10px">
 <div style="height: 10px; border-radius: 5px; background: #E4EAF2; overflow: hidden"><div style="height: 10px; width: {{s.barW}}; background: {{s.bar}}"></div></div>
@@ -157,10 +157,14 @@ a{color:#0047BB}a:hover{color:#003A99}
 <svg width="10" height="8" viewBox="0 0 10 8" aria-hidden="true" style="position: absolute; left: calc(65.9% - 5px); top: 12px"><path d="M5 0l5 8H0z" fill="#1A1C1E"></path></svg>
 </div>
 <dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<div><dt style="font-size: 12px; color: #4D5762">Residuo</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{s.left}}</dd></div>
-<div><dt style="font-size: 12px; color: #4D5762">Esaurimento</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{s.exhaust}}</dd></div>
+<div><dt style="font-size: 12px; color: #4D5762">Rispetto alla stima</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{s.left}}</dd></div>
+<div><dt style="font-size: 12px; color: #4D5762">Superamento previsto</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{s.exhaust}}</dd></div>
 <div><dt style="font-size: 12px; color: #4D5762">Ritmo</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{s.pacing}}</dd></div>
 </dl>
+<sc-if value="{{f.money}}" hint-placeholder-val="{{ true }}"><dl data-testid="consumo-maturato" style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 12px; border-radius: 6px; background: #F7FAFF">
+<div><dt style="font-size: 12px; color: #4D5762">Importo a consumo maturato</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600; white-space: nowrap">{{s.maturato}}</dd></div>
+<div><dt style="font-size: 12px; color: #4D5762">Scaglione raggiunto</dt><dd style="margin: 2px 0 0; font-size: 13px; font-weight: 600">{{s.scaglione}}</dd></div>
+</dl></sc-if>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid #EAEFF5; padding-top: 12px; min-height: 44px">
 <span style="font-size: 12px; font-weight: 500; color: {{s.noteColor}}">{{s.note}}</span>
 <a href="cliente-M2-dettaglio.html" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 10px 0">Dettaglio →</a>
@@ -187,7 +191,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </div>
 </div>
-<div role="img" aria-label="Consumi mensili da marzo a ottobre 2026: picco a settembre con 11.021 transazioni, calo stagionale ad agosto" style="display: flex; gap: 12px">
+<div role="img" aria-label="Consumi mensili da marzo a ottobre 2026: picco a settembre con 10.680 transazioni, calo stagionale ad agosto" style="display: flex; gap: 12px">
 <div style="display: flex; flex-direction: column; justify-content: space-between; height: 240px; padding-top: 20px; font-size: 11px; color: #4D5762; text-align: right; width: 40px">
 <span>12.000</span><span>8.000</span><span>4.000</span><span>0</span>
 </div>
@@ -425,40 +429,50 @@ class Component extends DCLogic {
       out: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M15 9l-6 6 M9 9l6 6'
     };
     var ST = {
-      ok: { state: 'Regolare', fg: '#1A6B4A', bg: '#E3F3EA', bar: '#2E8B62', icon: ICON.ok },
-      warn: { state: 'Attenzione', fg: '#855800', bg: '#FDF1D6', bar: '#E0A100', icon: ICON.warn },
-      crit: { state: 'Critico', fg: '#B03A0B', bg: '#FDE7DC', bar: '#E8692A', icon: ICON.crit },
-      out: { state: 'Esaurito', fg: '#A3201A', bg: '#FBE3E1', bar: '#C7322A', icon: ICON.out }
+      ok: { state: DTP.STATI.ok, fg: '#1A6B4A', bg: '#E3F3EA', bar: '#2E8B62', icon: ICON.ok },
+      warn: { state: DTP.STATI.warn, fg: '#855800', bg: '#FDF1D6', bar: '#E0A100', icon: ICON.warn },
+      crit: { state: DTP.STATI.crit, fg: '#B03A0B', bg: '#FDE7DC', bar: '#E8692A', icon: ICON.crit },
+      out: { state: DTP.STATI.out, fg: '#A3201A', bg: '#FBE3E1', bar: '#C7322A', icon: ICON.out }
     };
-    /* Consumi del cliente di esempio sui cinque servizi (dtp-catalogo.js, DTP.esempio): un servizio esaurito, uno critico,
-       uno in attenzione, gli altri regolari. Quantità e prezzi sono valori d'esempio. */
-    var raw = [
-      ['Firma elettronica avanzata (FEA)', '21.120', '20.000', 105.6, '0 (+1.120)', '17 ott 2026', '1,60', 'out', money ? 'Overage attivo: 0,30 € per firma' : 'Overage attivo: 1.120 firme oltre soglia', '#A3201A'],
-      ['Document Composition', '9.220', '10.000', 92.2, '780', '13 nov 2026', '1,40', 'crit', 'Si esaurirà 107 giorni prima del rinnovo', '#B03A0B'],
-      ['Business Communication', '39.700', '50.000', 79.4, '10.300', '17 dic 2026', '1,20', 'warn', 'Si esaurirà prima del rinnovo', '#B03A0B'],
-      ['Conservazione', '11.400', '25.000', 45.6, '13.600', 'oltre rinnovo', '0,69', 'ok', 'Copertura fino a giu 2027', '#1A6B4A'],
-      ['Invio SdI', '2.380', '6.000', 39.7, '3.620', 'oltre rinnovo', '0,60', 'ok', 'Copertura fino a ago 2027', '#1A6B4A']
-    ];
-    var services = raw.map(function (r) {
-      var s = ST[r[7]];
-      return { name: r[0], used: r[1], incl: r[2], pct: r[3].toFixed(1).replace('.', ',') + '%', barW: Math.min(r[3], 100) + '%', left: r[4], exhaust: r[5], pacing: r[6], state: s.state, fg: s.fg, bg: s.bg, bar: s.bar, icon: s.icon, note: r[8], noteColor: r[9] };
+    /* Consumi del cliente di esempio (dtp-catalogo.js, DTP.esempio) rispetto alle quantità stimate: una capability oltre la
+       stima, una critica, una in attenzione, una regolare. Il superamento della stima non ha effetti economici: si paga il
+       consumo effettivo ai prezzi degli scaglioni. Quantità e prezzi sono valori d'esempio. */
+    var E = DTP.esempio, ORDER = { out: 0, crit: 1, warn: 2, ok: 3 };
+    var caps = E.capability().sort(function (a, b) { return ORDER[a.stato] - ORDER[b.stato]; });
+    var pctTxt = function (n) { return n.toFixed(1).replace('.', ',') + '%'; };
+    var noteOf = function (c) {
+      if (c.stato === 'out') return money ? 'Oltre la stima: consumo a scaglioni, nessun addebito aggiuntivo' : 'Oltre la stima di ' + DTP.num(c.oltre) + ' unità: il servizio non è limitato';
+      if (c.anticipato) return 'Supererà la stima prima del rinnovo';
+      return 'Entro la stima fino al rinnovo';
+    };
+    var services = caps.map(function (c) {
+      var s = ST[c.stato];
+      return { id: c.id, name: c.name, used: DTP.num(c.usato), incl: DTP.num(c.stima), pct: pctTxt(c.pct), barW: Math.min(c.pct, 100) + '%',
+        left: c.oltre ? '+' + DTP.num(c.oltre) + ' oltre' : DTP.num(c.residuo) + ' residue', exhaust: c.stato === 'out' ? 'superata il ' + c.superamento : c.superamento || 'oltre il rinnovo',
+        pacing: c.ritmo.toFixed(2).replace('.', ','), state: s.state, fg: s.fg, bg: s.bg, bar: s.bar, icon: s.icon, anticipato: c.anticipato,
+        maturato: DTP.eur(c.maturato), scaglione: c.scaglioneLabel, note: noteOf(c), noteColor: c.stato === 'ok' ? '#1A6B4A' : c.stato === 'out' ? '#A3201A' : '#B03A0B' };
     });
+    var nOut = caps.filter(function (c) { return c.stato === 'out'; }).length, nCrit = caps.filter(function (c) { return c.stato === 'crit'; }).length;
+    var nWarn = caps.filter(function (c) { return c.stato === 'warn'; }).length, nAnt = caps.filter(function (c) { return c.anticipato; }).length;
+    var inSoglia = (nOut + nCrit + nWarn) + ' di ' + caps.length, inSogliaSub = nOut + ' oltre la stima · ' + nCrit + ' critico · ' + nWarn + ' in attenzione';
+    var first = caps.filter(function (c) { return c.anticipato; })[0];
+    var fea = E.consumo('firma');
     var kpis = money ? [
-      { label: 'Capability in soglia', value: '3 di 5', sub: '1 esaurito · 1 critico · 1 in attenzione', color: '#1A1C1E' },
-      { label: 'Primo esaurimento previsto', value: '13 nov 2026', sub: 'Document Composition · tra 17 giorni', color: '#B03A0B' },
-      { label: 'Overage maturato', value: DTP.eur(DTP.esempio.overageOra()), sub: '1.120 firme di Firma elettronica avanzata (FEA) oltre la quantità inclusa', color: '#1A1C1E' },
-      { label: 'Overage previsto a fine periodo', value: DTP.eur(DTP.esempio.overageTotale()), sub: 'al ritmo degli ultimi 30 giorni · 3 capability oltre soglia', color: '#1A1C1E' }
+      { label: 'Capability in soglia', value: inSoglia, sub: inSogliaSub, color: '#1A1C1E' },
+      { label: 'Primo superamento previsto', value: first.superamento, sub: first.name + ' · prima del rinnovo', color: '#B03A0B' },
+      { label: 'Spesa a consumo maturata', value: DTP.eur(E.consumoMaturato()), sub: 'consumo effettivo ad oggi, ai prezzi degli scaglioni', color: '#1A1C1E' },
+      { label: 'Spesa a consumo prevista a fine periodo', value: DTP.eur(E.consumoPrevisto()), sub: 'al ritmo degli ultimi 30 giorni · ' + nAnt + ' capability supereranno la stima', color: '#1A1C1E' }
     ] : [
-      { label: 'Capability in soglia', value: '3 di 5', sub: '1 esaurito · 1 critico · 1 in attenzione', color: '#1A1C1E' },
-      { label: 'Primo esaurimento previsto', value: '13 nov 2026', sub: 'Document Composition · tra 17 giorni', color: '#B03A0B' },
-      { label: 'Capability oltre la quantità inclusa', value: '1', sub: '1.120 firme di Firma elettronica avanzata (FEA) conteggiate a consumo', color: '#1A1C1E' },
-      { label: 'Capability oltre soglia a fine periodo', value: '3 di 5', sub: 'al ritmo degli ultimi 30 giorni', color: '#1A1C1E' }
+      { label: 'Capability in soglia', value: inSoglia, sub: inSogliaSub, color: '#1A1C1E' },
+      { label: 'Primo superamento previsto', value: first.superamento, sub: first.name + ' · prima del rinnovo', color: '#B03A0B' },
+      { label: 'Capability oltre la stima', value: String(nOut), sub: DTP.num(fea.oltre) + ' firme di ' + fea.name + ' oltre la stima, senza limiti al servizio', color: '#1A1C1E' },
+      { label: 'Capability che supereranno la stima', value: nAnt + ' di ' + caps.length, sub: 'prima del rinnovo, al ritmo degli ultimi 30 giorni', color: '#1A1C1E' }
     ];
     var fam = [
       { name: 'Business Communication', color: '#0047BB', v: [3970, 4160, 4660, 4610, 4910, 3620, 5210, 4960] },
-      { name: 'Document Composition e Conservazione', color: '#6FA0EE', v: [2060, 2160, 2420, 2390, 2550, 1880, 2700, 2580] },
+      { name: 'Document Composition', color: '#6FA0EE', v: [1014, 1062, 1192, 1176, 1252, 930, 1326, 1268] },
       { name: 'Firma elettronica avanzata (FEA)', color: '#13877E', v: [2110, 2210, 2480, 2450, 2610, 1930, 2770, 2640] },
-      { name: 'Invio SdI', color: '#E3A43A', v: [240, 250, 280, 280, 300, 220, 320, 300] }
+      { name: 'Conservazione', color: '#E3A43A', v: [1046, 1098, 1228, 1214, 1298, 950, 1374, 1312] }
     ];
     var labels = ['Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott*'];
     var px = function (v) { return (v / 12000 * 220).toFixed(1) + 'px'; };
@@ -469,14 +483,14 @@ class Component extends DCLogic {
     var alerts = [
       { text: 'Business Communication ha superato il 70%', date: '24 ott 2026', weight: 600, fg: ST.warn.fg, bg: ST.warn.bg, icon: ICON.warn },
       { text: 'Document Composition ha superato il 90%', date: '23 ott 2026', weight: 600, fg: ST.crit.fg, bg: ST.crit.bg, icon: ICON.crit },
-      { text: 'Firma elettronica avanzata (FEA) esaurito: overage attivo', date: '17 ott 2026', weight: 400, fg: ST.out.fg, bg: ST.out.bg, icon: ICON.out },
+      { text: 'Firma elettronica avanzata (FEA) ha superato la quantità stimata', date: '17 ott 2026', weight: 400, fg: ST.out.fg, bg: ST.out.bg, icon: ICON.out },
       { text: 'Document Composition ha superato il 70%', date: '2 ott 2026', weight: 400, fg: ST.warn.fg, bg: ST.warn.bg, icon: ICON.warn }
     ];
     /* M1-07: unica pagina in cui si modificano le soglie. Valori dal 10% al 99%, critica maggiore di attenzione,
        a partire dai valori predefiniti di piattaforma; il salvataggio resta bloccato finché le soglie non sono valide.
        I valori digitati restano in self.soglie, così sopravvivono ai nuovi render; gli errori si aggiornano sul campo. */
     var DEF = { warn: 70, crit: 90 };
-    if (!self.soglie) self.soglie = { u: { warn: String(DEF.warn), crit: String(DEF.crit) }, rows: raw.map(function () { return { warn: String(DEF.warn), crit: String(DEF.crit) }; }) };
+    if (!self.soglie) self.soglie = { u: { warn: String(DEF.warn), crit: String(DEF.crit) }, rows: caps.map(function () { return { warn: String(DEF.warn), crit: String(DEF.crit) }; }) };
     var SV = self.soglie;
     var checkPair = function (v) {
       var bad = function (x) { return !/^\d+$/.test(String(x).trim()) || +x < 10 || +x > 99; };
@@ -491,7 +505,7 @@ class Component extends DCLogic {
       var e = document.getElementById('soglia-' + key + '-e'); if (e) e.textContent = r.err;
     };
     var rowChecks = SV.rows.map(checkPair), errCount = rowChecks.filter(function (r) { return r.err; }).length;
-    var thresholds = raw.map(function (r, i) { var c = rowChecks[i]; return { i: i, name: r[0], warn: SV.rows[i].warn, crit: SV.rows[i].crit, warnBad: c.warnBad, critBad: c.critBad, err: c.err }; });
+    var thresholds = caps.map(function (r, i) { var c = rowChecks[i]; return { i: i, name: r.name, warn: SV.rows[i].warn, crit: SV.rows[i].crit, warnBad: c.warnBad, critBad: c.critBad, err: c.err }; });
     var uc = checkPair(SV.u);
     var soglie = {
       defWarn: DEF.warn, defCrit: DEF.crit, errCount: errCount === 1 ? '1 capability' : errCount + ' capability',
@@ -525,34 +539,25 @@ class Component extends DCLogic {
        rappresentante, oppure il nuovo delegato dopo l'accettazione dell'atto. */
     var DLG = window.DTPDeleghe, actives = DLG.active();
     var WHAT = DLG.ALERTS;
-    var lrWhat = 'soglie critiche, esaurimento, scadenze' + DLG.alertsToLr().map(function (x) {
+    var lrWhat = 'soglie critiche, superamento della stima, scadenze' + DLG.alertsToLr().map(function (x) {
       return '; al posto di ' + x.name + ' (delega ' + (x.kind === 'sostituzione' ? 'sostituita' : 'revocata') + (x.until ? ', fino all’accettazione di ' + x.until : '') + '): ' + WHAT[x.key];
     }).join('');
     var recipientGroups = [{ label: 'Legale rappresentante', people: [{ name: 'Paolo Ferretti', what: lrWhat }] }].concat(['amm', 'op'].map(function (k) {
       return { label: DLG.TYPES[k].group, people: actives.filter(function (d) { return d.key === k; }).map(function (d) { return { name: DLG.nameOf(d), what: WHAT[k] }; }) };
     }).filter(function (g) { return g.people.length; }));
-    /* Stessi numeri di fattura di M4: l'overage di ottobre è la fattura aperta di dtp-pagamenti.js. */
-    var IS = { paid: ['Pagata', '#E3F3EA', '#1A6B4A'], soon: ['In emissione', '#FDF1D6', '#855800'], topay: ['Da pagare', '#FDE7DC', '#B03A0B'] };
-    var PGI = window.DTPPagamenti.INVOICE;
-    var invoices = [
-      [PGI.num, '2 nov 2026', 'Overage ottobre: Firma elettronica avanzata (FEA), 1.120 firme', DTP.eur(DTP.esempio.overageOra()), PGI.dueShort, window.DTPPagamenti.isPaid(PGI.num) ? 'paid' : 'topay', true],
-      ['—', 'all’attivazione', 'Upgrade +5.000 Firma elettronica avanzata (FEA) (ORD-2026-1187)', DTP.eur(DTP.esempio.upgradeInCorsoPrezzo()), '30 gg data fattura', 'soon', false],
-      ['FT-2026-09044', '1 set 2026', 'Componente variabile · 3° trimestre (set–nov)', DTP.eur(DTP.esempio.trimestre()), '30 set 2026', 'paid', true],
-      ['FT-2026-06071', '1 giu 2026', 'Componente variabile · 2° trimestre (giu–ago)', DTP.eur(DTP.esempio.trimestre()), '30 giu 2026', 'paid', true],
-      ['FT-2026-03182', '1 mar 2026', 'Componente variabile · 1° trimestre (mar–mag)', DTP.eur(DTP.esempio.trimestre()), '31 mar 2026', 'paid', true],
-      ['FT-2026-03181', '1 mar 2026', 'Canone mensile del tenant · contratto 2026/27', DTP.eur(DTP.esempio.contratto().canone), '31 mar 2026', 'paid', true]
-    ].map(function (r) { var s = IS[r[5]]; return { num: r[0], date: r[1], desc: r[2], amount: r[3], due: r[4], state: s[0], bg: s[1], fg: s[2], hasDocs: r[6] }; });
     return { navFull: P !== 'tec', navTec: P === 'tec' || P === 'lr',
       who: WHO[P], f: f, subtabs: subtabs,
-      contractLine: money ? 'Contratto DTP-2026-0418 · valore annuo ' + DTP.eur(DTP.esempio.contratto().totale) : 'Contratto DTP-2026-0418',
+      capCount: caps.length + ' capability configurate',
+      contractLine: money ? 'Contratto DTP-2026-0418 · canone mensile ' + DTP.eur(E.offerta().canone) + ' · consumi a scaglioni' : 'Contratto DTP-2026-0418',
+      bannerTitle: nAnt + ' capability su ' + caps.length + ' supereranno la stima prima del rinnovo del ' + E.rinnovo + ' al ritmo attuale.',
       exportLabel: money ? 'Dati Excel' : 'Dati Excel (quantità)',
       kpis: kpis,
-      bannerText: money ? 'Valuta un upgrade delle quantità delle capability più usate.' : 'Puoi segnalarlo ai delegati amministrativi, che gestiscono upgrade e modifiche dell’offerta.',
+      bannerText: (money ? 'Il superamento della stima non ha effetti economici e non limita il servizio: paghi il consumo effettivo ai prezzi degli scaglioni. Se vuoi, puoi aggiornare la stima con una modifica dell’offerta, che ricalcola il canone.' : 'Il superamento della stima non ha effetti economici e non limita il servizio. Puoi segnalarlo ai delegati amministrativi, che possono aggiornare la stima con una modifica dell’offerta.'),
       signal: function () { set({ signaled: true }); },
       signalLabel: st.signaled ? 'Segnalazione inviata' : 'Segnala agli amministrativi',
       services: services, families: fam, months: months, alerts: alerts,
-      sogliaSub: money ? 'Puoi cambiare le soglie per tutte le capability o per singola capability: valgono dal giorno successivo.' : 'Le soglie le impostano i delegati amministrativi; qui puoi consultarle.',
-      thresholds: thresholds, soglie: soglie, recipientGroups: recipientGroups, invoices: invoices
+      sogliaSub: (money ? 'Le soglie si riferiscono alla quantità stimata di ogni capability. Puoi cambiarle per tutte le capability o per singola capability: valgono dal giorno successivo.' : 'Le soglie si riferiscono alla quantità stimata di ogni capability; le impostano i delegati amministrativi e qui puoi consultarle.') + ' Gli avvisi sono informativi e non generano addebiti.',
+      thresholds: thresholds, soglie: soglie, recipientGroups: recipientGroups
     };
   }
 }

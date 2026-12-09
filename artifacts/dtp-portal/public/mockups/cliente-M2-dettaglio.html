@@ -67,7 +67,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <a href="{{t.href}}" aria-current="{{t.current}}" style="padding: 12px 16px; font-size: 14px; font-weight: {{t.weight}}; text-decoration: none; color: {{t.color}}; border-bottom: 3px solid {{t.line}}; margin-bottom: -1px">{{t.label}}</a>
 </sc-for>
 </nav>
-<p style="margin: 0; font-size: 13px; color: #4D5762">5 capability configurate · periodo 01 mar 2026 → 28 feb 2027 · scadenza tra 124 giorni · aggiornato 27 ott 2026, 06:00</p>
+<p style="margin: 0; font-size: 13px; color: #4D5762">4 capability configurate · periodo 01 mar 2026 → 28 feb 2027 · scadenza tra 124 giorni · aggiornato 27 ott 2026, 06:00</p>
 
 <div role="group" aria-label="Seleziona la capability" style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="9">
@@ -78,19 +78,20 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
 <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Document Composition</h1>
 <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #B03A0B; background: #FDE7DC"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Critico</span>
+<span data-testid="stato-anticipato" style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #855800; background: #FDF1D6">Superamento anticipato</span>
 <span style="font-size: 13px; color: #4D5762">{{unitLine}}</span>
 </div>
 
 <section aria-label="Indicatori della capability" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
 <div class="dtp-card" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 13px; color: #4D5762; font-weight: 500">Consumato</span>
-<span style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em">9.220 <span style="font-size: 15px; color: #4D5762; font-weight: 500">di 10.000</span></span>
-<span style="font-size: 13px; color: #4D5762">92,2% della quantità inclusa</span>
+<span style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em">9.220 <span style="font-size: 15px; color: #4D5762; font-weight: 500">di 10.000 stimate</span></span>
+<span style="font-size: 13px; color: #4D5762">92,2% della quantità stimata</span>
 </div>
 <div class="dtp-card" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 13px; color: #4D5762; font-weight: 500">Residuo</span>
+<span style="font-size: 13px; color: #4D5762; font-weight: 500">Margine sulla stima</span>
 <span style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em">780</span>
-<span style="font-size: 13px; color: #4D5762">17 giorni di copertura</span>
+<span style="font-size: 13px; color: #4D5762">17 giorni al superamento della stima</span>
 </div>
 <div class="dtp-card" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 13px; color: #4D5762; font-weight: 500">Burn rate</span>
@@ -98,12 +99,12 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span style="font-size: 13px; color: #4D5762">media ultimi 30 giorni</span>
 </div>
 <div class="dtp-card" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 13px; color: #4D5762; font-weight: 500">Esaurimento stimato</span>
+<span style="font-size: 13px; color: #4D5762; font-weight: 500">Superamento previsto</span>
 <span style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; color: #B03A0B">13 nov 2026</span>
 <span style="font-size: 13px; color: #4D5762">107 giorni prima del rinnovo</span>
 </div>
 <div class="dtp-card" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 13px; color: #4D5762; font-weight: 500">Overage previsto</span>
+<span style="font-size: 13px; color: #4D5762; font-weight: 500">{{ovLabel}}</span>
 <span style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em">{{ovVal}}</span>
 <span style="font-size: 13px; color: #4D5762">{{ovSub}}</span>
 </div>
@@ -113,17 +114,17 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-cumulato" style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
 <div>
-<h2 id="titolo-cumulato" style="margin: 0; font-size: 18px; font-weight: 600">Al ritmo attuale la quantità inclusa finisce il 13 novembre</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Consumo cumulato dall'inizio del periodo contrattuale, confrontato con il ritmo atteso e la quantità inclusa</p>
+<h2 id="titolo-cumulato" style="margin: 0; font-size: 18px; font-weight: 600">Al ritmo attuale la quantità stimata sarà superata il 13 novembre</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Consumo cumulato dall'inizio del periodo contrattuale, confrontato con il ritmo atteso e la quantità stimata. Il superamento non ha effetti economici e non limita il servizio.</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; align-items: center">
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 3px; background: #0047BB"></span>Consumo reale</span>
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; border-top: 3px dashed #E8692A"></span>Proiezione</span>
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; border-top: 2px dashed #8792A6"></span>Ritmo atteso</span>
-<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #0B2A5B"></span>Quantità inclusa</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #0B2A5B"></span>Quantità stimata</span>
 </div>
 </div>
-<svg viewBox="0 0 900 340" width="100%" role="img" aria-label="Consumo cumulato di Document Composition: 9.220 al 27 ottobre, esaurimento stimato il 13 novembre, 15.010 previsti a fine periodo contro 10.000 inclusi" style="display: block; font-family: inherit">
+<svg viewBox="0 0 900 340" width="100%" role="img" aria-label="Consumo cumulato di Document Composition: 9.220 al 27 ottobre, superamento della stima previsto il 13 novembre, 15.010 previsti a fine periodo contro 10.000 stimati" style="display: block; font-family: inherit">
 <line x1="56" x2="880" y1="{{c.y8}}" y2="{{c.y8}}" stroke="#EAEFF5"></line>
 <line x1="56" x2="880" y1="{{c.y6}}" y2="{{c.y6}}" stroke="#EAEFF5"></line>
 <line x1="56" x2="880" y1="{{c.y4}}" y2="{{c.y4}}" stroke="#EAEFF5"></line>
@@ -139,7 +140,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <text x="60" y="{{c.y70l}}" font-size="11" fill="#855800">70% · 7.000</text>
 <text x="60" y="{{c.y90l}}" font-size="11" fill="#B03A0B">90% · 9.000</text>
 <line x1="56" x2="880" y1="{{c.yInc}}" y2="{{c.yInc}}" stroke="#1A1C1E" stroke-width="1.5"></line>
-<text x="60" y="{{c.yIncl}}" font-size="11" font-weight="600" fill="#1A1C1E">Quantità inclusa · 10.000</text>
+<text x="60" y="{{c.yIncl}}" font-size="11" font-weight="600" fill="#1A1C1E">Quantità stimata · 10.000</text>
 <path d="{{c.pace}}" fill="none" stroke="#8792A6" stroke-width="2" stroke-dasharray="6 5"></path>
 <path d="{{c.proj}}" fill="none" stroke="#E8692A" stroke-width="2.5" stroke-dasharray="7 5"></path>
 <path d="{{c.actual}}" fill="none" stroke="#0047BB" stroke-width="3" stroke-linejoin="round"></path>
@@ -147,8 +148,8 @@ a{color:#0047BB}a:hover{color:#003A99}
 <circle cx="{{c.todayX}}" cy="{{c.todayY}}" r="5" fill="#0047BB" stroke="#FFFFFF" stroke-width="2"></circle>
 <text x="{{c.todayLx}}" y="{{c.todayLy}}" font-size="12" font-weight="600" fill="#1A1C1E">Oggi 27 ott · 9.220</text>
 <circle cx="{{c.exX}}" cy="{{c.yInc}}" r="6" fill="#FFFFFF" stroke="#B03A0B" stroke-width="2.5"></circle>
-<text x="{{c.exLx}}" y="{{c.exLy}}" font-size="12" font-weight="600" fill="#B03A0B">Esaurimento 13 nov</text>
-<text x="868" y="{{c.endLy}}" text-anchor="end" font-size="12" font-weight="600" fill="#B03A0B">15.010 a fine periodo · +5.010 in overage</text>
+<text x="{{c.exLx}}" y="{{c.exLy}}" font-size="12" font-weight="600" fill="#B03A0B">Superamento 13 nov</text>
+<text x="868" y="{{c.endLy}}" text-anchor="end" font-size="12" font-weight="600" fill="#B03A0B">15.010 a fine periodo · +5.010 oltre la stima</text>
 <line x1="56" x2="880" y1="300" y2="300" stroke="#B8C2CF"></line>
 <text x="60" y="320" font-size="11" fill="#4D5762">Mar</text>
 <text x="130" y="320" font-size="11" fill="#4D5762">Apr</text>
@@ -183,26 +184,29 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="height: 10px; border-radius: 5px; background: #E4EAF2"><div style="width: 65.9%; height: 10px; border-radius: 5px; background: #0B2A5B"></div></div>
 </div>
 </div>
-<p style="margin: 0; font-size: 12px; color: #4D5762; line-height: 1.5">Ritmo = % consumata / % di periodo trascorso. Sopra 1,2 la quantità configurata finisce prima del rinnovo; sotto 0,6 è sovradimensionata.</p>
+<p style="margin: 0; font-size: 12px; color: #4D5762; line-height: 1.5">Ritmo = % consumata / % di periodo trascorso. Sopra 1,2 la quantità stimata sarà superata prima del rinnovo; sotto 0,6 la stima è sovradimensionata. Si paga sempre il consumo effettivo.</p>
 </section>
 
 <sc-if value="{{money}}" hint-placeholder-val="{{ true }}">
-<section class="dtp-card" aria-labelledby="titolo-simula" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<h2 id="titolo-simula" style="margin: 0; font-size: 16px; font-weight: 600">Simula la copertura</h2>
-<p style="margin: 0; font-size: 13px; color: #4D5762; line-height: 1.5">Confronto tra l'aumento della quantità configurata e l'overage previsto al ritmo attuale.</p>
+<section class="dtp-card" aria-labelledby="titolo-simula" data-testid="simulatore-spesa" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="titolo-simula" style="margin: 0; font-size: 16px; font-weight: 600">Simula la spesa</h2>
+<p style="margin: 0; font-size: 13px; color: #4D5762; line-height: 1.5">Importo a consumo a fine periodo per le unità che prevedi di consumare, ai prezzi degli scaglioni (valori d'esempio). La previsione al ritmo attuale è di 15.010 documenti.</p>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Unità previste a fine periodo
+<input type="number" id="sim-unita" min="0" step="10" defaultValue="{{sim.value}}" onInput="{{sim.input}}" style="min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px; color: #1A1C1E"></label>
 <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; border-radius: 6px; background: #F3F7FC">
-<div><dt style="font-size: 12px; color: #4D5762">Upgrade proposto</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600">+6.000 · da 10.000 a 16.000</dd></div>
-<div><dt style="font-size: 12px; color: #4D5762">Prezzo dell'upgrade</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{upPrice}}</dd></div>
-<div><dt style="font-size: 12px; color: #4D5762">Overage previsto senza upgrade</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{fpOv}} · 2.505 unità</dd></div>
-<div><dt style="font-size: 12px; color: #4D5762">Copertura con l'upgrade</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600; color: #1A6B4A">fino al rinnovo · residuo ≈ 495</dd></div>
+<div><dt style="font-size: 12px; color: #4D5762">Spesa a consumo a fine periodo</dt><dd id="sim-spesa" style="margin: 2px 0 0; font-size: 14px; font-weight: 600; white-space: nowrap">{{sim.spesa}}</dd></div>
+<div><dt style="font-size: 12px; color: #4D5762">Scaglione raggiunto</dt><dd id="sim-scaglione" style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{sim.scaglione}}</dd></div>
+<div><dt style="font-size: 12px; color: #4D5762">Rispetto alla stima di 10.000</dt><dd id="sim-stima" style="margin: 2px 0 0; font-size: 14px; font-weight: 600">{{sim.stima}}</dd></div>
+<div><dt style="font-size: 12px; color: #4D5762">Canone con la stima a 16.000</dt><dd style="margin: 2px 0 0; font-size: 14px; font-weight: 600; white-space: nowrap">{{sim.canone}}</dd></div>
 </dl>
-<a class="dtp-btn dtp-btn-p" href="cliente-H-catalogo.html" style="min-height: 44px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Vai al catalogo</a>
+<p style="margin: 0; font-size: 12px; color: #4D5762; line-height: 1.5">Il superamento della stima non ha effetti economici: aggiornarla è facoltativo e ricalcola il canone con una modifica dell'offerta.</p>
+<a class="dtp-btn dtp-btn-p" href="cliente-H-catalogo.html#modifica" style="min-height: 44px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Aggiorna la stima</a>
 </section>
 </sc-if>
 <sc-if value="{{noMoney}}" hint-placeholder-val="{{ false }}">
 <section class="dtp-card" aria-labelledby="titolo-segnala" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<h2 id="titolo-segnala" style="margin: 0; font-size: 16px; font-weight: 600">Serve più copertura?</h2>
-<p style="margin: 0; font-size: 14px; line-height: 1.5">Al ritmo attuale serviranno circa <strong style="font-weight: 600">5.010 documenti</strong> in più prima del rinnovo. Gli upgrade li gestiscono i delegati amministrativi.</p>
+<h2 id="titolo-segnala" style="margin: 0; font-size: 16px; font-weight: 600">Superamento della stima previsto</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">Al ritmo attuale si consumeranno circa <strong style="font-weight: 600">5.010 documenti</strong> oltre la stima prima del rinnovo: il servizio non è limitato. Se serve, i delegati amministrativi possono aggiornare la stima.</p>
 <button class="dtp-btn dtp-btn-p" type="button" onClick="{{signal}}" style="min-height: 44px; border-radius: 999px; border: 0; background: #0047BB; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{signalLabel}}</button>
 </section>
 </sc-if>
@@ -269,7 +273,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span role="columnheader" style="padding: 10px 12px">Media giornaliera</span>
 <span role="columnheader" style="padding: 10px 12px">Var. ritmo vs mese prec.</span>
 <span role="columnheader" style="padding: 10px 12px">Cumulato</span>
-<span role="columnheader" style="padding: 10px 12px">% quantità inclusa</span>
+<span role="columnheader" style="padding: 10px 12px">% quantità stimata</span>
 </div>
 <sc-for list="{{monthly}}" as="r" hint-placeholder-count="8">
 <div role="row" style="display: grid; grid-template-columns: 1.6fr repeat(5, minmax(0, 1fr)); text-align: right; border-bottom: 1px solid #EAEFF5">
@@ -419,7 +423,7 @@ class Component extends DCLogic {
     var dots = { out: '#C7322A', crit: '#E8692A', warn: '#E0A100', ok: '#2E8B62' };
     var tabs = [
       ['Firma elettronica avanzata (FEA)', 'out'], ['Document Composition', 'crit'], ['Business Communication', 'warn'],
-      ['Conservazione', 'ok'], ['Invio SdI', 'ok']
+      ['Conservazione', 'ok']
     ].map(function (t) {
       var on = t[0] === 'Document Composition';
       return { name: t[0], dot: dots[t[1]], pressed: on ? 'true' : 'false', bg: on ? '#0047BB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1A1C1E', border: on ? '#0047BB' : '#B8C2CF' };
@@ -449,14 +453,27 @@ class Component extends DCLogic {
       prev = avg;
       return row;
     }).reverse();
-    var fpOvEur = DTP.esempio.overage().filter(function (o) { return o.id === 'doc'; })[0].fineEur;
-    return { navFull: P !== 'tec', navTec: P === 'tec' || P === 'lr',
-      upPrice: DTP.eur(DTP.esempio.prezzoUpgrade('doc', 6000)), fpOv: DTP.eur(fpOvEur),
+    /* Document Composition del cliente di esempio: consumi rispetto alla stima e spesa a consumo per scaglioni. */
+    var D = DTP, E = D.esempio, doc = E.consumo('doc'), up = Object.assign({}, E.config, { doc: 16000 });
+    var simCalc = function (v) {
+      var n = Math.max(0, Math.round(Number(v) || 0));
+      return { spesa: D.eur(D.consumo('doc', n)), scaglione: n ? D.scaglioneLabel('doc', n) : '—', stima: n > doc.stima ? '+' + D.num(n - doc.stima) + ' oltre la stima' : D.num(doc.stima - n) + ' entro la stima' };
+    };
+    if (self.simValue == null) self.simValue = String(doc.previsto);
+    var sim = Object.assign(simCalc(self.simValue), {
+      value: self.simValue, canone: D.eur(D.contrib('doc', 16000).canone) + ' (oggi ' + D.eur(D.contrib('doc', doc.stima).canone) + ')',
+      input: function (ev) {
+        self.simValue = ev.target.value; var r = simCalc(self.simValue);
+        ['spesa', 'scaglione', 'stima'].forEach(function (k) { var el = document.getElementById('sim-' + k); if (el) el.textContent = r[k]; });
+      }
+    });
+    return { navFull: P !== 'tec', navTec: P === 'tec' || P === 'lr', sim: sim,
       c: c, tabs: tabs, daily: daily, monthly: monthly, who: WHO[P], subtabs: subtabs,
       money: money, noMoney: !money,
-      unitLine: money ? 'Unità: documento generato · overage 0,20 € / unità (valore d’esempio)' : 'Unità: documento generato',
-      ovVal: money ? DTP.eur(fpOvEur) : '5.010 unità',
-      ovSub: money ? '5.010 unità oltre soglia a fine periodo' : 'oltre la quantità inclusa a fine periodo',
+      unitLine: money ? 'Unità: documento generato · a consumo per scaglioni (valori d’esempio): ' + D.byId('doc').tiers.map(function (t) { return D.eur(t.price); }).join(', ') : 'Unità: documento generato',
+      ovLabel: money ? 'Spesa a consumo prevista' : 'Unità previste a fine periodo',
+      ovVal: money ? D.eur(doc.previstoEur) : D.num(doc.previsto),
+      ovSub: money ? 'a fine periodo · ' + D.scaglioneLabel('doc', doc.previsto) : '+' + D.num(doc.previsto - doc.stima) + ' oltre la stima, senza limiti al servizio',
       signal: function () { self.setState({ signaled: true }); },
       signalLabel: st.signaled ? 'Segnalazione inviata' : 'Segnala agli amministrativi'
     };

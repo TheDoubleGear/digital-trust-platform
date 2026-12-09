@@ -83,7 +83,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div class="dtp-hero" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Fatture</h1>
-<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">Contratto DTP-2026-0418 · fee di attivazione, canone mensile del tenant, componente variabile a trimestri anticipati e overage a fine mese</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4D5762">Contratto DTP-2026-0418 · fee di attivazione, canone mensile del tenant e consumi del mese ai prezzi degli scaglioni (periodicità dei consumi [DA DEFINIRE], nel prototipo mensile)</p>
 </div>
 <button class="dtp-btn dtp-btn-o" type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #1A1C1E; cursor: pointer">Scarica tutte (ZIP)</button>
 </div>
@@ -113,7 +113,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <select style="min-height: 44px; min-width: 210px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Periodo contrattuale</option><option>Anno 2026</option><option>Ultimo trimestre</option></select>
 </label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Tipo
-<select style="min-height: 44px; min-width: 170px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutti</option><option>Fee di attivazione</option><option>Canone mensile del tenant</option><option>Componente variabile</option><option>Overage</option></select>
+<select style="min-height: 44px; min-width: 170px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutti</option><option>Fee di attivazione</option><option>Canone mensile</option><option>Consumi</option></select>
 </label>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Stato
 <select style="min-height: 44px; min-width: 170px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutti</option><option>Pagata</option><option>Da pagare</option><option>Scaduta</option><option>In emissione</option></select>
@@ -169,7 +169,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-pagamento" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h2 id="titolo-pagamento" style="margin: 0; font-size: 18px; font-weight: 600">Pagamenti e solleciti</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Nessun addebito automatico: ogni fattura si paga con «Paga ora» o con bonifico, anche per il primo contratto, i rinnovi e gli upgrade. L'approvazione della fattura è una presa visione e non blocca il pagamento.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Nessun addebito automatico: ogni fattura si paga con «Paga ora» o con bonifico, anche per il primo contratto, i rinnovi e le modifiche dell'offerta. L'approvazione della fattura è una presa visione e non blocca il pagamento.</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
 <div style="border: 1px solid #D9E1EC; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
@@ -190,41 +190,44 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 </section>
 
-<section class="dtp-card" aria-labelledby="titolo-overage" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<section class="dtp-card" aria-labelledby="titolo-consumi" data-testid="dettaglio-consumi" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
-<h2 id="titolo-overage" style="margin: 0; font-size: 18px; font-weight: 600">Overage: {{ovNow}} maturati finora, {{ovEnd}} previsti a fine periodo</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Unità oltre la quantità inclusa per capability · previsione al ritmo degli ultimi 30 giorni, senza upgrade</p>
+<h2 id="titolo-consumi" style="margin: 0; font-size: 18px; font-weight: 600">Dettaglio dei consumi: {{csNow}} maturati finora, {{csEnd}} previsti a fine periodo</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Unità consumate per capability e scaglione, ai prezzi degli scaglioni (valori d'esempio) · previsione al ritmo degli ultimi 30 giorni. Il superamento della quantità stimata non ha effetti economici.</p>
 </div>
-<a class="dtp-btn dtp-btn-p" href="cliente-H-catalogo.html" style="min-height: 44px; padding: 0 20px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Riduci l'overage con un upgrade</a>
+<a class="dtp-btn dtp-btn-o" href="cliente-H-catalogo.html#modifica" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #B8C2CF; background: #FFFFFF; color: #1A1C1E; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Aggiorna la stima (facoltativo)</a>
 </div>
 <div style="overflow-x: auto">
-<div role="table" aria-label="Dettaglio overage per capability" style="min-width: 900px; font-size: 13px">
-<div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1fr 1fr 1.1fr 1.1fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC; text-align: right">
+<div role="table" aria-label="Dettaglio dei consumi per capability e scaglione" style="min-width: 980px; font-size: 13px">
+<div role="row" style="display: grid; grid-template-columns: 2.2fr 1.3fr 1fr 1fr 1.1fr 1.1fr 1.1fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC; text-align: right">
 <span role="columnheader" style="padding: 10px; text-align: left">Capability</span>
-<span role="columnheader" style="padding: 10px">Prezzo overage</span>
-<span role="columnheader" style="padding: 10px">Unità oltre soglia oggi</span>
-<span role="columnheader" style="padding: 10px">Maturato</span>
+<span role="columnheader" style="padding: 10px; text-align: left">Scaglione</span>
+<span role="columnheader" style="padding: 10px">Prezzo unitario</span>
+<span role="columnheader" style="padding: 10px">Unità ad oggi</span>
+<span role="columnheader" style="padding: 10px">Importo maturato</span>
 <span role="columnheader" style="padding: 10px">Unità previste a fine periodo</span>
-<span role="columnheader" style="padding: 10px">Overage previsto</span>
+<span role="columnheader" style="padding: 10px">Importo previsto</span>
 </div>
-<sc-for list="{{overage}}" as="o" hint-placeholder-count="9">
-<div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1fr 1fr 1.1fr 1.1fr; border-bottom: 1px solid #EAEFF5; text-align: right">
+<sc-for list="{{consumi}}" as="o" hint-placeholder-count="6">
+<div role="row" data-capability="{{o.id}}" style="display: grid; grid-template-columns: 2.2fr 1.3fr 1fr 1fr 1.1fr 1.1fr 1.1fr; border-bottom: 1px solid #EAEFF5; text-align: right">
 <span role="rowheader" style="padding: 10px; text-align: left; font-weight: 500">{{o.name}}</span>
-<span role="cell" style="padding: 10px; color: #4D5762">{{o.price}}</span>
+<span role="cell" style="padding: 10px; text-align: left; color: #4D5762">{{o.tier}}</span>
+<span role="cell" style="padding: 10px; color: #4D5762; white-space: nowrap">{{o.price}}</span>
 <span role="cell" style="padding: 10px">{{o.now}}</span>
-<span role="cell" style="padding: 10px; font-weight: 600">{{o.nowEur}}</span>
+<span role="cell" style="padding: 10px; font-weight: 600; white-space: nowrap">{{o.nowEur}}</span>
 <span role="cell" style="padding: 10px">{{o.fc}}</span>
-<span role="cell" style="padding: 10px; font-weight: 600; color: {{o.fcColor}}">{{o.fcEur}}</span>
+<span role="cell" style="padding: 10px; font-weight: 600; white-space: nowrap">{{o.fcEur}}</span>
 </div>
 </sc-for>
-<div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1fr 1fr 1.1fr 1.1fr; text-align: right; font-weight: 700">
+<div role="row" style="display: grid; grid-template-columns: 2.2fr 1.3fr 1fr 1fr 1.1fr 1.1fr 1.1fr; text-align: right; font-weight: 700">
 <span role="rowheader" style="padding: 12px 10px; text-align: left">Totale</span>
 <span role="cell" style="padding: 12px 10px"></span>
 <span role="cell" style="padding: 12px 10px"></span>
-<span role="cell" style="padding: 12px 10px">{{ovNow}}</span>
 <span role="cell" style="padding: 12px 10px"></span>
-<span role="cell" style="padding: 12px 10px; color: #B03A0B">{{ovEnd}}</span>
+<span role="cell" style="padding: 12px 10px; white-space: nowrap">{{csNow}}</span>
+<span role="cell" style="padding: 12px 10px"></span>
+<span role="cell" style="padding: 12px 10px; white-space: nowrap">{{csEnd}}</span>
 </div>
 </div>
 </div>
@@ -348,21 +351,21 @@ class Component extends DCLogic {
       return { label: t[0], href: t[1], current: on ? 'page' : 'false', weight: on ? 600 : 500, color: on ? '#0047BB' : '#4D5762', line: on ? '#0047BB' : 'transparent' };
     });
     /* Importi del cliente di esempio calcolati da DTP.esempio (dtp-catalogo.js). */
-    var D = window.DTP, E = D.esempio, ctr = E.contratto(), trim = E.trimestre(), ovNow = E.overageOra();
+    var D = window.DTP, E = D.esempio, off = E.offerta(), cur = E.fatturaMese(), prev = E.fatturaMese(0), upd = E.stimaInCorsoCanone();
+    var due = cur.totale, mesiCanone = 8;
     var tiles = [
-      { label: 'Fatturato nel periodo', value: D.eur(ctr.canone + 3 * trim + ovNow), sub: '1 fattura di canone, 3 di componente variabile e 1 di overage', color: '#1A1C1E' },
-      { label: 'Da pagare', value: paid ? D.eur(0) : D.eur(ovNow), sub: paid ? 'pagamento ricevuto, in riconciliazione' : 'overage di ottobre · ' + (PG.invoiceState(payState) ? PG.invoiceState(payState).label.toLowerCase() : 'scadenza 30 nov 2026'), color: paid ? '#1A6B4A' : '#B03A0B' },
-      { label: 'In emissione', value: D.eur(E.upgradeInCorsoPrezzo()), sub: 'upgrade +5.000 Firma elettronica avanzata (FEA)', color: '#855800' },
-      { label: 'Prossima fattura di componente variabile', value: '1 dic 2026', sub: D.eur(trim) + ' · 4° trimestre (dic–feb)', color: '#1A1C1E' }
+      { label: 'Fatturato nel periodo', value: D.eur(off.fee + mesiCanone * off.canone + E.consumoMaturato()), sub: 'fee di attivazione, ' + mesiCanone + ' canoni mensili e consumi da marzo a ' + cur.breve, color: '#1A1C1E' },
+      { label: 'Da pagare', value: paid ? D.eur(0) : D.eur(due), sub: paid ? 'pagamento ricevuto, in riconciliazione' : 'canone e consumi di ' + cur.breve + ' · ' + (PG.invoiceState(payState) ? PG.invoiceState(payState).label.toLowerCase() : 'scadenza 30 nov 2026'), color: paid ? '#1A6B4A' : '#B03A0B' },
+      { label: 'Prossima fattura', value: '2 dic 2026', sub: 'canone ricalcolato ' + D.eur(upd.dopo) + ' e consumi di novembre', color: '#1A1C1E' },
+      { label: 'Spesa a consumo prevista a fine periodo', value: D.eur(E.consumoPrevisto()), sub: 'al ritmo degli ultimi 30 giorni, ai prezzi degli scaglioni', color: '#1A1C1E' }
     ];
+    var rows = function (f) { return f.righe.map(function (r) { return r.name + ' ' + D.num(r.unita) + ' (' + D.eur(r.importo) + ')'; }).join('; '); };
     var IS = { paid: ['Pagata', '#E3F3EA', '#1A6B4A'], soon: ['In emissione', '#FDF1D6', '#855800'], topay: ['Da pagare', '#FDE7DC', '#B03A0B'], approved: ['Presa visione · da pagare', '#FDF1D6', '#855800'], recon: ['Pagata · in riconciliazione', '#E5EFFF', '#0047BB'] };
     var invoices = [
-      ['FT-2026-11012', '2 nov 2026', 'Overage', 'Overage ottobre: Firma elettronica avanzata (FEA), 1.120 firme × 0,30 €', D.eur(ovNow), '30 nov 2026', paid ? 'recon' : (approved ? 'approved' : 'topay'), true],
-      ['—', 'all’attivazione', 'Componente variabile', 'Upgrade +5.000 Firma elettronica avanzata (FEA) (ORD-2026-1187)', D.eur(E.upgradeInCorsoPrezzo()), '30 gg data fattura', 'soon', false],
-      ['FT-2026-09044', '1 set 2026', 'Componente variabile', 'Componente variabile · 3° trimestre (set–nov)', D.eur(trim), '30 set 2026', 'paid', true],
-      ['FT-2026-06071', '1 giu 2026', 'Componente variabile', 'Componente variabile · 2° trimestre (giu–ago)', D.eur(trim), '30 giu 2026', 'paid', true],
-      ['FT-2026-03182', '1 mar 2026', 'Componente variabile', 'Componente variabile · 1° trimestre (mar–mag)', D.eur(trim), '31 mar 2026', 'paid', true],
-      ['FT-2026-03181', '1 mar 2026', 'Canone mensile del tenant', 'Canone mensile del tenant · contratto 2026/27', D.eur(ctr.canone), '31 mar 2026', 'paid', true]
+      [cur.num, cur.data, 'Canone mensile e consumi', 'Canone di ' + cur.breve + ' ' + D.eur(cur.canone) + ' · consumi di ' + cur.breve + ' ' + D.eur(cur.consumi) + ': ' + rows(cur), D.eur(due), cur.scadenza, paid ? 'recon' : (approved ? 'approved' : 'topay'), true],
+      ['—', '2 dic 2026', 'Canone mensile e consumi', 'Novembre: canone ricalcolato ' + D.eur(upd.dopo) + ' dopo l’aggiornamento della stima di Firma elettronica avanzata (FEA) da ' + D.num(E.stimaInCorso.da) + ' a ' + D.num(E.stimaInCorso.a) + ' (' + E.stimaInCorso.ordine + '); i consumi del mese si aggiungono a fine mese', D.eur(upd.dopo), '30 gg data fattura', 'soon', false],
+      [prev.num, prev.data, 'Canone mensile e consumi', 'Canone di ' + prev.breve + ' ' + D.eur(prev.canone) + ' · consumi di ' + prev.breve + ' ' + D.eur(prev.consumi) + ': ' + rows(prev), D.eur(prev.totale), prev.scadenza, 'paid', true],
+      ['FT-2026-03181', '1 mar 2026', 'Fee di attivazione', 'Fee di attivazione del tenant · contratto 2026/27, una tantum', D.eur(off.fee), '31 mar 2026', 'paid', true]
     ].map(function (r) {
       var s = IS[r[6]], k = r[6], open = k === 'topay' || k === 'approved', over = open && PG.invoiceState(payState);
       if (over) s = [over.label + (approved ? ' · presa visione' : ''), over.bg, over.fg];
@@ -372,7 +375,7 @@ class Component extends DCLogic {
         open: open, canAck: k === 'topay', ack: function () { self.setState({ approved: true }); } };
     });
     var copy = function (v) { return function (ev) { var b = ev.currentTarget, fail = function () { b.textContent = 'Non riuscita'; }; try { navigator.clipboard.writeText(v).then(function () { b.textContent = 'Copiato'; }, fail); } catch (x) { fail(); } }; };
-    var bank = PG.iban(INV.num, D.eur(ovNow));
+    var bank = PG.iban(INV.num, D.eur(due));
     bank.num = INV.num; bank.copyIban = copy(bank.iban); bank.copyCausale = copy(bank.causale); bank.copyImporto = copy(bank.importo);
     var payStates = PG.STATES.map(function (x) { return { key: x.key, label: x.label, pressed: x.key === payState, pick: function () { PG.setState(x.key); self.setState({}); } }; });
     var REM = {
@@ -380,15 +383,21 @@ class Component extends DCLogic {
       scadenza: 'Nessun sollecito aperto. La fattura ' + INV.num + ' scade il ' + INV.dueShort + '.',
       scaduto: 'Fattura ' + INV.num + ' scaduta da ' + PG.STATES[2].days + ' giorni (valore d\'esempio). ' + PG.remindersText() + ' Senza pagamento il tenant è sospeso dal ' + PG.SUSPEND_DATE + '.'
     };
-    var n = function (x) { return x ? x.toLocaleString('it-IT') : '—'; };
-    var overage = E.overage().slice().sort(function (a, b) { return b.fineEur - a.fineEur; }).map(function (o) {
-      return { name: o.name, price: D.eur(o.unit), now: n(o.ora), nowEur: o.oraEur ? D.eur(o.oraEur) : '—', fc: n(o.fine), fcEur: o.fineEur ? D.eur(o.fineEur) : '—', fcColor: o.fineEur >= 1000 ? '#B03A0B' : '#1A1C1E' };
+    /* Dettaglio dei consumi per capability e scaglione: unità e importi ad oggi e previsti a fine periodo. */
+    var consumi = [];
+    E.capability().forEach(function (c) {
+      var now = D.perScaglione(c.id, c.usato), fc = D.perScaglione(c.id, c.previsto);
+      fc.forEach(function (t) {
+        var x = now.filter(function (y) { return y.n === t.n; })[0];
+        consumi.push({ id: c.id, name: c.name, tier: 'Scaglione ' + t.n + (t.to == null ? ' · oltre ' + D.num(t.from - 1) : t.from === 1 ? ' · fino a ' + D.num(t.to) : ' · da ' + D.num(t.from) + ' a ' + D.num(t.to)), price: D.eur(t.price) + ' per ' + c.per,
+          now: x ? D.num(x.unita) : '—', nowEur: x ? D.eur(x.importo) : '—', fc: D.num(t.unita), fcEur: D.eur(t.importo) });
+      });
     });
-    return { navTec: P === 'lr', reminder: REM[payState], payStates: payStates, notice: PG.notice(payState, { amount: D.eur(ovNow), money: !paid }), bank: bank,
+    return { navTec: P === 'lr', reminder: REM[payState], payStates: payStates, notice: PG.notice(payState, { amount: D.eur(due), money: !paid }), bank: bank,
       ibanOpen: (st.iban === undefined ? window.location.hash === '#iban' : !!st.iban) && !paid, toggleIban: function () { self.setState({ iban: !(st.iban === undefined ? window.location.hash === '#iban' : st.iban) }); },
       payHref: 'vetrina-V07-pagamento-postel.html?fattura=' + INV.num,
-      payNow: function () { PG.startPayment({ num: INV.num, totale: ovNow, titolare: WHO[P].name, ritorno: 'cliente-M4-fatture.html' }); },
-      receipts: (paid ? [{ label: 'Ricevuta FT-2026-11012 · oggi' }] : []).concat([{ label: 'Ricevuta FT-2026-09044 · 28 set 2026' }, { label: 'Ricevuta FT-2026-06071 · 27 giu 2026' }, { label: 'Ricevuta FT-2026-03182 · 29 mar 2026' }, { label: 'Ricevuta FT-2026-03181 · 29 mar 2026' }]), who: WHO[P], subtabs: subtabs, money: money, noMoney: !money, tiles: tiles, invoices: invoices, overage: overage, ovNow: D.eur(ovNow), ovEnd: D.eur(E.overageTotale()) };
+      payNow: function () { PG.startPayment({ num: INV.num, totale: due, titolare: WHO[P].name, ritorno: 'cliente-M4-fatture.html' }); },
+      receipts: (paid ? [{ label: 'Ricevuta ' + INV.num + ' · oggi' }] : []).concat([{ label: 'Ricevuta ' + prev.num + ' · 28 ott 2026' }, { label: 'Ricevuta FT-2026-03181 · 29 mar 2026' }]), who: WHO[P], subtabs: subtabs, money: money, noMoney: !money, tiles: tiles, invoices: invoices, consumi: consumi, csNow: D.eur(E.consumoMaturato()), csEnd: D.eur(E.consumoPrevisto()) };
   }
 }
 

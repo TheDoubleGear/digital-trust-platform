@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
+/* Testo con gli spazi normalizzati: lo spazio non separabile prima di «€» diventa uno spazio comune, come nel testo estratto. */
+const sp = t => String(t).replace(/\s+/g, ' ');
 import { jsPDF } from 'jspdf';
 
 const mockups = new URL('../public/mockups/', import.meta.url);
@@ -123,18 +125,13 @@ test('price calculation returns variable component, activation fee, periodic fee
     assert.deepEqual(readdirSync(new URL('img/servizi/', mockups)).sort(), JSON.parse(JSON.stringify(D.capabilities.map(s => s.id + '.svg'))).sort(), 'una immagine per capability, fat.svg eliminata');
     assert.deepEqual(readdirSync(new URL('img/pacchetti/', mockups)).sort(), JSON.parse(JSON.stringify(D.pacchetti.map(f => f.id + '.svg'))).sort());
     assert.equal(existsSync(new URL('img/funnel/', mockups)), false, 'immagini dei funnel eliminate');
-    /* Modello precedente, usato ancora da portale e console fino alla issue #75. */
-    const p = D.price({ firma: 1000, not: 20000 });
-    assert.equal(p.variabile, 1000 * 0.3 + 20000 * 0.05);
-    assert.equal(p.fee, D.feeAttivazione);
-    assert.equal(p.canone, D.canonePeriodico);
-    assert.equal(p.totale, p.variabile + p.fee + p.canone);
-    assert.equal(p.lines.map(l => l.id).join(), 'firma,not');
-    assert.equal(D.price({ firma: 1000 }, { fee: false }).fee, 0);
+    /* Issue #75: il modello precedente (prezzi unitari, componente variabile, fee e canone fissi) non esiste più. */
+    for (const old of ['price', 'feeAttivazione', 'canonePeriodico', 'SEGNAPOSTO']) assert.equal(D[old], undefined, old);
     for (const s of D.services) {
       for (const key of ['name', 'desc', 'purpose', 'terms', 'doc']) assert.ok(s[key], s.id + ' ' + key);
       assert.ok(Array.isArray(s.deps));
-      assert.ok(s.unit > 0 && s.step > 0);
+      assert.ok(s.step > 0 && s.tiers && s.tiers.length > 0);
+      assert.equal(s.unit, undefined, s.id + ': nessun prezzo unitario del modello precedente');
     }
     D.byId('doc').deps = ['cons']; /* dipendenza di prova */
     assert.equal(D.missingDeps({ doc: 1000 }).map(m => m.id).join(), 'doc');
@@ -166,14 +163,14 @@ test('direct PDF download lists only configured services, the three components, 
     /* Le prime cinque capability compongono il pacchetto Firma e contrattualizzazione. */
     const p = D.quote(config);
     assert.equal(p.pacchetti.map(x => x.id).join(), 'firma');
-    assert.ok(flat.includes('Pacchetto preconfigurato riconosciuto: Firma e contrattualizzazione'));
-    assert.ok(flat.includes('Fee di attivazione (una tantum): ' + D.eur(p.feeListino)));
-    assert.ok(flat.includes('Sconto pacchetto 10% (valore d’esempio): -' + D.eur(p.scontoFee)));
-    assert.ok(flat.includes('Fee di attivazione netta: ' + D.eur(p.fee)));
-    assert.ok(flat.includes('Canone mensile del tenant: ' + D.eur(p.canoneListino)));
-    assert.ok(flat.includes('Canone mensile netto: ' + D.eur(p.canone)));
-    assert.ok(flat.includes('Primo pagamento (fee di attivazione e primo canone mensile), IVA esclusa: ' + D.eur(p.primo)));
-    assert.ok(flat.includes("L'utilizzo delle capability è fatturato a consumo, ai prezzi degli scaglioni indicati; la quantità stimata non costituisce un limite."));
+    assert.ok(flat.includes(sp('Pacchetto preconfigurato attivo: Firma e contrattualizzazione')));
+    assert.ok(flat.includes(sp('Fee di attivazione (una tantum): ' + D.eur(p.feeListino))));
+    assert.ok(flat.includes(sp('Sconto pacchetto 10% (valore d’esempio): -' + D.eur(p.scontoFee))));
+    assert.ok(flat.includes(sp('Fee di attivazione netta: ' + D.eur(p.fee))));
+    assert.ok(flat.includes(sp('Canone mensile del tenant: ' + D.eur(p.canoneListino))));
+    assert.ok(flat.includes(sp('Canone mensile netto: ' + D.eur(p.canone))));
+    assert.ok(flat.includes(sp('Primo pagamento (fee di attivazione e primo canone mensile), IVA esclusa: ' + D.eur(p.primo))));
+    assert.ok(flat.includes(sp("L'utilizzo delle capability è fatturato a consumo, ai prezzi degli scaglioni indicati; la quantità stimata non costituisce un limite.")));
     assert.doesNotMatch(flat, /componente variabile|funnel|overage/i, 'niente componente variabile né funnel');
     assert.ok(text.includes('DA DEFINIRE'));
     /* Formato valuta unico (issue #71): due decimali e simbolo dopo l'importo, anche nel PDF. */
@@ -182,11 +179,11 @@ test('direct PDF download lists only configured services, the three components, 
     assert.ok(amounts.length >= 5, 'importi nel PDF');
     for (const m of amounts) assert.match(m, /\d,\d{2} €$/, m);
     assert.ok(flat.includes('fino a 5.000: 0,50 € per unità · da 5.001 a 50.000: 0,40 € per unità · oltre 50.000: 0,30 € per unità'), 'scaglioni del prezzo a consumo');
-    assert.ok(flat.includes("Rinnovo non tacito: alla scadenza, in assenza di rinnovo, l'accesso ai servizi è disabilitato e i dati sono conservati per [DA DEFINIRE] giorni, al termine dei quali sono cancellati."));
+    assert.ok(flat.includes(sp("Rinnovo non tacito: alla scadenza, in assenza di rinnovo, l'accesso ai servizi è disabilitato e i dati sono conservati per [DA DEFINIRE] giorni, al termine dei quali sono cancellati.")));
     assert.ok(!/modalità di rinnovo/i.test(flat));
-    assert.ok(flat.includes("12 mesi dall'attivazione dell'area clienti."));
+    assert.ok(flat.includes(sp("12 mesi dall'attivazione dell'area clienti.")));
     assert.ok(!/controfirm/i.test(flat), 'nessuna controfirma di Postel nel contratto');
-    assert.ok(flat.includes('verifica in automatico la firma'));
+    assert.ok(flat.includes(sp('verifica in automatico la firma')));
     assert.ok(flat.includes('Tipo di firma ammesso: Firma elettronica qualificata (FEQ) del legale rappresentante.'), 'firma FEQ');
     assert.ok(!flat.includes('Tipologie di firma ammesse'), 'nessun segnaposto sul tipo di firma');
     assert.ok(/prima e-mail.*prima fattura.*seconda e-mail.*allega il contratto/.test(flat));
@@ -604,8 +601,8 @@ test('the legal representative restores the sales configuration, applies the dis
     $('#dl').click();
     const text = await extract(downloads[0].blob, 'assisted-discount');
     const flat = text.replace(/\s+/g, ' ');
-    assert.ok(flat.includes('Codice sconto 10%, dopo lo sconto pacchetto: -' + D.eur(x.fee.sconto)));
-    assert.ok(flat.includes('Primo pagamento (fee di attivazione e primo canone mensile), IVA esclusa: ' + D.eur(x.primo.netto)));
+    assert.ok(flat.includes(sp('Codice sconto 10%, dopo lo sconto pacchetto: -' + D.eur(x.fee.sconto))));
+    assert.ok(flat.includes(sp('Primo pagamento (fee di attivazione e primo canone mensile), IVA esclusa: ' + D.eur(x.primo.netto))));
     downloads.length = 0;
     sendContract();
     $('#to-pay').click();
@@ -772,10 +769,11 @@ test('«Seleziona tutto» porta ogni capability acquistabile almeno alla quantit
     const outs = D.services.map(s => $(`[data-inc="${s.id}"]`).parentElement.querySelector('output').textContent);
     assert.deepEqual(outs, D.services.map(s => D.num(atteso[s.id])), 'le quantità già scelte restano');
     assert.equal($('#side').querySelectorAll('.olist li').length, D.services.length, 'riepilogo aggiornato');
-    /* Lo sconto pacchetto scatta dal riconoscimento automatico: qui Firma e contrattualizzazione. */
+    /* Lo sconto pacchetto scatta dai pacchetti attivi riconosciuti in automatico (issue #75): Firma e contrattualizzazione e Comunicazioni certificate. */
     const q = D.quote(atteso);
-    assert.equal(q.pacchetti.map(p => p.id).join(), 'firma');
-    assert.match($('#side [data-testid="riga-pacchetto"]').textContent, /Pacchetto Firma e contrattualizzazione riconosciuto/);
+    assert.equal(q.pacchetti.map(p => p.id).join(), 'firma,comunicazioni');
+    assert.match($('#side').textContent, /Pacchetto Firma e contrattualizzazione attivo/);
+    assert.match($('#side').textContent, /Pacchetto Comunicazioni certificate attivo/);
     assert.ok($('#side [data-testid="totale-ordine"]').textContent.includes(D.eur(q.primo)));
     assert.equal($('#confirm').textContent, 'Acquista · ' + D.eur(q.primo));
     for (const s of D.capabilities.filter(c => c.soon)) assert.ok(!$('#side').textContent.includes(s.name), s.name + ' non entra nell\'ordine');
@@ -913,7 +911,7 @@ test('pagamento: «Paga ora» passa dal sistema di pagamento simulato (V-07) e t
     assert.equal(f.imponibile, 450);
     assert.equal(f.iva, Math.round(x.primo * 22) / 100);
     const recap = a.$('[data-testid="recap-fattura"]').textContent;
-    for (const t of ['Prima fattura · FT-0001', 'Capability e quantità stimate: Firma elettronica avanzata (FEA) (1.000)', 'Fee di attivazione300,00 €', 'Primo canone mensile del tenant150,00 €', 'Imponibile450,00 €', 'IVA 22%', 'Totale da pagare', D.eur(f.totale), 'L’utilizzo è fatturato a consumo']) assert.ok(recap.includes(t), t);
+    for (const t of ['Prima fattura · FT-0001', 'Capability e quantità stimate: Firma elettronica avanzata (FEA) (1.000)', 'Fee di attivazione' + D.eur(300), 'Primo canone mensile del tenant' + D.eur(150), 'Imponibile' + D.eur(450), 'IVA 22%', 'Totale da pagare', D.eur(f.totale), 'L’utilizzo è fatturato a consumo']) assert.ok(recap.includes(t), t);
     assert.doesNotMatch(recap, /Componente variabile|funnel/i);
     assert.match(a.$('#spay').textContent, /Verifiche superate/);
     assert.deepEqual([...a.w.document.querySelectorAll('#spay .choice b')].map(b => b.textContent), ['Paga ora', 'Paga dopo, con bonifico']);

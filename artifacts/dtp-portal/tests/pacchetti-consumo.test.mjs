@@ -38,7 +38,7 @@ function v02(opts = {}) {
   const draft = () => JSON.parse(w.sessionStorage.getItem('dtp-demo-v02-bozza'));
   return { w, $, D, dom, check, inc, qtyOf, total, draft, downloads, close: () => w.close() };
 }
-const eur = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €';
+const eur = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + '\u00A0€';
 
 test('catalogo: sei capability acquistabili più la Capability Wallet, quattro pacchetti acquistabili e due Prossimamente', () => {
   const t = v02();
@@ -97,7 +97,7 @@ test('importo a consumo per scaglioni: ogni unità al prezzo dello scaglione in 
   const t = v02();
   try {
     const D = t.D;
-    assert.equal(D.consumo('firma', 21120), 5780, '10.000 × 0,30 € + 11.120 × 0,25 €');
+    assert.equal(D.consumo('firma', 21120), 5780, '10.000 × 0,30 € + 11.120 × 0,25 €');
     assert.equal(D.consumo('firma', 10000), 3000);
     assert.equal(D.consumo('firma', 10001), 3000.25);
     assert.equal(D.consumo('firma', 150000), 10000 * 0.30 + 90000 * 0.25 + 50000 * 0.20);
@@ -107,7 +107,7 @@ test('importo a consumo per scaglioni: ogni unità al prezzo dello scaglione in 
   } finally { t.close(); }
 });
 
-test('riconoscimento dei pacchetti: precedenza al più grande, ogni capability concorre a un solo pacchetto', () => {
+test('pacchetti attivi riconosciuti: un pacchetto contenuto in un altro attivo non è attivo, più pacchetti possono esserlo insieme', () => {
   const t = v02();
   try {
     const D = t.D, ids = q => JSON.parse(JSON.stringify(D.recognize(q).map(p => p.id)));
@@ -115,12 +115,16 @@ test('riconoscimento dei pacchetti: precedenza al più grande, ogni capability c
     assert.deepEqual(ids(firma), ['firma'], 'Firma e contrattualizzazione (5) prevale su Onboarding digitale (4) e Fatturazione elettronica (2)');
     assert.deepEqual(ids({ ident: 500, doc: 1000, firma: 1000, cons: 5000 }), ['onboarding']);
     assert.deepEqual(ids({ ident: 500, cons: 5000 }), ['fatturazione']);
-    /* A parità di capability vince lo sconto maggiore: Onboarding (fee + canone 1.500,00 €) su Comunicazioni (1.420,00 €). */
-    assert.deepEqual(ids({ ident: 500, doc: 1000, firma: 1000, not: 5000, cons: 5000 }), ['onboarding']);
-    assert.deepEqual(ids({ ident: 500, doc: 1000, firma: 1000, not: 50000, cons: 5000 }), ['comunicazioni'], 'con più comunicazioni lo sconto di Comunicazioni certificate è maggiore');
+    /* Issue #75: Onboarding e Comunicazioni non si contengono a vicenda, quindi sono attivi entrambi; lo sconto vale una volta per capability. */
+    assert.deepEqual(ids({ ident: 500, doc: 1000, firma: 1000, not: 5000, cons: 5000 }), ['onboarding', 'comunicazioni']);
+    assert.deepEqual(ids({ ident: 500, doc: 1000, firma: 1000, not: 50000, cons: 5000 }), ['onboarding', 'comunicazioni']);
+    /* Un pacchetto scelto dall'utente resta attivo anche se contenuto in un altro attivo. */
+    assert.deepEqual(JSON.parse(JSON.stringify(D.recognize({ ident: 500, doc: 1000, firma: 1000, cons: 5000 }, ['onboarding', 'fatturazione']).map(p => p.id))), ['onboarding', 'fatturazione']);
+    const both = D.quote({ ident: 500, doc: 1000, firma: 1000, cons: 5000 }, ['onboarding', 'fatturazione']);
+    assert.deepEqual([both.fee, both.canone, both.primo], [900, 450, 1350], 'sconto pacchetto una sola volta per capability');
     assert.deepEqual(ids({ ident: 500, doc: 1000 }), []);
     const q = D.quote({ ...firma, not: 5000 });
-    assert.deepEqual(JSON.parse(JSON.stringify(q.lines.map(l => [l.id, l.pacchetto]))), [['ident', 'firma'], ['doc', 'firma'], ['firma', 'firma'], ['sigmar', 'firma'], ['cons', 'firma'], ['not', null]]);
+    assert.deepEqual(JSON.parse(JSON.stringify(q.lines.map(l => [l.id, l.pacchetto]))), [['ident', 'firma'], ['doc', 'firma'], ['firma', 'firma'], ['sigmar', 'firma'], ['cons', 'firma'], ['not', 'comunicazioni']]);
   } finally { t.close(); }
 });
 
@@ -152,7 +156,7 @@ test('V-02: pacchetti come pulsanti, elenco unico di capability con spunta, «i�
     assert.equal(t.qtyOf('not'), '15.000', '«+» al passo della capability');
     $('[data-dec="not"]').click();
     assert.equal(t.qtyOf('not'), '10.000');
-    assert.match($('[data-cap="not"] .contr').textContent, /169,71 € al mese.*fee 353,55 €/);
+    assert.match($('[data-cap="not"] .contr').textContent, /169,71 € al mese.*fee 353,55 €/);
     t.check('not', false);
     assert.equal(t.qtyOf('not'), '—', 'togliere la spunta azzera la riga');
     assert.equal(t.draft().qty.not, undefined);
@@ -170,33 +174,38 @@ test('V-02: il pulsante del pacchetto non cambia le quantità già scelte, si at
     $('[data-pk="firma"]').click();
     assert.equal($('[data-pk="firma"]').getAttribute('aria-pressed'), 'true');
     assert.match($('[data-pk="firma"]').textContent, /^✓ Firma e contrattualizzazione/);
-    assert.equal($('[data-pk="onboarding"]').getAttribute('aria-pressed'), 'true', 'anche Onboarding ha tutte le capability selezionate');
+    assert.equal($('[data-pk="onboarding"]').getAttribute('aria-pressed'), 'false', 'Onboarding è contenuto in Firma e contrattualizzazione: non è attivo');
+    assert.doesNotMatch($('[data-pk="onboarding"]').textContent, /✓/);
     assert.equal(t.qtyOf('ident'), '2.000', 'Identificazione digitale resta a 2.000');
     for (const [id, q] of [['doc', '1.000'], ['firma', '1.000'], ['sigmar', '1.000'], ['cons', '5.000']]) assert.equal(t.qtyOf(id), q, id);
     for (const id of ['ident', 'doc', 'firma', 'sigmar', 'cons']) assert.equal($(`[data-cap="${id}"] .inpk`).textContent, 'Nel pacchetto Firma e contrattualizzazione', id);
     assert.equal($('[data-cap="not"] .inpk'), null);
     /* Caso del riferimento grafico. */
-    assert.match($('[data-cap="ident"] .contr').textContent, /300,00 € al mese.*fee 600,00 €/);
-    const side = $('#side-body').textContent.replace(/\s+/g, ' ');
+    assert.match($('[data-cap="ident"] .contr').textContent, /300,00 € al mese.*fee 600,00 €/);
+    const side = $('#side-body').textContent.replace(/[ \t\n\r]+/g, ' ');
     assert.match(side, /Identificazione digitale ?2\.000 identificazione/);
-    assert.match(side, /Pacchetto Firma e contrattualizzazione riconosciuto · sconto 10% su fee e canone/);
-    assert.match(side, /Fee di attivazione \(una tantum\) ?1\.400,00 € ?Sconto pacchetto 10% ?−140,00 € ?Fee di attivazione ?1\.260,00 €/);
-    assert.match(side, /Canone mensile del tenant ?700,00 € ?Sconto pacchetto 10% ?−70,00 € ?Canone mensile ?630,00 €/);
+    assert.match(side, /Pacchetto Firma e contrattualizzazione attivo/);
+    assert.match(side, /Fee di attivazione \(una tantum\) ?1\.400,00 € ?Sconto pacchetto 10% ?−140,00 € ?Fee di attivazione ?1\.260,00 €/);
+    assert.match(side, /Canone mensile del tenant ?700,00 € ?Sconto pacchetto 10% ?−70,00 € ?Canone mensile ?630,00 €/);
     assert.match(side, /Utilizzo ?a consumo/);
     assert.match(side, /La quantità stimata non è un limite/);
-    assert.match(side, /Primo pagamento: fee e primo canone, IVA esclusa ?1\.890,00 €/);
-    assert.equal(t.total(), '1.890,00 €');
+    assert.match(side, /Primo pagamento: fee e primo canone, IVA esclusa ?1\.890,00 €/);
+    assert.equal(t.total(), '1.890,00 €');
     /* Più Business Communication a 20.000. */
     t.check('not', true); t.inc('not'); t.inc('not'); t.inc('not');
     assert.equal(t.qtyOf('not'), '20.000');
-    assert.equal(t.$('#side [data-testid="fee-netta"]').textContent, '1.760,00 €');
-    assert.equal(t.$('#side [data-testid="canone-netto"]').textContent, '870,00 €');
-    assert.equal(t.total(), '2.630,00 €');
-    /* Premuto di nuovo, il pacchetto toglie la spunta a tutte le sue capability. */
+    /* Si attiva anche Comunicazioni certificate: sconto una sola volta per capability. */
+    assert.equal($('[data-pk="comunicazioni"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(t.$('#side [data-testid="fee-netta"]').textContent, '1.710,00 €');
+    assert.equal(t.$('#side [data-testid="canone-netto"]').textContent, '846,00 €');
+    assert.equal(t.total(), '2.556,00 €');
+    assert.equal($('[data-cap="ident"] .inpk').textContent, 'Nel pacchetto Firma e contrattualizzazione, Comunicazioni certificate');
+    /* Premuto di nuovo, il pacchetto toglie la spunta solo alle capability che non sono in un altro pacchetto attivo. */
     $('[data-pk="firma"]').click();
-    for (const id of ['ident', 'doc', 'firma', 'sigmar', 'cons']) assert.equal($(`[data-sel="${id}"]`).checked, false, id);
-    assert.equal($('[data-sel="not"]').checked, true, 'le capability fuori dal pacchetto restano');
+    for (const id of ['firma', 'sigmar']) assert.equal($(`[data-sel="${id}"]`).checked, false, id);
+    for (const id of ['ident', 'doc', 'cons', 'not']) assert.equal($(`[data-sel="${id}"]`).checked, true, id + ' resta: è in Comunicazioni certificate');
     assert.equal($('[data-pk="firma"]').getAttribute('aria-pressed'), 'false');
+    assert.equal($('[data-pk="comunicazioni"]').getAttribute('aria-pressed'), 'true');
   } finally { t.close(); }
 });
 
@@ -204,10 +213,22 @@ test('V-02: «Seleziona tutto» e Acquista da V-04 con il pacchetto (anche ?funn
   let t = v02();
   try {
     t.$('#select-all').click();
-    assert.equal(t.$('#side [data-testid="fee-netta"]').textContent, '1.240,00 €');
-    assert.equal(t.$('#side [data-testid="canone-netto"]').textContent, '615,00 €');
-    assert.equal(t.total(), '1.855,00 €');
-    assert.equal(t.$('#confirm').textContent, 'Acquista · 1.855,00 €');
+    assert.equal(t.$('#side [data-testid="fee-netta"]').textContent, '1.215,00 €');
+    assert.equal(t.$('#side [data-testid="canone-netto"]').textContent, '603,00 €');
+    assert.equal(t.total(), '1.818,00 €');
+    assert.equal(t.$('#confirm').textContent, 'Acquista · 1.818,00 €');
+    assert.deepEqual([...t.w.document.querySelectorAll('#cat .pk[aria-pressed="true"]')].map(b => b.dataset.pk), ['firma', 'comunicazioni']);
+  } finally { t.close(); }
+  /* Onboarding e Fatturazione scelti dall'utente: attivi entrambi, sconto una sola volta per capability. */
+  t = v02();
+  try {
+    t.$('[data-pk="onboarding"]').click();
+    t.$('[data-pk="fatturazione"]').click();
+    assert.equal(t.$('[data-pk="onboarding"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(t.$('[data-pk="fatturazione"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(t.$('#side [data-testid="fee-netta"]').textContent, '900,00 €');
+    assert.equal(t.$('#side [data-testid="canone-netto"]').textContent, '450,00 €');
+    assert.equal(t.total(), '1.350,00 €');
   } finally { t.close(); }
   for (const q of ['?pacchetto=comunicazioni', '?funnel=comunicazioni']) {
     t = v02({ query: q });
@@ -233,7 +254,7 @@ test('V-02: la finestra «i» mostra il prezzo a consumo per scaglioni, si chiud
     assert.equal(dlg.getAttribute('aria-modal'), 'true');
     assert.equal(w.document.getElementById(dlg.getAttribute('aria-labelledby')).textContent, 'Prezzo a consumo · Business Communication');
     assert.equal(btn().getAttribute('aria-expanded'), 'true');
-    assert.deepEqual([...dlg.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent).join(' | ')), ['1 | fino a 50.000 | 0,06 €', '2 | da 50.001 a 500.000 | 0,05 €', '3 | oltre 500.000 | 0,04 €']);
+    assert.deepEqual([...dlg.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent).join(' | ')), ['1 | fino a 50.000 | 0,06 €', '2 | da 50.001 a 500.000 | 0,05 €', '3 | oltre 500.000 | 0,04 €']);
     assert.match(dlg.textContent, /la quantità stimata non è un limite/);
     assert.equal(w.document.activeElement.id, 'pop-close');
     $('#pop-close').click();
@@ -279,7 +300,7 @@ test('codice sconto del commerciale: su fee e canone dopo lo sconto pacchetto; d
     s.$('#sconto').value = '10';
     s.$('#sconto').dispatchEvent(new s.w.Event('input', { bubbles: true }));
     const tbl = s.$('[data-testid="table-sconto"]').textContent;
-    for (const v of ['1.260,00 €', '−126,00 €', '1.134,00 €', '630,00 €', '−63,00 €', '567,00 €', '1.890,00 €', '−189,00 €', '1.701,00 €']) assert.ok(tbl.includes(v), v);
+    for (const v of ['1.260,00 €', '−126,00 €', '1.134,00 €', '630,00 €', '−63,00 €', '567,00 €', '1.890,00 €', '−189,00 €', '1.701,00 €']) assert.ok(tbl.includes(v), v);
     s.$('#gen-code').click();
     code = s.$('#code-value').textContent; coupon = s.$('#coupon-value').textContent;
     storage = { 'dtp-demo-config-codes': s.w.localStorage.getItem('dtp-demo-config-codes'), 'dtp-demo-discount-codes': s.w.localStorage.getItem('dtp-demo-discount-codes') };
@@ -291,7 +312,7 @@ test('codice sconto del commerciale: su fee e canone dopo lo sconto pacchetto; d
     u.$('#coupon-in').value = coupon; u.$('#coupon-apply').click();
     assert.ok(u.$('.coupon-ok'));
     assert.match(u.$('.coupon-ok').parentElement.textContent, /se cambi capability o quantità, lo sconto decade.*dopo lo sconto pacchetto/);
-    assert.equal(u.total(), '1.701,00 €');
+    assert.equal(u.total(), '1.701,00 €');
     u.inc('cons');
     assert.equal(u.$('.coupon-ok'), null, 'cambiare una quantità fa decadere lo sconto');
     assert.match(u.$('#cat').textContent, /lo sconto del 10% vale solo per quella configurazione/);
@@ -304,27 +325,27 @@ test('prima fattura e PDF del contratto: quantità stimate, scaglioni, pacchetto
   try {
     t.inc('ident'); t.inc('ident'); t.inc('ident');
     t.check('not', true); t.inc('not'); t.inc('not'); t.inc('not');
-    assert.equal(t.total(), '2.630,00 €');
+    assert.equal(t.total(), '2.556,00 €');
     t.$('#confirm').click();
     t.$('#acc-continue').click();
     for (const [k, v] of Object.entries(DATA)) t.$('#' + k).value = v;
     t.$('#registro-si').click();
     t.$('#f1').dispatchEvent(new t.w.Event('submit', { bubbles: true, cancelable: true }));
-    assert.match(t.$('#contract').textContent, /6 capability configurate \(pacchetto Firma e contrattualizzazione\) · primo pagamento 2\.630,00 € IVA esclusa, con sconto pacchetto 10% \(valore d’esempio\)/);
+    assert.match(t.$('#contract').textContent, /6 capability configurate \(pacchetto Firma e contrattualizzazione, Comunicazioni certificate\) · primo pagamento 2\.556,00 € IVA esclusa, con sconto pacchetto 10% \(valore d’esempio\)/);
     t.$('#dl').click();
     const bytes = Buffer.from(await t.downloads[0].blob.arrayBuffer());
     const file = new URL('consumo-contract.pdf', output);
     writeFileSync(file, bytes);
     const text = execFileSync('pdftotext', ['-layout', file.pathname, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
     assert.match(text, /3\. Capability configurate, quantità stimate e prezzi a consumo \(Allegato A\)/);
-    assert.match(text, /Identificazione digitale \(pacchetto Firma e contrattualizzazione\)/);
+    assert.match(text, /Identificazione digitale \(pacchetto Firma e contrattualizzazione, Comunicazioni certificate\)/);
     assert.match(text, /Quantità stimata annua: 2\.000 · unità: identificazione/);
-    assert.match(text, /Business Communication Quantità stimata annua: 20\.000 · unità: comunicazione inviata/);
+    assert.match(text, /Business Communication \(pacchetto Comunicazioni certificate\) Quantità stimata annua: 20\.000 · unità: comunicazione inviata/);
     assert.match(text, /fino a 50\.000: 0,06 € per unità · da 50\.001 a 500\.000: 0,05 € per unità · oltre 500\.000: 0,04 € per unità/);
-    assert.match(text, /Pacchetto preconfigurato riconosciuto: Firma e contrattualizzazione .* Sconto pacchetto 10% su fee e canone/);
-    assert.match(text, /Fee di attivazione \(una tantum\): 1\.900,00 € Sconto pacchetto 10% \(valore d’esempio\): -140,00 € Fee di attivazione netta: 1\.760,00 €/);
-    assert.match(text, /Canone mensile del tenant: 940,00 € Sconto pacchetto 10% \(valore d’esempio\): -70,00 € Canone mensile netto: 870,00 €/);
-    assert.match(text, /Primo pagamento \(fee di attivazione e primo canone mensile\), IVA esclusa: 2\.630,00 €/);
+    assert.match(text, /Pacchetto preconfigurato attivo: Firma e contrattualizzazione .*Pacchetto preconfigurato attivo: Comunicazioni certificate .*Sconto pacchetto 10% .*su fee e canone di ogni capability che appartiene ad almeno un pacchetto attivo, applicato una sola volta per capability/);
+    assert.match(text, /Fee di attivazione \(una tantum\): 1\.900,00 € Sconto pacchetto 10% \(valore d’esempio\): -190,00 € Fee di attivazione netta: 1\.710,00 €/);
+    assert.match(text, /Canone mensile del tenant: 940,00 € Sconto pacchetto 10% \(valore d’esempio\): -94,00 € Canone mensile netto: 846,00 €/);
+    assert.match(text, /Primo pagamento \(fee di attivazione e primo canone mensile\), IVA esclusa: 2\.556,00 €/);
     assert.match(text, /L'utilizzo delle capability è fatturato a consumo, ai prezzi degli scaglioni indicati; la quantità stimata non costituisce un limite/);
     assert.doesNotMatch(text, /componente variabile|funnel/i, 'nessun funnel né componente variabile');
     assert.doesNotMatch(text, /Evidenze di recapito|Invio SdI|Sigillo elettronico|Marca temporale/, 'nessuna capability uscita dal catalogo');
@@ -335,9 +356,9 @@ test('prima fattura e PDF del contratto: quantità stimate, scaglioni, pacchetto
     t.$('#to-pay').click();
     const recap = t.$('[data-testid="recap-fattura"]').textContent;
     assert.match(recap, /Capability e quantità stimate: Identificazione digitale \(2\.000\), Document Composition \(1\.000\)/);
-    assert.match(recap, /Pacchetto Firma e contrattualizzazione/);
-    assert.match(recap, /Fee di attivazione1\.900,00 €Sconto pacchetto 10% su fee−140,00 €Primo canone mensile del tenant940,00 €Sconto pacchetto 10% su canone−70,00 €Imponibile2\.630,00 €/);
-    assert.equal(t.draft().invoice.imponibile, 2630);
+    assert.match(recap, /Pacchetto Firma e contrattualizzazione.*Pacchetto Comunicazioni certificate/);
+    assert.match(recap, /Fee di attivazione1\.900,00 €Sconto pacchetto 10% su fee−190,00 €Primo canone mensile del tenant940,00 €Sconto pacchetto 10% su canone−94,00 €Imponibile2\.556,00 €/);
+    assert.equal(t.draft().invoice.imponibile, 2556);
     assert.doesNotMatch(recap, /funnel|Componente variabile/i);
   } finally { t.close(); }
 });

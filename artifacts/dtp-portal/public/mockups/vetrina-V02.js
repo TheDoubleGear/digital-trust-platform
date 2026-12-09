@@ -1,6 +1,8 @@
 /* V02 – attivazione in cinque passi: Servizi → Accesso → Dati → Contratto → Pagamento.
    La configurazione è un unico elenco di capability con la quantità stimata annua (S.qty); i pacchetti preconfigurati sono
-   comandi che selezionano le loro capability e si riconoscono in automatico per lo sconto pacchetto su fee e canone.
+   comandi che selezionano le loro capability (S.pk: pacchetti selezionati, anche più di uno). Sono attivi i pacchetti
+   selezionati finché tutte le loro capability restano spuntate e quelli composti dalle capability scelte, salvo che siano
+   contenuti in un altro pacchetto attivo; lo sconto pacchetto vale una sola volta per capability (D.quote).
    Accesso e pagamento passano dai sistemi di Postel, esterni e simulati (V-06 e V-07): la bozza del percorso
    (configurazione, codici, dati, stato dei passi, riferimento della richiesta) resta in sessionStorage di questa scheda,
    così sopravvive all'uscita verso quelle pagine. Nessuna password viene mai conservata.
@@ -38,7 +40,7 @@
   };
   function fresh() {
     return {
-      step: 1, qty: {}, configured: false, autoAdded: [], code: null, codeErr: '', restored: '',
+      step: 1, qty: {}, pk: [], configured: false, autoAdded: [], code: null, codeErr: '', restored: '',
       coupon: null, couponErr: '', couponCode: null, scontoLost: 0,
       data: null, dirty: false, registro: '', prefillFor: '', prefilled: [], verifPre: null,
       contract: null, downloaded: false, downloadErr: '', file: null, fileErr: '', acks: [false, false, false], invalidNote: false,
@@ -80,11 +82,18 @@
     if (d.paidAt && S.submitted) { S.paid = true; S.pay = 'ora'; }
     /* Bozze salvate prima del pagamento a consumo: gruppi funnel espansi, «sigillo» e «marca» letti come «sigmar». */
     S.qty = D.normalizeConfig({ funnels: d.funnels, qty: S.qty });
+    if (!Array.isArray(S.pk)) S.pk = [];
+    prunePk();
     return true;
   }
 
   /* ---------- configurazione: capability, quantità stimate e dipendenze ---------- */
-  function quote() { return D.quote(S.qty); }
+  function quote() { return D.quote(S.qty, S.pk); }
+  /* Un pacchetto selezionato resta tale finché tutte le sue capability restano spuntate. */
+  function prunePk() {
+    S.pk = S.pk.filter(function (id) { var p = D.pacchettoById(id); return p && !p.soon && p.caps.every(function (c) { return S.qty[c] > 0; }); });
+  }
+  function activeIds() { return quote().pacchetti.map(function (p) { return p.id; }); }
   function items() { return quote().lines; }
   function scontato() { return D.scontoCodice(quote(), S.sconto); }
   function total() { return scontato().primo.netto; }
@@ -104,7 +113,7 @@
     return true;
   }
   function unselectCap(id) { if (!(S.qty[id] > 0) || requiredBy(id).length) return false; delete S.qty[id]; return true; }
-  function packOn(p) { return p.caps.every(function (c) { return S.qty[c] > 0; }); }
+  function packOn(p) { return activeIds().indexOf(p.id) >= 0; }
   /* Configurazione per cui è stato rilasciato un codice sconto: capability e quantità stimate. */
   function couponQty(rec) { return D.normalizeConfig(rec); }
   function invalidate() {
@@ -117,6 +126,7 @@
     cartChanged();
   }
   function cartChanged() {
+    prunePk();
     S.dirty = true; S.configured = false; S.restored = ''; S.verifPre = null;
     if (S.code) S.code.stale = true;
     S.autoAdded = S.autoAdded.filter(function (a) { return S.qty[a.by] > 0 && S.qty[a.dep] > 0; });
@@ -172,7 +182,7 @@
     if (err) { $('code-in').focus(); return; }
     /* Codici generati prima del pagamento a consumo: gruppi funnel espansi nelle capability, «sigillo» e «marca» letti come
        «sigmar» con la quantità maggiore, capability uscite dal catalogo ignorate. */
-    S.qty = D.normalizeConfig(saved); S.autoAdded = [];
+    S.qty = D.normalizeConfig(saved); S.autoAdded = []; S.pk = [];
     cartEdited();
     S.restored = v; S.code = null;
     $('code-in').value = '';
@@ -404,10 +414,10 @@
   }
   function capRow(s, q) {
     var on = q.qty[s.id] > 0, line = on ? q.lines.filter(function (l) { return l.id === s.id; })[0] : null;
-    var pk = line && line.pacchetto ? D.pacchettoById(line.pacchetto) : null, req = requiredBy(s.id), locked = on && req.length > 0;
+    var pk = line && line.pacchetti.length ? line.pacchetti.map(function (id) { return D.pacchettoById(id).name; }) : null, req = requiredBy(s.id), locked = on && req.length > 0;
     var dep = s.deps.length ? ' Richiede ' + s.deps.map(function (d) { return D.byId(d).name; }).join(', ') + '.' : '';
     return '<li class="crow' + (on ? '' : ' off') + '" data-cap="' + e(s.id) + '"><input type="checkbox" data-sel="' + e(s.id) + '" aria-label="Seleziona ' + e(s.name) + '"' + (on ? ' checked' : '') + (locked ? ' disabled aria-describedby="lock-' + e(s.id) + '"' : '') + '>' +
-      '<div class="nm"><strong>' + e(s.name) + '</strong><span>' + e(s.desc + dep) + '</span>' + (pk ? '<span class="inpk">Nel pacchetto ' + e(pk.name) + '</span>' : '') +
+      '<div class="nm"><strong>' + e(s.name) + '</strong><span>' + e(s.desc + dep) + '</span>' + (pk ? '<span class="inpk">Nel pacchetto ' + e(pk.join(', ')) + '</span>' : '') +
       (locked ? '<span class="dep" id="lock-' + e(s.id) + '">Necessaria per ' + e(req.join(', ')) + '</span>' : '') + '</div>' +
       '<button type="button" class="ibtn" data-info="' + e(s.id) + '" aria-haspopup="dialog" aria-expanded="false" aria-label="Prezzo a consumo di ' + e(s.name) + '">i</button>' +
       '<div class="cqty"><span class="lab" id="ql-' + e(s.id) + '">Quantità stimata</span><div class="stp" role="group" aria-labelledby="ql-' + e(s.id) + '">' +
@@ -486,10 +496,20 @@
     if (S.submitted) return;
     if ((b = t.closest('[data-pk]'))) {
       var p = D.pacchettoById(b.dataset.pk); if (!p || p.soon) return;
-      var changed = false;
-      if (packOn(p)) p.caps.forEach(function (c) { if (unselectCap(c)) changed = true; });
-      else p.caps.forEach(function (c) { if (selectCap(c)) changed = true; });
-      if (changed) { cartEdited(); focusCat('[data-pk="' + p.id + '"]'); }
+      /* Premere un pacchetto attivo toglie la spunta solo alle sue capability che non appartengono a un altro pacchetto
+         attivo; premere un pacchetto non attivo lo seleziona e spunta le sue capability alla quantità minima. */
+      var act = quote().pacchetti.filter(function (x) { return x.id !== p.id; }), changed = false;
+      if (packOn(p)) {
+        S.pk = S.pk.filter(function (id) { return id !== p.id; });
+        p.caps.forEach(function (c) {
+          if (act.some(function (x) { return x.caps.indexOf(c) >= 0; })) return;
+          if (unselectCap(c)) changed = true;
+        });
+      } else {
+        if (S.pk.indexOf(p.id) < 0) S.pk.push(p.id);
+        p.caps.forEach(function (c) { if (selectCap(c)) changed = true; });
+      }
+      cartEdited(); focusCat('[data-pk="' + p.id + '"]');
       return;
     }
     if (t.closest('#select-all')) { selectAll(); return; }
@@ -550,7 +570,7 @@
   $('confirm').addEventListener('click', buy);
   $('side-buy').addEventListener('click', buy);
 
-  /* ---------- riepilogo laterale «Il tuo ordine»: capability e quantità, pacchetti riconosciuti, fee, canone e primo pagamento ---------- */
+  /* ---------- riepilogo laterale «Il tuo ordine»: capability e quantità, pacchetti attivi, fee, canone e primo pagamento ---------- */
   function renderSide() {
     var p = quote(), h = '';
     if (!p.lines.length) {
@@ -560,7 +580,7 @@
     }
     h += '<p class="dz-lab" style="margin:4px 0 0">Capability selezionate · quantità stimata annua</p><ul class="olist" data-testid="capability-selezionate">' +
       p.lines.map(function (l) { return '<li>' + e(l.name) + '<span>' + D.num(l.qty) + ' ' + e(l.measure) + '</span></li>'; }).join('') + '</ul>';
-    h += p.pacchetti.map(function (x) { return '<p class="pkline" data-testid="riga-pacchetto">Pacchetto ' + e(x.name) + ' riconosciuto · sconto ' + D.scontoPacchetto + '% su fee e canone</p>'; }).join('');
+    h += p.pacchetti.map(function (x) { return '<p class="pkline" data-testid="riga-pacchetto">Pacchetto ' + e(x.name) + ' attivo</p>'; }).join('');
     var x = scontato(), pc = D.num(x.pct) + '%', disc = p.scontoFee > 0;
     function dd(label, v, cls, t) { return '<dt' + (cls ? ' class="' + cls + '"' : '') + '>' + label + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + (t ? ' data-testid="' + t + '"' : '') + '>' + v + '</dd>'; }
     h += '<dl class="sum">' +
@@ -672,7 +692,7 @@
     if (dl) dl.onclick = function () {
       var url, a;
       try {
-        var blob = window.DTPContractPDF({ data: S.data, contract: S.contract, config: S.qty, sconto: S.sconto });
+        var blob = window.DTPContractPDF({ data: S.data, contract: S.contract, config: S.qty, pacchetti: S.pk, sconto: S.sconto });
         url = URL.createObjectURL(blob);
         a = document.createElement('a'); a.href = url; a.download = 'contratto-' + S.contract.id + '.pdf';
         document.body.appendChild(a); a.click();
@@ -903,7 +923,7 @@
       var PRESEL = (qs0.get('servizio') || '').trim();
       if (PRESEL) selectCap(PRESEL);
       var PK = D.pacchettoById((qs0.get('pacchetto') || qs0.get('funnel') || '').trim());
-      if (PK && !PK.soon) PK.caps.forEach(selectCap);
+      if (PK && !PK.soon) { PK.caps.forEach(selectCap); S.pk = [PK.id]; }
     }
   }
   if (S.submitted) lockInputs();

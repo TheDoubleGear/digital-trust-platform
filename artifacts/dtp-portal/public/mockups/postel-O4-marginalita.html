@@ -86,7 +86,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 
 <section class="dtp-card" aria-labelledby="titolo-incassi" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
-<h2 id="titolo-incassi" style="margin: 0; font-size: 18px; font-weight: 600">Fatturato e incassato: 38,00 k€ da incassare, di cui 2,50 k€ scaduti</h2>
+<h2 id="titolo-incassi" style="margin: 0; font-size: 18px; font-weight: 600">Fatturato e incassato: 38,00 k€ da incassare, di cui 2,50 k€ scaduti</h2>
 <p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ciclo attivo da inizio anno: emissione, esito del Sistema di Interscambio, incasso e riconciliazione.</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
@@ -123,14 +123,14 @@ a{color:#0047BB}a:hover{color:#003A99}
 </li>
 </sc-for>
 </ul>
-<p style="margin: 0; font-size: 13px; color: #4D5762">Lettura: la Conservazione costa 16,50 € ogni 1.000 documenti (servizio di conservazione esterno) contro un prezzo medio di 20,00 € ogni 1.000 documenti. Document Composition, la capability con più volumi documentali, resta sotto il 50%.</p>
+<p style="margin: 0; font-size: 13px; color: #4D5762">Lettura: la Conservazione costa 16,50 € ogni 1.000 documenti (servizio di conservazione esterno) contro un prezzo medio di 20,00 € ogni 1.000 documenti. Document Composition, la capability con più volumi documentali, resta sotto il 50%.</p>
 </section>
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px">
 <section class="dtp-card" aria-labelledby="titolo-settore" style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h2 id="titolo-settore" style="margin: 0; font-size: 18px; font-weight: 600">Retail e servizi è il settore meno redditizio: 44% di margine</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ricavi, costi diretti e margine per settore (canone mensile del tenant, componente variabile e overage)</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ricavi, costi diretti e margine per settore (fee di attivazione, canone mensile del tenant e consumo)</p>
 </div>
 <div role="table" aria-label="Margine per settore" style="font-size: 14px">
 <div role="row" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.6fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC; text-align: right">
@@ -175,25 +175,42 @@ a{color:#0047BB}a:hover{color:#003A99}
 </section>
 </div>
 
+<section class="dtp-card" aria-labelledby="titolo-componenti" data-testid="ricavi-componente" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h2 id="titolo-componenti" style="margin: 0; font-size: 18px; font-weight: 600">Ricavi per componente</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Gennaio → ottobre 2026 · fee di attivazione del tenant, canone mensile e consumo effettivo pagato per scaglioni</p>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{components}}" as="c" hint-placeholder-count="3">
+<li style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><strong style="font-weight: 600">{{c.name}}</strong><span style="color: #4D5762; white-space: nowrap"><strong style="color: #1A1C1E; font-weight: 600">{{c.v}}</strong> · {{c.share}}</span></div>
+<div style="height: 10px; border-radius: 5px; background: #E4EAF2"><div style="width: {{c.w}}; height: 10px; border-radius: 5px; background: {{c.color}}"></div></div>
+</li>
+</sc-for>
+</ul>
+</section>
+
 <section class="dtp-card" aria-labelledby="titolo-unitari" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h2 id="titolo-unitari" style="margin: 0; font-size: 18px; font-weight: 600">Prezzo medio realizzato e costo unitario</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Euro ogni 1.000 unità, gennaio → ottobre 2026 · il prezzo comprende la quota di canone e l'overage</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Euro ogni 1.000 unità, gennaio → ottobre 2026 · il prezzo medio realizzato comprende la quota di canone e il consumo; il prezzo medio a consumo considera solo il consumo pagato per scaglioni</p>
 </div>
 <div style="overflow-x: auto">
-<div role="table" aria-label="Prezzo e costo unitario per capability, ogni 1.000 unità" style="min-width: 760px; font-size: 13px">
-<div role="row" style="display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC; text-align: right">
+<div role="table" aria-label="Prezzo e costo unitario per capability, ogni 1.000 unità" style="min-width: 900px; font-size: 13px">
+<div role="row" style="display: grid; grid-template-columns: 2fr 0.8fr 1fr 1fr 1fr 1fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC; text-align: right">
 <span role="columnheader" style="padding: 10px; text-align: left">Capability</span>
 <span role="columnheader" style="padding: 10px">Volume</span>
-<span role="columnheader" style="padding: 10px">Prezzo medio ogni 1.000 unità</span>
+<span role="columnheader" style="padding: 10px">Prezzo medio realizzato ogni 1.000 unità</span>
+<span role="columnheader" style="padding: 10px">Prezzo medio a consumo ogni 1.000 unità</span>
 <span role="columnheader" style="padding: 10px">Costo ogni 1.000 unità</span>
 <span role="columnheader" style="padding: 10px">Margine ogni 1.000 unità</span>
 </div>
 <sc-for list="{{unit}}" as="u" hint-placeholder-count="9">
-<div role="row" style="display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr 1fr; border-bottom: 1px solid #EAEFF5; text-align: right">
+<div role="row" style="display: grid; grid-template-columns: 2fr 0.8fr 1fr 1fr 1fr 1fr; border-bottom: 1px solid #EAEFF5; text-align: right">
 <span role="rowheader" style="padding: 10px; text-align: left; font-weight: 500">{{u.name}}</span>
 <span role="cell" style="padding: 10px">{{u.vol}}</span>
 <span role="cell" style="padding: 10px">{{u.price}}</span>
+<span role="cell" style="padding: 10px">{{u.cons}}</span>
 <span role="cell" style="padding: 10px">{{u.cost}}</span>
 <span role="cell" style="padding: 10px; font-weight: 600; color: {{u.color}}">{{u.marg}}</span>
 </div>
@@ -207,7 +224,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h2 id="titolo-passivo" style="margin: 0; font-size: 18px; font-weight: 600">Ciclo passivo: costi diretti del 7,1% sopra il budget</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">1,43 M€ contro 1,34 M€ di budget a ottobre · lo scostamento viene dalle verifiche manuali e dal fornitore di riconoscimento</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">1,43 M€ contro 1,34 M€ di budget a ottobre · lo scostamento viene dalle verifiche manuali e dal fornitore di riconoscimento</p>
 </div>
 <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4D5762; font-weight: 500">Stato fatture<select style="min-height: 44px; min-width: 180px; padding: 0 10px; border-radius: 6px; border: 1px solid #B8C2CF; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1C1E"><option>Tutte</option><option>Da approvare</option><option>Approvate</option><option>Pagate</option></select></label>
 </div>
@@ -237,7 +254,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </div>
 </div>
-<p style="margin: 0; font-size: 13px; color: #4D5762">Costi indiretti esclusi (infrastruttura cloud, supporto, personale): 520,00 k€ a ottobre. Con questi il margine di contribuzione scende al 44,9%.</p>
+<p style="margin: 0; font-size: 13px; color: #4D5762">Costi indiretti esclusi (infrastruttura cloud, supporto, personale): 520,00 k€ a ottobre. Con questi il margine di contribuzione scende al 44,9%.</p>
 </section>
 </sc-if>
 
@@ -359,24 +376,24 @@ class Component extends DCLogic {
     var filters = [{ label: 'Periodo', value: 'Gen → ott 2026' }, { label: 'Settore', value: 'Tutti' }, { label: 'Capability', value: 'Tutte' }, { label: 'Cliente', value: 'Tutti' }];
     if (isCdg) filters.push({ label: 'Fornitore', value: 'Tutti' });
     var kpis = [
-      { label: 'Ricavi YTD', value: '3,42 M€', color: '#1A1C1E', sub: 'canoni 3,07 M€ · overage 357,00 k€' },
-      { label: 'Costi diretti', value: '1,43 M€', color: '#1A1C1E', sub: '41,8% dei ricavi' },
-      { label: 'Margine lordo', value: '1,99 M€', color: '#1A1C1E', sub: 'ricavi meno costi diretti' },
+      { label: 'Ricavi YTD', value: DTP.eurK(3420000), color: '#1A1C1E', sub: 'fee ' + DTP.eurK(57500) + ' · canoni ' + DTP.eurK(3005500) + ' · consumo ' + DTP.eurK(357000) },
+      { label: 'Costi diretti', value: '1,43 M€', color: '#1A1C1E', sub: '41,8% dei ricavi' },
+      { label: 'Margine lordo', value: '1,99 M€', color: '#1A1C1E', sub: 'ricavi meno costi diretti' },
       { label: 'Margine %', value: '58,3%', color: '#1A6B4A', sub: '+1,6 punti rispetto al 2025' }
     ];
     if (isCdg) {
-      kpis.push({ label: 'Costo medio ogni 1.000 transazioni', value: '145,00 €', color: '#1A1C1E', sub: '9,8 M transazioni da inizio anno' });
-      kpis.push({ label: 'Fatture passive da approvare', value: '6', color: '#855800', sub: '61,00 k€ da 4 fornitori' });
+      kpis.push({ label: 'Costo medio ogni 1.000 transazioni', value: '145,00 €', color: '#1A1C1E', sub: '9,8 M transazioni da inizio anno' });
+      kpis.push({ label: 'Fatture passive da approvare', value: '6', color: '#855800', sub: '61,00 k€ da 4 fornitori' });
     }
     var S = [
-      ['Conservazione', 286.5, 236.3, 14.33, 0.020, 0.0165],
-      ['Document Composition', 861.9, 466.3, 4.31, 0.200, 0.108],
-      ['Firma elettronica avanzata (FEA)', 1102.9, 491.2, 3.68, 0.300, 0.134],
-      ['Business Communication', 165.1, 69.0, 3.83, 0.043, 0.018],
-      ['Invio SdI', 89.4, 33.1, 1.10, 0.081, 0.030]
+      ['Conservazione', 286.5, 236.3, 14.33, 0.020, 0.0165, 0.022],
+      ['Document Composition', 861.9, 466.3, 4.31, 0.200, 0.108, 0.163],
+      ['Firma elettronica avanzata (FEA)', 1102.9, 491.2, 3.68, 0.300, 0.134, 0.262],
+      ['Business Communication', 165.1, 69.0, 3.83, 0.043, 0.018, 0.054],
+      ['Invio SdI', 89.4, 33.1, 1.10, 0.081, 0.030, 0.085]
     ];
     var pct = function (x) { return x.toFixed(1).replace('.', ',') + '%'; };
-    /* x in migliaia di euro → «357,00 k€» / «1,10 M€»; costi e prezzi unitari interni riferiti a 1.000 unità. */
+    /* x in migliaia di euro → «357,00 k€» / «1,10 M€»; costi e prezzi unitari interni riferiti a 1.000 unità. */
     var k = function (x) { return DTP.eurK(x * 1000); };
     var eu = function (x) { return DTP.eur(x * 1000); };
     var bySvc = S.map(function (s, i) {
@@ -389,11 +406,14 @@ class Component extends DCLogic {
     });
     var unit = S.map(function (s) {
       var mu = s[4] - s[5];
-      return { name: s[0], vol: s[3].toLocaleString('it-IT', { minimumFractionDigits: 2 }) + ' M', price: eu(s[4]), cost: eu(s[5]), marg: eu(mu), color: mu / s[4] < 0.3 ? '#A3201A' : '#1A1C1E' };
+      return { name: s[0], vol: s[3].toLocaleString('it-IT', { minimumFractionDigits: 2 }) + ' M', price: eu(s[4]), cons: eu(s[6]), cost: eu(s[5]), marg: eu(mu), color: mu / s[4] < 0.3 ? '#A3201A' : '#1A1C1E' };
     });
     var bySector = [['Retail e servizi', 257.4, 146.5], ['Energia e utility', 475.5, 236.1], ['Telecomunicazioni', 540.2, 231.8], ['Assicurazioni', 1023.3, 415.9], ['Banche e finanza', 1128.4, 399.8]].map(function (b) {
       var m = (b[1] - b[2]) / b[1] * 100;
       return { name: b[0], rev: k(b[1]), cost: k(b[2]), marg: k(b[1] - b[2]), pct: pct(m), w: m.toFixed(1) + '%', color: m < 50 ? '#B03A0B' : '#1A1C1E' };
+    });
+    var components = [['Fee di attivazione', 57.5, '#6E8FCF'], ['Canone mensile', 3005.5, '#0047BB'], ['Consumo', 357, '#13877E']].map(function (c) {
+      return { name: c[0], v: k(c[1]), share: pct(c[1] / 3420 * 100) + ' dei ricavi', w: (c[1] / 3420 * 100).toFixed(1) + '%', color: c[2] };
     });
     var mv = [56.5, 56.9, 57.4, 57.8, 58.3, 58.6, 59.0, 58.1, 59.7, 60.3];
     var ml = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott'];
@@ -408,20 +428,20 @@ class Component extends DCLogic {
       ticks: ml.map(function (l, i) { return { l: l, x: f1(X(i)) }; })
     };
     var suppliers = [
-      ['Certa Trust S.p.A.', 'Certificati e firma FEQ / FEA', 'Firma elettronica avanzata (FEA)', 491.2, 470, '1 · 9,00 k€'],
-      ['DocFactory S.r.l.', 'Composizione documenti', 'Document Composition', 466.3, 450, '2 · 21,00 k€'],
-      ['ArchiviaNorma S.r.l.', 'Conservazione', 'Conservazione', 236.3, 190, '2 · 26,00 k€'],
-      ['MessaggiPro S.r.l.', 'SMS, e-mail e codici OTP', 'Notifiche, Firma elettronica avanzata (FEA)', 152.2, 160, '1 · 5,00 k€'],
+      ['Certa Trust S.p.A.', 'Certificati e firma FEQ / FEA', 'Firma elettronica avanzata (FEA)', 491.2, 470, '1 · 9,00 k€'],
+      ['DocFactory S.r.l.', 'Composizione documenti', 'Document Composition', 466.3, 450, '2 · 21,00 k€'],
+      ['ArchiviaNorma S.r.l.', 'Conservazione', 'Conservazione', 236.3, 190, '2 · 26,00 k€'],
+      ['MessaggiPro S.r.l.', 'SMS, e-mail e codici OTP', 'Notifiche, Firma elettronica avanzata (FEA)', 152.2, 160, '1 · 5,00 k€'],
       ['Canale SDI S.r.l.', 'Canale SDI', 'Invio SdI', 33.1, 35, '—']
     ].map(function (r) {
       var d = (r[3] / r[4] - 1) * 100;
       return { name: r[0], cat: r[1], svc: r[2], cost: k(r[3]), budget: k(r[4]), delta: (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1).replace('.', ',') + '%', dColor: d > 10 ? '#A3201A' : (d > 0 ? '#B03A0B' : '#1A6B4A'), todo: r[5] };
     });
-    return { cash: [
-        { label: 'Fatturato', value: '3,41 M€', sub: '1.912 fatture emesse', color: '#1A1C1E' },
-        { label: 'Incassato', value: '3,37 M€', sub: '98,9% del fatturato', color: '#1A6B4A' },
-        { label: 'Da incassare, non scaduto', value: '35,60 k€', sub: '41 fatture', color: '#1A1C1E' },
-        { label: 'Scaduto (insoluti)', value: '6,50 k€', sub: '4 clienti · solleciti in corso, 1 tenant sospeso', color: '#A3201A' },
+    return { components: components, cash: [
+        { label: 'Fatturato', value: '3,41 M€', sub: '1.912 fatture emesse', color: '#1A1C1E' },
+        { label: 'Incassato', value: '3,37 M€', sub: '98,9% del fatturato', color: '#1A6B4A' },
+        { label: 'Da incassare, non scaduto', value: '35,60 k€', sub: '41 fatture', color: '#1A1C1E' },
+        { label: 'Scaduto (insoluti)', value: '6,50 k€', sub: '4 clienti · solleciti in corso, 1 tenant sospeso', color: '#A3201A' },
         { label: 'Scarti SdI', value: '3', sub: 'su 1.912 · tutti riemessi', color: '#855800' }
       ],
       who: WHO[P], nav: nav, ext: ext, isCdg: isCdg,
