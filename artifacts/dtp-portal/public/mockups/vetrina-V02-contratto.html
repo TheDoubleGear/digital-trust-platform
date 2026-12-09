@@ -57,7 +57,7 @@
 
 <div class="demo" role="note">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
-<span><strong>Prototipo dimostrativo.</strong> Usa solo dati di prova. Nessun file viene caricato, nessuna e-mail viene inviata, nessuna verifica e nessun pagamento vengono eseguiti e non viene creato alcun account: accesso e pagamento di Postel sono simulati. I dati del percorso (carrello, codici, dati e stato dei passi) restano in questa scheda del browser anche quando passi dalle pagine di accesso e di pagamento simulate; nessuna password viene salvata. «Ripristina dati demo» nella pagina di accesso demo li azzera.</span>
+<span><strong>Prototipo dimostrativo.</strong> Usa solo dati di prova. Nessun file viene caricato, nessuna e-mail viene inviata, nessuna verifica e nessun pagamento vengono eseguiti e non viene creato alcun account: accesso e pagamento di Postel sono simulati. I dati del percorso (configurazione, codici, dati e stato dei passi) restano in questa scheda del browser anche quando passi dalle pagine di accesso e di pagamento simulate; nessuna password viene salvata. «Ripristina dati demo» nella pagina di accesso demo li azzera.</span>
 </div>
 
 <div class="assist" id="assist-band" role="note" data-testid="band-modalita-assistita" hidden></div>
@@ -69,8 +69,7 @@
 
 <!-- PASSO 1: CONFIGURAZIONE -->
 <section class="card panel" id="s1" aria-labelledby="t1">
-<div><h1 id="t1" tabindex="-1">Configura funnel, capability e quantità</h1><p class="lead">Componi la tua offerta: scegli funnel e capability con le quantità. Il prezzo è calcolato dalla piattaforma come componente variabile, con lo sconto funnel, fee di attivazione e canone mensile del tenant. Se una capability ne richiede un'altra, la aggiungiamo noi al carrello.</p></div>
-<div class="selall"><button type="button" class="btn btn-o" id="select-all" aria-describedby="select-all-h" data-testid="button-seleziona-tutto">Seleziona tutto</button><span class="hint" id="select-all-h">Aggiunge ogni capability acquistabile come capability singola, con la quantità minima; le quantità già più alte restano invariate. Non aggiunge funnel: lo sconto funnel si applica in automatico se le capability compongono un funnel.</span></div>
+<div><h1 id="t1" tabindex="-1">Configura capability e quantità stimate</h1><p class="lead">Componi la tua offerta: scegli un pacchetto preconfigurato o le singole capability, con la quantità stimata annua. La piattaforma calcola fee di attivazione e canone mensile del tenant, con lo sconto pacchetto; l'utilizzo si paga a consumo, ai prezzi degli scaglioni. Se una capability ne richiede un'altra, la selezioniamo noi.</p></div>
 <div id="cat"></div>
 <div class="discount" id="discount-box" hidden>
 <div class="f"><label for="sconto">Sconto sul prezzo complessivo (%)</label><input id="sconto" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="sconto-h" data-testid="input-sconto"><span class="hint" id="sconto-h"></span><span class="err" id="sconto-e" role="alert"></span></div>
@@ -114,7 +113,7 @@
 
 <!-- PASSO 4: CONTRATTO -->
 <section class="card panel" id="s3" aria-labelledby="t3" hidden>
-<div id="s3-head"><h1 id="t3" tabindex="-1">Contratto</h1><p class="lead">Scarica il contratto generato con i soli funnel e capability configurati e i tuoi dati, firmalo con la firma digitale del legale rappresentante fuori da questa pagina e caricalo come allegato.</p></div>
+<div id="s3-head"><h1 id="t3" tabindex="-1">Contratto</h1><p class="lead">Scarica il contratto generato con le sole capability configurate, le quantità stimate e i tuoi dati, firmalo con la firma digitale del legale rappresentante fuori da questa pagina e caricalo come allegato.</p></div>
 <div id="contract"></div>
 <div class="actions" id="s3-actions"><button type="button" class="btn btn-o" data-go="3" id="back3">Indietro ai dati</button><button type="button" class="btn btn-p btn-lg" id="submit">Invia la richiesta di attivazione</button></div>
 </section>
@@ -132,7 +131,7 @@
 <div class="codebox" id="code-restore">
 <label for="code-in"><strong>Hai un codice di configurazione?</strong></label>
 <div class="coderow"><input id="code-in" autocomplete="off" spellcheck="false" placeholder="Es. DTP-AB12-CD34" aria-describedby="code-in-h code-in-e"><button type="button" class="btn btn-o" id="code-apply">Ripristina</button></div>
-<span class="hint" id="code-in-h">Ripristina funnel, capability e quantità salvati con il codice.</span>
+<span class="hint" id="code-in-h">Ripristina capability e quantità stimate salvate con il codice.</span>
 <span class="err" id="code-in-e" role="alert"></span>
 </div>
 <div class="codebox coupon" id="coupon-box"></div>

@@ -32,8 +32,10 @@ test('gli stati di consumo restano dimostrabili: uno esaurito, uno critico, uno 
   const p = openPage('cliente-M1-panoramica.html', 'lr');
   const E = p.w.DTP.esempio;
   const states = Object.values(E.consumi).map(c => c[2]).sort();
-  assert.deepEqual(JSON.parse(JSON.stringify(states)), ['crit', 'ok', 'ok', 'out', 'warn']);
-  assert.deepEqual(Object.keys(E.config).sort(), ['cons', 'doc', 'firma', 'not', 'sdi'], 'stessa configurazione, con sdi al posto di fat e senza funnel');
+  /* Invio SdI non è più una capability (issue #74): esce dalla configurazione del cliente di esempio. Le altre pagine del
+     portale e della console passano al pagamento a consumo con la issue #75. */
+  assert.deepEqual(JSON.parse(JSON.stringify(states)), ['crit', 'ok', 'out', 'warn']);
+  assert.deepEqual(Object.keys(E.config).sort(), ['cons', 'doc', 'firma', 'not'], 'configurazione senza Invio SdI e senza pacchetti');
   const t = p.text();
   for (const name of FIVE) assert.ok(t.includes(name), name);
   assert.match(t, /Firma elettronica avanzata \(FEA\).*Esaurito/);
@@ -44,21 +46,25 @@ test('gli stati di consumo restano dimostrabili: uno esaurito, uno critico, uno 
   for (const name of FIVE) assert.ok(o5.includes(name), 'O5: ' + name);
 });
 
-test('catalogo di H e interessi di V-05: capability acquistabili e funnel, senza famiglie né assistenza', () => {
+test('catalogo di H e interessi di V-05: capability acquistabili e pacchetti preconfigurati, senza famiglie né assistenza', () => {
   const h = openPage('cliente-H-catalogo.html', 'lr');
   const D = h.w.DTP;
   const hNames = [...h.app.querySelectorAll('#catalogo h3')].map(x => x.textContent.trim());
   assert.deepEqual(hNames, JSON.parse(JSON.stringify(D.services.map(s => s.name))), 'catalogo di H: le capability acquistabili');
-  for (const name of FIVE) assert.ok(hNames.includes(name), name);
+  for (const name of FIVE.filter(n => n !== 'Invio SdI')) assert.ok(hNames.includes(name), name);
+  assert.ok(!hNames.includes('Invio SdI'), 'Invio SdI non è più una capability');
   assert.doesNotMatch(h.text(), /Famiglia di servizi|Contratti e documenti/);
   const v5 = openPage('vetrina-V05-consulente.html');
   assert.deepEqual([...v5.w.document.querySelectorAll('input[name="fun"]')].map(i => i.value), ['onboarding', 'firma', 'comunicazioni', 'fatturazione', 'gruppo', 'wallet']);
-  assert.deepEqual([...v5.w.document.querySelectorAll('input[name="svc"]')].map(i => i.value), ['ident', 'doc', 'firma', 'sigillo', 'marca', 'cons', 'not', 'evid', 'acq', 'valid', 'sdi', 'notif', 'gruppo', 'rp', 'issuer', 'eudi']);
+  assert.deepEqual([...v5.w.document.querySelectorAll('input[name="svc"]')].map(i => i.value), ['ident', 'doc', 'firma', 'sigmar', 'cons', 'not', 'wallet']);
+  assert.deepEqual([...v5.w.document.querySelectorAll('#svc h3')].map(h => h.textContent), ['Pacchetti preconfigurati', 'Capability']);
   const v5pre = openPage('vetrina-V05-consulente.html', null, '?servizio=not');
   assert.equal(v5pre.w.document.querySelector('input[name="svc"][value="not"]').checked, true);
-  const v5f = openPage('vetrina-V05-consulente.html', null, '?funnel=firma');
-  assert.equal(v5f.w.document.querySelector('input[name="fun"][value="firma"]').checked, true);
-  assert.equal(v5f.w.document.getElementById('side-buy').getAttribute('href'), 'vetrina-V02-contratto.html?funnel=firma');
+  for (const q of ['?pacchetto=firma', '?funnel=firma']) {
+    const v5f = openPage('vetrina-V05-consulente.html', null, q);
+    assert.equal(v5f.w.document.querySelector('input[name="fun"][value="firma"]').checked, true, q);
+    assert.equal(v5f.w.document.getElementById('side-buy').getAttribute('href'), 'vetrina-V02-contratto.html?pacchetto=firma', q);
+  }
   assert.equal(openPage('vetrina-V05-consulente.html', null, '?servizio=pix').w.document.querySelector('input[name="svc"][value="pix"]'), null, 'l’assistenza non è un servizio venduto');
 });
 
