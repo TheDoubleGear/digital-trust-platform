@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-labelledby="t">
-<title id="t">Marca temporale che attesta data e ora di un documento</title>
-<defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0B2A5B" flood-opacity=".16"/></filter></defs>
-<rect width="240" height="140" fill="#F2F7FF"/>
-<circle cx="120" cy="74" r="58" fill="#E1ECFF"/>
-<g fill="#9DBDF2" opacity=".45"><circle cx="26" cy="24" r="2"/><circle cx="26" cy="36" r="2"/><circle cx="38" cy="24" r="2"/><circle cx="38" cy="36" r="2"/><circle cx="50" cy="24" r="2"/><circle cx="50" cy="36" r="2"/><circle cx="190" cy="108" r="2"/><circle cx="190" cy="120" r="2"/><circle cx="202" cy="108" r="2"/><circle cx="202" cy="120" r="2"/><circle cx="214" cy="108" r="2"/><circle cx="214" cy="120" r="2"/></g>
-<g filter="url(#s)"><rect x="50" y="22" width="84" height="102" rx="8" fill="#FFFFFF"/><rect x="62" y="34" width="60" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="62" y="45" width="48" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="62" y="56" width="56" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="62" y="67" width="40" height="4.5" rx="2.25" fill="#C9D6EC"/><rect x="62" y="96" width="60" height="16" rx="4" fill="#E5EFFF"/><text x="92" y="108" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="9" font-weight="700" fill="#0047BB">12:04:37</text></g><g filter="url(#s)"><circle cx="168" cy="74" r="30" fill="#EEDC00"/><circle cx="168" cy="74" r="23" fill="#FFFFFF"/><path d="M168 58v16l10 7" fill="none" stroke="#0B2A5B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="168" cy="74" r="2.6" fill="#0047BB"/></g>
-</svg>

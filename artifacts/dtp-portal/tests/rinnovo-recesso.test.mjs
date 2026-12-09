@@ -58,7 +58,7 @@ test('rinnovo alle stesse condizioni (LR): riepilogo, poteri verificati, firma e
   assert.match(d, /Nuovo periodo dal 1 mar 2027 al 29 feb 2028/);
   assert.match(d, /Durata 12 mesi valore d’esempio/);
   assert.match(d, /Canone mensile del tenant 1.000,00 € valore segnaposto \[DA DEFINIRE\]/);
-  assert.match(d, /Valore del nuovo periodo 12.600,00 € \/ anno/);
+  assert.match(d, /Valore del nuovo periodo 12.000,00 € \/ anno/);
   assert.match(p.box('poteri-rinnovo'), /Poteri di rappresentanza verificati · esito simulato/);
   assert.match(p.box('accettazione-rinnovo'), /Nuova accettazione richiesta.*firma simulata.*verifica in automatico/);
   p.click('Firma e conferma il rinnovo');
@@ -96,14 +96,14 @@ test('rinnovo con «Cambia offerta»: composizione con prezzo ricalcolato, senza
   p.app.querySelector('[aria-label="Aggiungi 1.000 unità a Firma elettronica avanzata (FEA)"]').click();
   const d = p.box('dlg-rinnovo');
   assert.match(d, /Firma elettronica avanzata \(FEA\) da 20.000 a 22.000 unità/);
-  assert.match(d, /Componente variabile 12.200,00 € periodo in corso 11.600,00 €/);
-  assert.match(d, /Valore del nuovo periodo 13.200,00 € \/ anno/);
+  assert.match(d, /Componente variabile 11.600,00 € periodo in corso 11.000,00 €/);
+  assert.match(d, /Valore del nuovo periodo 12.600,00 € \/ anno/);
   assert.match(d, /Riduzione di capability o quantità: \[DA DEFINIRE\]/);
   p.click('Firma e conferma il rinnovo');
   const r = p.w.DTPModifiche.latest('rinnovo');
   assert.equal(r.what, 'Rinnovo del contratto con cambio dell’offerta');
   assert.equal(r.data.config.firma, 22000);
-  assert.equal(r.amount, 13200);
+  assert.equal(r.amount, 12600);
   assert.match(r.detail, /Firma elettronica avanzata \(FEA\) da 20.000 a 22.000 unità/);
 });
 

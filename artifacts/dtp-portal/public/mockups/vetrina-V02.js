@@ -1,7 +1,8 @@
 /* V02 – attivazione in cinque passi: Servizi → Accesso → Dati → Contratto → Pagamento.
-   Il carrello contiene funnel (gruppi di capability con lo sconto funnel) e capability singole: S.funnels e S.qty.
+   La configurazione è un unico elenco di capability con la quantità stimata annua (S.qty); i pacchetti preconfigurati sono
+   comandi che selezionano le loro capability e si riconoscono in automatico per lo sconto pacchetto su fee e canone.
    Accesso e pagamento passano dai sistemi di Postel, esterni e simulati (V-06 e V-07): la bozza del percorso
-   (carrello, codici, dati, stato dei passi, riferimento della richiesta) resta in sessionStorage di questa scheda,
+   (configurazione, codici, dati, stato dei passi, riferimento della richiesta) resta in sessionStorage di questa scheda,
    così sopravvive all'uscita verso quelle pagine. Nessuna password viene mai conservata.
    Codici di configurazione e codici sconto dimostrativi sono salvati in localStorage di questo browser. */
 (function () {
@@ -37,7 +38,7 @@
   };
   function fresh() {
     return {
-      step: 1, qty: {}, funnels: [], pendingRemove: null, configured: false, autoAdded: [], code: null, codeErr: '', restored: '',
+      step: 1, qty: {}, configured: false, autoAdded: [], code: null, codeErr: '', restored: '',
       coupon: null, couponErr: '', couponCode: null, scontoLost: 0,
       data: null, dirty: false, registro: '', prefillFor: '', prefilled: [], verifPre: null,
       contract: null, downloaded: false, downloadErr: '', file: null, fileErr: '', acks: [false, false, false], invalidNote: false,
@@ -77,47 +78,46 @@
     if (S.registro) { var r = $('registro-' + S.registro); if (r) r.checked = true; }
     /* Esito del pagamento registrato dal sistema di pagamento simulato (V-07) nella bozza. */
     if (d.paidAt && S.submitted) { S.paid = true; S.pay = 'ora'; }
-    var n = D.normalizeCart({ funnels: S.funnels, qty: S.qty }); S.funnels = n.funnels; S.qty = n.qty;
+    /* Bozze salvate prima del pagamento a consumo: gruppi funnel espansi, «sigillo» e «marca» letti come «sigmar». */
+    S.qty = D.normalizeConfig({ funnels: d.funnels, qty: S.qty });
     return true;
   }
 
-  /* ---------- carrello: funnel, capability singole e dipendenze ---------- */
-  function cart() { return { funnels: S.funnels, qty: S.qty }; }
-  function quote() { return D.priceCart(cart()); }
-  function items() {
-    return quote().lines.map(function (l) {
-      return { key: l.id, name: l.name, funnel: l.funnel, detail: D.num(l.qty) + ' unità × ' + D.eur(l.unit), price: l.amount };
-    });
-  }
-  function scontato() { return D.applySconto(quote(), S.sconto); }
-  function total() { return scontato().totale.netto; }
-  function group(id) { return S.funnels.filter(function (g) { return g.id === id; })[0] || null; }
-  function addFunnel(id) { if (group(id)) return false; var g = D.newGroup(id); if (!g) return false; S.funnels.push(g); return true; }
+  /* ---------- configurazione: capability, quantità stimate e dipendenze ---------- */
+  function quote() { return D.quote(S.qty); }
+  function items() { return quote().lines; }
+  function scontato() { return D.scontoCodice(quote(), S.sconto); }
+  function total() { return scontato().primo.netto; }
   function requiredBy(id) {
     return D.services.filter(function (s) { return S.qty[s.id] > 0 && s.deps.indexOf(id) >= 0; }).map(function (s) { return s.name; });
   }
-  function addWithDeps(id) {
+  /* Selezione di una capability alla quantità minima (una già selezionata mantiene la quantità scelta), con le dipendenze. */
+  function selectCap(id) {
     var s = D.byId(id);
-    S.qty[id] = (S.qty[id] || 0) + s.step;
+    if (!D.buyable(s) || S.qty[id] > 0) return false;
+    S.qty[id] = s.step;
     s.deps.forEach(function (d) {
       if (S.qty[d] > 0) return;
       S.autoAdded.push({ dep: d, by: id });
-      addWithDeps(d);
+      selectCap(d);
     });
+    return true;
   }
-  /* Configurazione per cui è stato rilasciato un codice sconto: funnel (con le opzionali scelte), capability singole e quantità. */
-  function couponCart(rec) { return { funnels: rec.funnels || [], qty: rec.qty || {} }; }
+  function unselectCap(id) { if (!(S.qty[id] > 0) || requiredBy(id).length) return false; delete S.qty[id]; return true; }
+  function packOn(p) { return p.caps.every(function (c) { return S.qty[c] > 0; }); }
+  /* Configurazione per cui è stato rilasciato un codice sconto: capability e quantità stimate. */
+  function couponQty(rec) { return D.normalizeConfig(rec); }
   function invalidate() {
     if (S.contract || S.downloaded || S.file) S.invalidNote = true;
     S.contract = null; S.downloaded = false; S.downloadErr = ''; S.file = null; S.fileErr = ''; S.acks = [false, false, false];
   }
-  /* Il codice sconto vale solo per la configurazione per cui è stato rilasciato: se cambia, lo sconto decade. */
+  /* Il codice sconto vale solo per la configurazione per cui è stato rilasciato: se cambiano capability o quantità, lo sconto decade. */
   function cartEdited() {
-    if (!ASSIST && S.coupon && !D.sameCart(cart(), couponCart(S.coupon))) { S.scontoLost = S.coupon.pct; S.coupon = null; S.sconto = 0; }
+    if (!ASSIST && S.coupon && !D.sameQty(S.qty, couponQty(S.coupon))) { S.scontoLost = S.coupon.pct; S.coupon = null; S.sconto = 0; }
     cartChanged();
   }
   function cartChanged() {
-    S.dirty = true; S.configured = false; S.restored = ''; S.verifPre = null; S.pendingRemove = null;
+    S.dirty = true; S.configured = false; S.restored = ''; S.verifPre = null;
     if (S.code) S.code.stale = true;
     S.autoAdded = S.autoAdded.filter(function (a) { return S.qty[a.by] > 0 && S.qty[a.dep] > 0; });
     invalidate(); render();
@@ -132,15 +132,15 @@
   function generateCode(ev) {
     var from = ev && ev.currentTarget && ev.currentTarget.id === 'gen-code' ? 'gen-code' : 'side-gen';
     S.codeErr = ''; S.couponCode = null;
-    if (!items().length) { S.code = null; S.codeErr = 'Aggiungi almeno un funnel o una capability prima di generare il codice.'; render(); return; }
+    if (!items().length) { S.code = null; S.codeErr = 'Seleziona almeno una capability prima di generare il codice.'; render(); return; }
     if (S.scontoErr) { S.code = null; S.codeErr = 'Correggi lo sconto prima di generare il codice: ' + S.scontoErr; render(); return; }
     try {
-      var qty = JSON.parse(JSON.stringify(S.qty)), funnels = JSON.parse(JSON.stringify(S.funnels)), at = new Date().toISOString();
-      /* Il codice di configurazione contiene solo funnel (con le opzionali scelte), capability singole e quantità:
-         nessuno sconto, nessun nome, nessun dato. */
+      var qty = JSON.parse(JSON.stringify(S.qty)), at = new Date().toISOString();
+      /* Il codice di configurazione contiene solo capability e quantità stimate: nessun pacchetto (si riconoscono al
+         ripristino), nessuno sconto, nessun nome, nessun dato. */
       var all = readStore(CODE_KEY), code = newCode('DTP');
       while (all[code]) code = newCode('DTP');
-      all[code] = { qty: qty, funnels: funnels, at: at };
+      all[code] = { qty: qty, at: at };
       localStorage.setItem(CODE_KEY, JSON.stringify(all));
       S.code = { value: code, stale: false };
       /* In modalità assistita, con uno sconto, il commerciale genera anche il codice sconto: registra la percentuale
@@ -148,7 +148,7 @@
       if (ASSIST && S.sconto > 0) {
         var cs = readStore(COUPON_KEY), sc = newCode('SC');
         while (cs[sc]) sc = newCode('SC');
-        cs[sc] = { pct: S.sconto, qty: qty, funnels: funnels, commerciale: COMMERCIALE, at: at };
+        cs[sc] = { pct: S.sconto, qty: qty, commerciale: COMMERCIALE, at: at };
         localStorage.setItem(COUPON_KEY, JSON.stringify(cs));
         S.couponCode = sc;
       }
@@ -170,9 +170,9 @@
     $('code-in').setAttribute('aria-invalid', err ? 'true' : 'false');
     $('code-in-e').textContent = err;
     if (err) { $('code-in').focus(); return; }
-    /* I codici generati prima della nuova offerta possono contenere «fat»: si leggono come «sdi» (Invio SdI). */
-    var n = D.normalizeCart({ funnels: saved.funnels, qty: saved.qty });
-    S.qty = n.qty; S.funnels = n.funnels; S.autoAdded = [];
+    /* Codici generati prima del pagamento a consumo: gruppi funnel espansi nelle capability, «sigillo» e «marca» letti come
+       «sigmar» con la quantità maggiore, capability uscite dal catalogo ignorate. */
+    S.qty = D.normalizeConfig(saved); S.autoAdded = [];
     cartEdited();
     S.restored = v; S.code = null;
     $('code-in').value = '';
@@ -186,13 +186,13 @@
     else {
       try { rec = readStore(COUPON_KEY)[v]; } catch (x) { err = 'Non è possibile leggere i codici salvati: il browser non consente di accedere ai dati di questo sito.'; }
       if (!err && !rec) err = 'Codice sconto non trovato in questo browser. Controlla di averlo scritto correttamente.';
-      else if (!err && !items().length) err = 'Il carrello è vuoto: ripristina prima la configurazione con il codice ricevuto dal commerciale.';
-      else if (!err && !D.sameCart(cart(), couponCart(rec))) err = 'Il codice sconto è stato rilasciato per un’altra configurazione di funnel, capability e quantità. Ripristina la configurazione con il codice ricevuto dal commerciale, poi applica lo sconto.';
+      else if (!err && !items().length) err = 'Nessuna capability selezionata: ripristina prima la configurazione con il codice ricevuto dal commerciale.';
+      else if (!err && !D.sameQty(S.qty, couponQty(rec))) err = 'Il codice sconto è stato rilasciato per un’altra configurazione di capability e quantità stimate. Ripristina la configurazione con il codice ricevuto dal commerciale, poi applica lo sconto.';
     }
     if (!err) {
       var sc = D.checkSconto(String(rec.pct));
       if (!sc.ok || !(sc.value > 0)) err = 'Il codice sconto non è valido.';
-      else { S.coupon = { code: v, pct: sc.value, qty: rec.qty, funnels: rec.funnels || [], commerciale: String(rec.commerciale || '') }; S.sconto = sc.value; S.scontoLost = 0; S.couponErr = ''; invalidate(); }
+      else { S.coupon = { code: v, pct: sc.value, qty: couponQty(rec), commerciale: String(rec.commerciale || '') }; S.sconto = sc.value; S.scontoLost = 0; S.couponErr = ''; invalidate(); }
     }
     S.couponErr = err;
     render();
@@ -205,7 +205,7 @@
     box.hidden = false;
     if (S.coupon) {
       box.innerHTML = '<span><strong>Codice sconto</strong></span><div class="coupon-ok" role="status"><span>' + e(S.coupon.code) + ' · sconto ' + D.num(S.coupon.pct) + '% applicato</span><button type="button" id="coupon-rm">Rimuovi</button></div>' +
-        '<span class="hint">Rilasciato dal commerciale per questa configurazione: se cambi funnel, capability o quantità, lo sconto decade. Si applica dopo lo sconto funnel. Validità del codice sconto: [DA DEFINIRE].</span>';
+        '<span class="hint">Rilasciato dal commerciale per questa configurazione: se cambi capability o quantità, lo sconto decade. Si applica a fee e canone dopo lo sconto pacchetto. Validità del codice sconto: [DA DEFINIRE].</span>';
       $('coupon-rm').onclick = function () { if (!S.submitted) removeCoupon(); };
       return;
     }
@@ -383,7 +383,7 @@
 
   function renderStepper() {
     var L = ASSIST ? [['Servizi', 'Configurazione, sconto e codici'], ['Accesso', 'A cura del legale rappresentante'], ['Dati', 'A cura del legale rappresentante'], ['Contratto', 'A cura del legale rappresentante'], ['Pagamento', 'A cura del legale rappresentante']]
-      : [['Servizi', 'Configurazione e carrello'], ['Accesso', 'Account MyPoste Business'], ['Dati', 'Azienda e rappresentante'], ['Contratto', 'Firma e caricamento'], ['Pagamento', 'Riepilogo e pagamento']];
+      : [['Servizi', 'Capability e quantità stimate'], ['Accesso', 'Account MyPoste Business'], ['Dati', 'Azienda e rappresentante'], ['Contratto', 'Firma e caricamento'], ['Pagamento', 'Riepilogo e pagamento']];
     var acc = !!account();
     $('stepper').innerHTML = L.map(function (l, i) {
       var n = i + 1, cur = S.step === n;
@@ -395,66 +395,131 @@
   }
   $('stepper').addEventListener('click', function (ev) { var b = ev.target.closest('[data-step]'); if (b && !b.disabled) go(+b.dataset.step); });
 
-  /* ---------- passo 1: configurazione in due sezioni, Funnel e Capability ---------- */
+  /* ---------- passo 1: pacchetti preconfigurati come comandi ed elenco unico di capability (design/V02-consumo.html) ---------- */
   var VE = D.ESEMPIO;
-  function funnelCard(f, inCart) {
-    var p = D.funnelPrice(f.id);
-    var caps = '<ul class="caps" aria-label="Capability del funnel">' + f.incl.map(function (c) { return '<li>' + e(D.byId(c).name) + '</li>'; }).join('') +
-      f.opt.map(function (c) { return '<li class="opt">' + e(D.byId(c).name) + ' · opzionale</li>'; }).join('') + '</ul>';
-    var foot = f.soon
-      ? '<p class="scard-price"><strong>Prezzo [DA DEFINIRE]</strong></p><p class="scard-note">Funnel evolutivo, non ancora acquistabile</p><button type="button" class="btn btn-l more" disabled>Prossimamente</button>'
-      : '<p class="scard-price"><span class="pr-old">' + D.eur(p.listino) + '</span><strong>' + D.eur(p.netto) + '</strong></p><p class="scard-note">Alla quantità minima, con sconto funnel ' + D.scontoFunnel + '% (' + VE + ')</p>' +
-        (inCart ? '<button type="button" class="btn btn-o more" disabled aria-label="' + e(f.name) + ' è già nel carrello">Nel carrello</button>'
-          : '<button type="button" class="btn btn-p more" data-fadd="' + e(f.id) + '" aria-label="Aggiungi il funnel ' + e(f.name) + '">Aggiungi il funnel</button>');
-    return '<article class="card scard scard-img' + (f.soon ? ' is-soon' : '') + '"><div class="scard-pic"><img src="' + e(f.img) + '" alt="" width="240" height="140" loading="lazy">' +
-      (f.soon ? '<span class="soon">Prossimamente</span>' : '<span class="fbadge">' + e(D.SCONTO_FUNNEL) + '</span>') + '</div>' +
-      '<div class="scard-body"><span class="eyebrow">Funnel</span><h3>' + e(f.name) + '</h3><p class="scard-desc">' + e(f.desc) + '</p>' + caps + '<div class="scard-foot">' + foot + '</div></div></article>';
+  function packBtn(p) {
+    if (p.soon) return '<button type="button" class="pk" disabled>' + e(p.name) + ' <small>Prossimamente</small></button>';
+    var on = packOn(p);
+    return '<button type="button" class="pk" data-pk="' + e(p.id) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + e(p.name) + ' <small>−' + D.scontoPacchetto + '%</small></button>';
   }
-  /* Quantità delle capability di un funnel nel carrello: si aumentano, non scendono sotto la minima.
-     «−» alla quantità minima toglie un'opzionale; per un'inclusa chiede conferma (lo sconto funnel non si applica più). */
-  function groupTable(g) {
-    var f = D.funnelById(g.id);
-    var rows = f.incl.concat(f.opt).filter(function (c) { return g.qty[c] > 0; }).map(function (c) {
-      var sv = D.byId(c), q = g.qty[c], opt = f.opt.indexOf(c) >= 0;
-      return '<tr><td><strong>' + e(sv.name) + '</strong>' + (opt ? '<span class="tag-opt">Opzionale</span>' : '') + '<small>' + D.eur(sv.unit) + ' per unità · minimo ' + D.num(sv.step) + '</small></td>' +
-        '<td><span class="qty"><button type="button" data-gact="dec" data-f="' + e(f.id) + '" data-c="' + e(c) + '" aria-label="' + (q > sv.step ? 'Riduci ' : opt ? 'Togli ' : 'Togli dal funnel ') + e(sv.name) + ' · ' + e(f.name) + '">−</button><output aria-live="polite">' + D.num(q) + '</output><button type="button" data-gact="inc" data-f="' + e(f.id) + '" data-c="' + e(c) + '" aria-label="Aumenta ' + e(sv.name) + ' · ' + e(f.name) + '">+</button></span></td>' +
-        '<td class="r"><strong>' + D.eur(Math.round(q * sv.unit * 100) / 100) + '</strong></td></tr>';
-    }).join('');
-    return '<h3 style="font-size:15px;margin:14px 0 8px">' + e(f.name) + ' · quantità</h3><div class="tscroll"><table class="tbl stack" data-group="' + e(f.id) + '"><thead><tr><th>Capability del funnel</th><th>Quantità</th><th class="r">Importo</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  function capRow(s, q) {
+    var on = q.qty[s.id] > 0, line = on ? q.lines.filter(function (l) { return l.id === s.id; })[0] : null;
+    var pk = line && line.pacchetto ? D.pacchettoById(line.pacchetto) : null, req = requiredBy(s.id), locked = on && req.length > 0;
+    var dep = s.deps.length ? ' Richiede ' + s.deps.map(function (d) { return D.byId(d).name; }).join(', ') + '.' : '';
+    return '<li class="crow' + (on ? '' : ' off') + '" data-cap="' + e(s.id) + '"><input type="checkbox" data-sel="' + e(s.id) + '" aria-label="Seleziona ' + e(s.name) + '"' + (on ? ' checked' : '') + (locked ? ' disabled aria-describedby="lock-' + e(s.id) + '"' : '') + '>' +
+      '<div class="nm"><strong>' + e(s.name) + '</strong><span>' + e(s.desc + dep) + '</span>' + (pk ? '<span class="inpk">Nel pacchetto ' + e(pk.name) + '</span>' : '') +
+      (locked ? '<span class="dep" id="lock-' + e(s.id) + '">Necessaria per ' + e(req.join(', ')) + '</span>' : '') + '</div>' +
+      '<button type="button" class="ibtn" data-info="' + e(s.id) + '" aria-haspopup="dialog" aria-expanded="false" aria-label="Prezzo a consumo di ' + e(s.name) + '">i</button>' +
+      '<div class="cqty"><span class="lab" id="ql-' + e(s.id) + '">Quantità stimata</span><div class="stp" role="group" aria-labelledby="ql-' + e(s.id) + '">' +
+      '<button type="button" data-dec="' + e(s.id) + '" aria-label="Riduci la quantità stimata di ' + e(s.name) + '"' + (on && q.qty[s.id] > s.step ? '' : ' disabled') + '>−</button>' +
+      '<output aria-live="polite">' + (on ? D.num(q.qty[s.id]) : '—') + '</output>' +
+      '<button type="button" data-inc="' + e(s.id) + '" aria-label="Aumenta la quantità stimata di ' + e(s.name) + '"' + (on ? '' : ' disabled') + '>+</button></div></div>' +
+      '<div class="contr">' + (line ? '<b>' + D.eur(line.canone) + '</b> al mese<br>fee ' + D.eur(line.fee) : '—') + '</div></li>';
+  }
+  function soonRow(s) {
+    return '<li class="crow off" data-cap="' + e(s.id) + '"><input type="checkbox" disabled aria-label="' + e(s.name) + ', prossimamente"><div class="nm"><strong>' + e(s.name) + '</strong><span>' + e(s.desc) + '</span><span class="inpk soon-pk">Prossimamente</span></div><span></span><div class="cqty">—</div><div class="contr">[DA DEFINIRE]</div></li>';
   }
   function renderCat() {
-    var h = '';
+    var h = '', q = quote();
     if (S.restored) {
       h += '<div class="okbox" role="status" style="margin-bottom:14px"><span>Configurazione ripristinata dal codice <strong>' + e(S.restored) + '</strong>' +
         (ASSIST ? '. Puoi modificarla e generare un nuovo codice.' : '. Controllala e conferma per proseguire. Se il commerciale ti ha consegnato un codice sconto, inseriscilo nel riepilogo.') + '</span></div>';
     }
     if (S.scontoLost && !ASSIST) h += '<div class="info" role="status" style="margin-bottom:14px">Hai cambiato la configurazione per cui il commerciale ha rilasciato il codice sconto: lo sconto del ' + D.num(S.scontoLost) + '% vale solo per quella configurazione e non si applica più. Per recuperarlo ripristina la configurazione con il codice ricevuto e applica di nuovo il codice sconto.</div>';
-    var fl = D.funnels.filter(function (f) { return !f.soon; }).concat(D.funnels.filter(function (f) { return f.soon; }));
-    h += '<section class="dz-sec" aria-labelledby="t-cf"><h2 id="t-cf" style="font-size:17px">Funnel</h2><p style="font-size:14px">Scegliendo un funnel aggiungi al carrello tutte le sue capability, incluse e opzionali, con lo sconto funnel del ' + D.scontoFunnel + '% (' + VE + '). Le opzionali puoi toglierle nel carrello.</p>' +
-      '<div class="sgrid">' + fl.map(function (f) { return funnelCard(f, !!group(f.id)); }).join('') + '</div>' + S.funnels.map(groupTable).join('') + '</section>';
-    h += '<section class="dz-sec" aria-labelledby="t-cc" style="margin-top:22px"><h2 id="t-cc" style="font-size:17px">Capability</h2><p style="font-size:14px">Le singole capability, con la quantità che ti serve. Se le capability scelte compongono un funnel, lo sconto funnel si applica in automatico.</p>' +
-      '<div class="tscroll"><table class="tbl stack"><thead><tr><th>Capability</th><th>Quantità</th><th class="r">Componente variabile</th></tr></thead><tbody>';
-    D.services.forEach(function (s, i) {
-      var q = S.qty[s.id] || 0, req = requiredBy(s.id);
-      var locked = q > 0 && q <= s.step && req.length > 0;
-      var dep = s.deps.length ? ' · richiede ' + s.deps.map(function (d) { return D.byId(d).name; }).join(', ') : '';
-      h += '<tr class="' + (q ? '' : 'off') + '"><td><strong>' + e(s.name) + '</strong><small>' + D.eur(s.unit) + ' per unità · multipli di ' + D.num(s.step) + e(dep) + '</small>' +
-        (req.length && q ? '<span class="dep" id="lock-' + s.id + '">Necessario per ' + e(req.join(', ')) + ': non si può togliere finché ' + (req.length === 1 ? 'è' : 'sono') + ' nel carrello.</span>' : '') + '</td>' +
-        '<td><span class="qty"><button type="button" data-act="dec" data-i="' + i + '" aria-label="Riduci ' + e(s.name) + '"' + (locked ? ' aria-describedby="lock-' + s.id + '"' : '') + (q && !locked ? '' : ' disabled') + '>−</button><output aria-live="polite">' + (q ? D.num(q) : 'Non incluso') + '</output><button type="button" data-act="inc" data-i="' + i + '" aria-label="Aumenta ' + e(s.name) + '">+</button></span></td>' +
-        '<td class="r"><strong>' + (q ? D.eur(Math.round(q * s.unit * 100) / 100) : '—') + '</strong></td></tr>';
-    });
-    D.capabilities.filter(function (s) { return s.soon; }).forEach(function (s) {
-      h += '<tr class="off"><td><strong>' + e(s.name) + '</strong> <span class="soon inl">Prossimamente</span><small>Non ancora acquistabile · prezzo [DA DEFINIRE]</small></td><td>—</td><td class="r">—</td></tr>';
-    });
-    h += '</tbody></table></div></section>';
-    var notes = S.autoAdded.map(function (a) { return '<div class="info" role="status">Aggiunto ' + e(D.byId(a.dep).name) + ': è necessario per ' + e(D.byId(a.by).name) + '. Puoi modificarne la quantità, ma non toglierlo finché ' + e(D.byId(a.by).name) + ' è nel carrello.</div>'; });
+    h += '<div class="card cfg-box"><div><p class="dz-lab" style="margin:0 0 8px" id="pk-lab">Pacchetti preconfigurati · sconto su fee e canone</p>' +
+      '<div class="pk-row" role="group" aria-labelledby="pk-lab">' + D.pacchetti.map(packBtn).join('') + '</div>' +
+      '<p class="hint" style="margin:8px 0 0;font-size:12px;color:var(--mut)">Un pacchetto seleziona tutte le sue capability alla quantità minima; quelle già selezionate mantengono la quantità scelta. Premuto di nuovo, toglie la selezione alle sue capability. Sconto pacchetto ' + D.scontoPacchetto + '%: ' + VE + '.</p></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><p class="dz-lab" style="margin:0" id="cap-lab">Capability · quantità stimata annua</p>' +
+      '<button type="button" class="btn btn-l" id="select-all" aria-describedby="select-all-h" data-testid="button-seleziona-tutto">Seleziona tutto</button></div>' +
+      '<span class="hint" id="select-all-h" style="margin-top:-8px;font-size:12px;color:var(--mut)">Seleziona ogni capability acquistabile alla quantità minima; le quantità già scelte restano invariate.</span>' +
+      '<ul class="clist" aria-labelledby="cap-lab">' + D.services.map(function (s) { return capRow(s, q); }).join('') + D.capabilities.filter(function (s) { return s.soon; }).map(soonRow).join('') + '</ul></div>';
+    var notes = S.autoAdded.map(function (a) { return '<div class="info" role="status">Selezionata ' + e(D.byId(a.dep).name) + ': è necessaria per ' + e(D.byId(a.by).name) + '. Puoi modificarne la quantità, ma non toglierla finché ' + e(D.byId(a.by).name) + ' è selezionata.</div>'; });
     if (notes.length) h += '<div class="notes">' + notes.join('') + '</div>';
     $('cat').innerHTML = h;
     var n = items().length;
-    var why = !n ? 'Aggiungi almeno un funnel o una capability al carrello' : S.scontoErr ? 'Correggi lo sconto' : '';
+    var why = !n ? 'Seleziona almeno una capability' : S.scontoErr ? 'Correggi lo sconto' : '';
     $('confirm').disabled = $('side-buy').disabled = !n || !!S.scontoErr;
     $('confirm').textContent = n ? 'Acquista · ' + D.eur(total()) : 'Acquista';
     $('confirm').title = $('side-buy').title = why;
+  }
+  /* Finestra «i»: prezzo a consumo per scaglioni. Ha un titolo, si chiude con «Chiudi», con Esc o fuori dalla finestra
+     e il focus torna al pulsante. Funziona anche per le capability non selezionate. */
+  function openInfo(id) {
+    var s = D.byId(id); if (!D.buyable(s)) return;
+    closeInfo(true);
+    var btn = $('cat').querySelector('[data-info="' + id + '"]');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    var root = document.createElement('div');
+    root.id = 'pop-root';
+    root.innerHTML = '<div class="pop-scrim" id="pop-scrim"><div class="pop" role="dialog" aria-modal="true" aria-labelledby="pop-t" aria-describedby="pop-d" data-testid="finestra-consumo"><h3 id="pop-t">Prezzo a consumo · ' + e(s.name) + '</h3>' +
+      '<p id="pop-d">Prezzo per ' + e(s.measure) + '. Il prezzo per unità scende al crescere del consumo.</p>' +
+      '<table class="ftable"><thead><tr><th>Scaglione</th><th>Consumo</th><th class="n">Prezzo per unità</th></tr></thead><tbody>' +
+      s.tiers.map(function (t, i) {
+        var r = t.to == null ? 'oltre ' + D.num(t.from - 1) : t.from === 1 ? 'fino a ' + D.num(t.to) : 'da ' + D.num(t.from) + ' a ' + D.num(t.to);
+        return '<tr><td>' + (i + 1) + '</td><td>' + r + '</td><td class="n">' + D.eur(t.price) + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p>Paghi solo le unità effettivamente consumate: la quantità stimata non è un limite e serve a dimensionare il servizio. Valori d’esempio.</p>' +
+      '<div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-o" id="pop-close">Chiudi</button></div></div></div>';
+    document.body.appendChild(root);
+    root.dataset.cap = id;
+    $('pop-close').onclick = function () { closeInfo(); };
+    $('pop-scrim').onclick = function (ev) { if (ev.target.id === 'pop-scrim') closeInfo(); };
+    document.addEventListener('keydown', infoKey);
+    $('pop-close').focus();
+  }
+  function infoKey(ev) {
+    if (ev.key === 'Escape') { ev.preventDefault(); closeInfo(); }
+    else if (ev.key === 'Tab') { ev.preventDefault(); $('pop-close').focus(); }
+  }
+  function closeInfo(silent) {
+    var root = $('pop-root'); if (!root) return;
+    var id = root.dataset.cap;
+    root.remove();
+    document.removeEventListener('keydown', infoKey);
+    var btn = $('cat').querySelector('[data-info="' + id + '"]');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); if (!silent) btn.focus(); }
+  }
+  function focusCat(sel) { var el = $('cat').querySelector(sel); if (el && !el.disabled) el.focus(); }
+  $('cat').addEventListener('click', function (ev) {
+    var t = ev.target, b;
+    if ((b = t.closest('[data-info]'))) { openInfo(b.dataset.info); return; }
+    if (S.submitted) return;
+    if ((b = t.closest('[data-pk]'))) {
+      var p = D.pacchettoById(b.dataset.pk); if (!p || p.soon) return;
+      var changed = false;
+      if (packOn(p)) p.caps.forEach(function (c) { if (unselectCap(c)) changed = true; });
+      else p.caps.forEach(function (c) { if (selectCap(c)) changed = true; });
+      if (changed) { cartEdited(); focusCat('[data-pk="' + p.id + '"]'); }
+      return;
+    }
+    if (t.closest('#select-all')) { selectAll(); return; }
+    if ((b = t.closest('[data-inc]'))) {
+      var si = D.byId(b.dataset.inc); if (!(S.qty[si.id] > 0)) return;
+      S.qty[si.id] += si.step; cartEdited(); focusCat('[data-inc="' + si.id + '"]'); return;
+    }
+    if ((b = t.closest('[data-dec]'))) {
+      var sd = D.byId(b.dataset.dec); if (!(S.qty[sd.id] > sd.step)) return;
+      S.qty[sd.id] -= sd.step; cartEdited();
+      var nb = $('cat').querySelector('[data-dec="' + sd.id + '"]');
+      (nb && !nb.disabled ? nb : $('cat').querySelector('[data-inc="' + sd.id + '"]')).focus();
+    }
+  });
+  /* Spunta: selezionare propone la quantità minima, togliere la spunta azzera la riga. */
+  $('cat').addEventListener('change', function (ev) {
+    var cb = ev.target.closest('[data-sel]'); if (!cb) return;
+    var id = cb.dataset.sel;
+    if (S.submitted) { cb.checked = S.qty[id] > 0; return; }
+    if (cb.checked ? selectCap(id) : unselectCap(id)) { cartEdited(); focusCat('[data-sel="' + id + '"]'); }
+    else cb.checked = S.qty[id] > 0;
+  });
+  /* «Seleziona tutto»: ogni capability acquistabile almeno alla quantità minima; le quantità già scelte restano.
+     Non tocca i Prossimamente; lo sconto pacchetto scatta dal riconoscimento automatico. È una modifica della
+     configurazione: lo sconto di un codice sconto decade. */
+  function selectAll() {
+    if (S.submitted) return;
+    var changed = false;
+    D.services.forEach(function (s) { if (selectCap(s.id)) changed = true; });
+    if (changed) { cartEdited(); focusCat('#select-all'); }
   }
   /* Codici generati: nel passo 1, nel riepilogo «Il tuo ordine» sotto i pulsanti. */
   function copyBtn(id, value, label) {
@@ -471,73 +536,11 @@
       c = '<div class="code" role="status"><span>Codice di configurazione</span><output id="code-value">' + e(S.code.value) + '</output><button type="button" class="btn btn-o" id="code-copy">Copia il codice</button>';
       if (S.couponCode) c += '<span style="margin-top:6px">Codice sconto · ' + D.num(S.sconto) + '%</span><output id="coupon-value">' + e(S.couponCode) + '</output><button type="button" class="btn btn-o" id="coupon-copy">Copia il codice sconto</button>';
       c += '<p>' + (S.code.stale ? '<strong style="color:#855800">La configurazione è cambiata dopo la generazione: ' + (S.couponCode ? 'i codici conservano' : 'il codice conserva') + ' quella precedente. Generane ' + (S.couponCode ? 'di nuovi' : 'uno nuovo') + ' per salvare quella attuale.</strong> ' : '') +
-        (ASSIST ? (S.couponCode ? 'Consegna i due codici al legale rappresentante: con il codice di configurazione ritrova funnel, capability e quantità, poi inserisce il codice sconto nel campo dedicato. Lo sconto vale solo per questa configurazione e decade se la modifica. ' : 'Consegna il codice al legale rappresentante: inserendolo in questa pagina ritrova funnel, capability e quantità. Nessuno sconto è stato applicato, quindi non c’è un codice sconto. ') + 'Accesso, dati, contratto firmato, invio e pagamento restano a lui. I codici non contengono dati dell’azienda. ' : '') +
-        'Il codice di configurazione registra solo funnel, capability e quantità presenti al momento della generazione. Validità del codice: [DA DEFINIRE]. Nel prototipo i codici sono salvati solo in questo browser.</p></div>';
+        (ASSIST ? (S.couponCode ? 'Consegna i due codici al legale rappresentante: con il codice di configurazione ritrova capability e quantità stimate, poi inserisce il codice sconto nel campo dedicato. Lo sconto vale solo per questa configurazione e decade se la modifica. ' : 'Consegna il codice al legale rappresentante: inserendolo in questa pagina ritrova capability e quantità stimate. Nessuno sconto è stato applicato, quindi non c’è un codice sconto. ') + 'Accesso, dati, contratto firmato, invio e pagamento restano a lui. I codici non contengono dati dell’azienda. ' : '') +
+        'Il codice di configurazione registra solo capability e quantità stimate presenti al momento della generazione; i pacchetti si riconoscono al ripristino. Validità del codice: [DA DEFINIRE]. Nel prototipo i codici sono salvati solo in questo browser.</p></div>';
     }
     $('code-out').innerHTML = S.step === 1 && !S.submitted ? c : '';
     if (S.code) { copyBtn('code-copy', S.code.value, 'Codice copiato'); if (S.couponCode) copyBtn('coupon-copy', S.couponCode, 'Codice sconto copiato'); }
-  }
-  /* Capability inclusa tolta da un funnel: dopo la conferma il gruppo si scioglie, le capability rimaste diventano
-     capability singole e lo sconto di quel funnel non si applica più. */
-  function dissolve(fid, cap) {
-    var g = group(fid); if (!g) return;
-    Object.keys(g.qty).forEach(function (c) { if (c !== cap) S.qty[c] = (S.qty[c] || 0) + g.qty[c]; });
-    S.funnels = S.funnels.filter(function (x) { return x !== g; });
-  }
-  /* Azioni sul gruppo funnel. Restituisce true se il carrello è cambiato; per un'inclusa alla minima apre la conferma. */
-  function groupAct(act, fid, cap) {
-    var g = group(fid), f = D.funnelById(fid); if (!g || !f) return false;
-    if (act === 'remove-funnel') { S.funnels = S.funnels.filter(function (x) { return x !== g; }); return true; }
-    var sv = D.byId(cap); if (!sv || (f.incl.indexOf(cap) < 0 && f.opt.indexOf(cap) < 0)) return false;
-    if (act === 'inc') { g.qty[cap] = (g.qty[cap] || 0) + sv.step; return true; }
-    if (act === 'add') { if (f.opt.indexOf(cap) < 0 || g.qty[cap]) return false; g.qty[cap] = sv.step; return true; }
-    if (act === 'dec' && g.qty[cap] > sv.step) { g.qty[cap] -= sv.step; return true; }
-    if (f.opt.indexOf(cap) >= 0) { delete g.qty[cap]; return true; }
-    S.pendingRemove = { f: fid, c: cap }; render();
-    var y = $('rm-yes'); if (y) y.focus();
-    return false;
-  }
-  $('cat').addEventListener('click', function (ev) {
-    if (S.submitted) return;
-    var fa = ev.target.closest('[data-fadd]');
-    if (fa) {
-      if (!fa.disabled && addFunnel(fa.dataset.fadd)) {
-        cartEdited();
-        var t = $('cat').querySelector('[data-group="' + fa.dataset.fadd + '"] button'); if (t) t.focus();
-      }
-      return;
-    }
-    var gb = ev.target.closest('[data-gact]');
-    if (gb) {
-      if (!gb.disabled && groupAct(gb.dataset.gact, gb.dataset.f, gb.dataset.c)) {
-        cartEdited();
-        var nb = $('cat').querySelector('[data-gact="' + gb.dataset.gact + '"][data-f="' + gb.dataset.f + '"][data-c="' + gb.dataset.c + '"]'); if (nb) nb.focus();
-      }
-      return;
-    }
-    var b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
-    var a = b.dataset.act, i = +b.dataset.i, s = D.services[i];
-    if (a === 'inc') addWithDeps(s.id);
-    else {
-      var q = (S.qty[s.id] || 0) - s.step;
-      if (q <= 0 && requiredBy(s.id).length) return;
-      if (q > 0) S.qty[s.id] = q; else delete S.qty[s.id];
-    }
-    cartEdited(); refocus(a, i);
-  });
-  /* «Seleziona tutto»: ogni capability acquistabile come capability singola, almeno alla quantità minima (un passo);
-     le quantità più alte restano. Non aggiunge funnel e non tocca i Prossimamente: lo sconto funnel scatta dal
-     riconoscimento automatico. È una modifica della configurazione: lo sconto di un codice sconto decade. */
-  function selectAll() {
-    if (S.submitted) return;
-    var changed = false;
-    D.services.forEach(function (s) { if (!(S.qty[s.id] >= s.step)) { S.qty[s.id] = s.step; changed = true; } });
-    if (changed) cartEdited();
-  }
-  $('select-all').addEventListener('click', selectAll);
-  function refocus(a, i) {
-    var el = $('cat').querySelector('[data-act="' + a + '"][data-i="' + i + '"]');
-    if (el && !el.disabled) el.focus(); else { var alt = $('cat').querySelector('[data-act="inc"][data-i="' + i + '"]'); if (alt) alt.focus(); }
   }
   function buy() {
     if (!items().length || S.submitted || S.scontoErr || ASSIST) return;
@@ -547,78 +550,39 @@
   $('confirm').addEventListener('click', buy);
   $('side-buy').addEventListener('click', buy);
 
-  /* ---------- riepilogo laterale «Il tuo ordine»: gruppi funnel, capability singole, suggerimento e totali ---------- */
-  var X_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-  function lineLi(l, rm, tag, extra) {
-    return '<li><div class="c"><strong>' + e(l.name) + (tag || '') + '</strong><small>' + D.num(l.qty) + ' unità × ' + D.eur(l.unit) + '</small><span style="font-weight:600">' + D.eur(l.amount) + '</span>' + (extra || '') + '</div>' + (rm || '') + '</li>';
-  }
-  function andList(list) { var last = list[list.length - 1] || ''; return list.length > 1 ? list.slice(0, -1).join(', ') + (/^[Ee]/.test(last) ? ' ed ' : ' e ') + last : list.join(''); }
+  /* ---------- riepilogo laterale «Il tuo ordine»: capability e quantità, pacchetti riconosciuti, fee, canone e primo pagamento ---------- */
   function renderSide() {
     var p = quote(), h = '';
-    if (!p.lines.length) h += '<div class="cempty">Il carrello è vuoto.<br>Scegli funnel, capability e quantità, oppure ripristina una configurazione con il codice.</div>';
-    var pr = S.pendingRemove;
-    if (pr && group(pr.f)) {
-      var cn = D.byId(pr.c).name, fn = D.funnelById(pr.f).name;
-      h += '<div class="notice" role="alertdialog" aria-labelledby="rm-t" aria-describedby="rm-d" style="border-left-color:#B26A00" data-testid="conferma-rimozione"><span class="ic" style="background:#B26A00;color:#fff" aria-hidden="true">!</span><div class="b"><strong id="rm-t">Togliere ' + e(cn) + '?</strong><span id="rm-d">' + e(cn) + ' è inclusa nel funnel ' + e(fn) + '. Se la togli, il funnel non è più completo: le altre capability restano nel carrello come capability singole e lo sconto funnel non si applica.</span>' +
-        '<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn btn-p" id="rm-yes">Togli e rinuncia allo sconto</button><button type="button" class="btn btn-o" id="rm-no">Annulla</button></div></div></div>';
+    if (!p.lines.length) {
+      h += '<div class="cempty">Nessuna capability selezionata.<br>Scegli un pacchetto o le capability con la quantità stimata, oppure ripristina una configurazione con il codice.</div>';
+      h += '<div class="tot"><span class="muted" style="font-size:14px">Primo pagamento: fee e primo canone, IVA esclusa</span><strong data-testid="totale-ordine">' + D.eur(0) + '</strong></div>';
+      $('side-body').innerHTML = h; return;
     }
-    p.groups.forEach(function (g) {
-      h += '<div class="fgroup" data-fgroup="' + e(g.id) + '"><div class="fgroup-h"><div><strong>' + e(g.name) + '</strong><small>Funnel · ' + g.lines.length + ' capability</small></div><span class="fdisc">−' + D.scontoFunnel + '%</span></div><ul class="citems">' +
-        g.lines.map(function (l) {
-          return l.opt ? lineLi(l, '<button type="button" class="rm" data-gopt="' + e(l.id) + '" data-f="' + e(g.id) + '" aria-label="Rimuovi ' + e(l.name) + '">×</button>', '<span class="tag-opt">Opzionale</span>') : lineLi(l);
-        }).join('') + '</ul><div class="fgroup-f">' +
-        g.missingOpt.map(function (c) { return '<button type="button" class="linkbtn" data-gadd="' + e(c) + '" data-f="' + e(g.id) + '">+ Aggiungi ' + e(D.byId(c).name) + ' (opzionale)</button>'; }).join('') +
-        '<button type="button" class="linkbtn" data-frm="' + e(g.id) + '">Rimuovi il funnel</button></div></div>';
-    });
-    if (p.singles.length) {
-      h += (p.groups.length ? '<p class="dz-lab" style="margin:4px 0 -4px">Capability singole</p>' : '') + '<ul class="citems" data-testid="capability-singole">' + p.singles.map(function (l) {
-        var req = requiredBy(l.id);
-        var extra = (l.funnel ? '<small class="tag-fun">Compone il funnel ' + e(D.funnelById(l.funnel).name) + '</small>' : '') + (req.length ? '<small>Necessario per ' + e(req.join(', ')) + '</small>' : '');
-        return lineLi(l, req.length ? '' : '<button type="button" class="x" data-rm="' + l.id + '" aria-label="Rimuovi ' + e(l.name) + '">' + X_ICON + '</button>', '', extra);
-      }).join('') + '</ul>';
-    }
-    var sg = p.suggestion;
-    if (sg && !S.submitted) {
-      var mn = D.byId(sg.missing).name;
-      h += '<div class="notice" role="status" style="border-left-color:#0047BB;background:#F2F7FF" data-testid="suggerimento-funnel"><span class="ic" style="background:#0047BB;color:#fff" aria-hidden="true">%</span><div class="b"><strong>Ti manca una capability per lo sconto funnel</strong><span>Aggiungi ' + e(mn) + ': con ' + e(andList(sg.have.map(function (c) { return D.byId(c).name; }))) + ' completi il funnel ' + e(D.funnelById(sg.id).name) + ' e ottieni lo sconto funnel del ' + D.scontoFunnel + '%.</span><button type="button" class="btn btn-o" style="align-self:flex-start;margin-top:4px" data-sugg="' + e(sg.missing) + '">Aggiungi ' + e(mn) + '</button></div></div>';
-    }
-    var fRows = p.scontiFunnel.map(function (x) { return '<li class="disc" data-testid="riga-sconto-funnel"><span>' + e(D.SCONTO_FUNNEL) + ' · ' + e(x.name) + '</span><strong>−' + D.eur(x.sconto) + '</strong></li>'; }).join('');
-    var fNote = p.scontiFunnel.length ? 'Sconto funnel: ' + VE + '. ' : '';
-    if (p.lines.length && S.sconto > 0 && ASSIST) {
-      /* Modalità assistita: dettaglio per componente di listino, sconto e prezzo scontato (dopo lo sconto funnel). */
-      var x = scontato(), pc = D.num(x.pct) + '%';
-      if (fRows) h += '<ul class="kv"><li><span>Componente variabile di listino</span><strong>' + D.eur(p.variabileListino) + '</strong></li>' + fRows + '</ul>';
+    h += '<p class="dz-lab" style="margin:4px 0 0">Capability selezionate · quantità stimata annua</p><ul class="olist" data-testid="capability-selezionate">' +
+      p.lines.map(function (l) { return '<li>' + e(l.name) + '<span>' + D.num(l.qty) + ' ' + e(l.measure) + '</span></li>'; }).join('') + '</ul>';
+    h += p.pacchetti.map(function (x) { return '<p class="pkline" data-testid="riga-pacchetto">Pacchetto ' + e(x.name) + ' riconosciuto · sconto ' + D.scontoPacchetto + '% su fee e canone</p>'; }).join('');
+    var x = scontato(), pc = D.num(x.pct) + '%', disc = p.scontoFee > 0;
+    function dd(label, v, cls, t) { return '<dt' + (cls ? ' class="' + cls + '"' : '') + '>' + label + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + (t ? ' data-testid="' + t + '"' : '') + '>' + v + '</dd>'; }
+    h += '<dl class="sum">' +
+      dd('Fee di attivazione (una tantum)', D.eur(p.feeListino)) +
+      (disc ? dd(e(D.SCONTO_PACCHETTO), '−' + D.eur(p.scontoFee), 'disc') : '') +
+      dd('Fee di attivazione', D.eur(p.fee), 'sub', 'fee-netta') + '<hr>' +
+      dd('Canone mensile del tenant', D.eur(p.canoneListino)) +
+      (disc ? dd(e(D.SCONTO_PACCHETTO), '−' + D.eur(p.scontoCanone), 'disc') : '') +
+      dd('Canone mensile', D.eur(p.canone), 'sub', 'canone-netto') + '<hr>' +
+      (S.sconto > 0 && !ASSIST ? dd('Codice sconto ' + pc + ' su fee', '−' + D.eur(x.fee.sconto), 'disc', 'riga-codice-sconto') + dd('Codice sconto ' + pc + ' su canone', '−' + D.eur(x.canone.sconto), 'disc') + '<hr>' : '') +
+      '<dt>Utilizzo</dt><dd style="font-weight:600">a consumo</dd></dl>';
+    if (S.sconto > 0 && ASSIST) {
+      /* Modalità assistita: per fee, canone e primo pagamento importo dopo lo sconto pacchetto, sconto e importo scontato. */
       var row = function (label, c) { return '<tr><th scope="row">' + label + '</th><td>' + D.eur(c.listino) + '</td><td>−' + D.eur(c.sconto) + '</td><td><strong>' + D.eur(c.netto) + '</strong></td></tr>'; };
-      h += '<table class="sctbl" data-testid="table-sconto"><caption class="sr">Prezzo di listino, sconto del ' + pc + ' e prezzo scontato per componente</caption><thead><tr><th scope="col">Componente</th><th scope="col">Listino</th><th scope="col">Sconto ' + pc + '</th><th scope="col">Scontato</th></tr></thead><tbody>' +
-        row(fRows ? 'Componente variabile dopo lo sconto funnel' : 'Componente variabile', x.variabile) + row('Fee di attivazione', x.fee) + row('Canone mensile del tenant', x.canone) +
-        '</tbody><tfoot>' + row('Totale', x.totale) + '</tfoot></table>';
-      h += '<p class="muted" style="margin:0;font-size:12px">' + fNote + 'Sconto sul prezzo complessivo, entro la soglia massima' + (fRows ? ', applicato dopo lo sconto funnel' : '') + '. Fee di attivazione e canone: valori segnaposto [DA DEFINIRE].</p>';
-    } else if (p.lines.length) {
-      h += '<ul class="kv"><li><span>Componente variabile</span><strong>' + D.eur(p.variabileListino) + '</strong></li>' + fRows +
-        (S.sconto > 0 ? '<li class="disc" data-testid="riga-codice-sconto"><span>Sconto ' + D.num(S.sconto) + '%</span><strong>−' + D.eur(scontato().totale.sconto) + '</strong></li>' : '') +
-        '<li><span>Fee di attivazione</span><strong>' + D.eur(p.fee) + '</strong></li><li><span>Canone mensile del tenant</span><strong>' + D.eur(p.canone) + '</strong></li></ul>';
-      h += '<p class="muted" style="margin:0;font-size:12px">' + fNote + 'Fee di attivazione e canone: valori segnaposto [DA DEFINIRE].</p>';
+      h += '<table class="sctbl" data-testid="table-sconto"><caption class="sr">Importi' + (disc ? ' dopo lo sconto pacchetto' : '') + ', sconto del ' + pc + ' e importi scontati</caption><thead><tr><th scope="col">Componente</th><th scope="col">' + (disc ? 'Con sconto pacchetto' : 'Listino') + '</th><th scope="col">Sconto ' + pc + '</th><th scope="col">Scontato</th></tr></thead><tbody>' +
+        row('Fee di attivazione', x.fee) + row('Canone mensile del tenant', x.canone) + '</tbody><tfoot>' + row('Primo pagamento', x.primo) + '</tfoot></table>';
     }
-    h += '<div class="tot"><span class="muted" style="font-size:14px">' + (S.sconto > 0 && p.lines.length ? 'Totale scontato' : 'Totale') + ', IVA esclusa</span><strong data-testid="totale-ordine">' + D.eur(total()) + '</strong></div>';
+    h += '<p class="muted" style="margin:0;font-size:12px">Paghi le unità effettivamente consumate, ai prezzi degli scaglioni di ciascuna capability (pulsante «i»). La quantità stimata non è un limite. Sconto pacchetto, fee, canone e prezzi: valori d’esempio.' + (S.sconto > 0 ? ' Il codice sconto si applica a fee e canone dopo lo sconto pacchetto, entro la soglia del sistema.' : '') + '</p>';
+    h += '<div class="tot"><span class="muted" style="font-size:14px">Primo pagamento: fee e primo canone, IVA esclusa</span><strong data-testid="totale-ordine">' + D.eur(total()) + '</strong></div>';
     h += '<p class="muted" style="margin:0;font-size:12px">Durata 12 mesi dall\'attivazione. Nessun addebito in questa fase: dopo le verifiche scegli come pagare la prima fattura.</p>';
     $('side-body').innerHTML = h;
   }
-  $('side').addEventListener('click', function (ev) {
-    if (S.submitted) return;
-    var t = ev.target, b;
-    if (t.closest('#rm-yes')) { var pr = S.pendingRemove; if (pr) { dissolve(pr.f, pr.c); cartEdited(); $('t1').focus(); } return; }
-    if (t.closest('#rm-no')) { S.pendingRemove = null; render(); $('t1').focus(); return; }
-    if ((b = t.closest('[data-gopt]'))) { if (groupAct('rm', b.dataset.f, b.dataset.gopt)) { cartEdited(); $('t1').focus(); } return; }
-    if ((b = t.closest('[data-gadd]'))) { if (groupAct('add', b.dataset.f, b.dataset.gadd)) cartEdited(); return; }
-    if ((b = t.closest('[data-frm]'))) { if (groupAct('remove-funnel', b.dataset.frm)) { cartEdited(); $('t1').focus(); } return; }
-    if ((b = t.closest('[data-sugg]'))) { addWithDeps(b.dataset.sugg); cartEdited(); return; }
-    b = t.closest('[data-rm]'); if (!b) return;
-    var k = b.dataset.rm;
-    if (requiredBy(k).length) return;
-    delete S.qty[k];
-    cartEdited();
-    var next = $('side').querySelector('[data-rm]'); (next || $('t1')).focus();
-  });
 
   /* ---------- passo 2: accesso con il sistema di Postel (simulato in V-06) ---------- */
   function renderAccess() {
@@ -671,7 +635,7 @@
     var c = S.contract, h = '';
     h += '<div class="okbox" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Verifiche prima del contratto superate: codice fiscale e partita IVA.</span></div>';
     if (S.invalidNote) h += '<div class="info" role="status">I dati o la configurazione sono cambiati: abbiamo generato un nuovo contratto. Scaricalo di nuovo e carica la versione firmata aggiornata.</div>';
-    h += '<div class="task' + (S.downloaded ? ' ok' : '') + '"><span class="dot" aria-hidden="true">' + (S.downloaded ? '✓' : '1') + '</span><div class="b"><h2>Scarica il contratto</h2><p>Riferimento <strong>' + c.id + '</strong> · ' + items().length + (items().length === 1 ? ' capability configurata' : ' capability configurate') + (S.funnels.length ? ' (' + S.funnels.length + ' funnel)' : '') + ' · ' + D.eur(total()) + ' IVA esclusa' + (quote().scontoFunnel > 0 ? ', con sconto funnel ' + D.scontoFunnel + '% (' + VE + ')' : '') + (S.sconto > 0 ? (quote().scontoFunnel > 0 ? ' e' : ',') + ' con sconto del ' + D.num(S.sconto) + '% sul prezzo complessivo' : '') + '. Formato: <strong>PDF</strong>, scaricabile direttamente. Prototipo dimostrativo senza valore legale; termini da approvare, nessuna firma o attivazione reale.</p><div><button type="button" class="btn ' + (S.downloaded ? 'btn-o' : 'btn-p') + '" id="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>' + (S.downloaded ? 'Scarica di nuovo (PDF)' : 'Scarica il contratto (PDF)') + '</button></div>' + (S.downloadErr ? '<p role="alert">' + e(S.downloadErr) + '</p>' : '') + '</div></div>';
+    h += '<div class="task' + (S.downloaded ? ' ok' : '') + '"><span class="dot" aria-hidden="true">' + (S.downloaded ? '✓' : '1') + '</span><div class="b"><h2>Scarica il contratto</h2><p>Riferimento <strong>' + c.id + '</strong> · ' + items().length + (items().length === 1 ? ' capability configurata' : ' capability configurate') + (quote().pacchetti.length ? ' (pacchetto ' + quote().pacchetti.map(function (x) { return x.name; }).join(', ') + ')' : '') + ' · primo pagamento ' + D.eur(total()) + ' IVA esclusa' + (quote().scontoFee > 0 ? ', con sconto pacchetto ' + D.scontoPacchetto + '% (' + VE + ')' : '') + (S.sconto > 0 ? (quote().scontoFee > 0 ? ' e' : ',') + ' con codice sconto del ' + D.num(S.sconto) + '% su fee e canone' : '') + '. Formato: <strong>PDF</strong>, scaricabile direttamente. Prototipo dimostrativo senza valore legale; termini da approvare, nessuna firma o attivazione reale.</p><div><button type="button" class="btn ' + (S.downloaded ? 'btn-o' : 'btn-p') + '" id="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>' + (S.downloaded ? 'Scarica di nuovo (PDF)' : 'Scarica il contratto (PDF)') + '</button></div>' + (S.downloadErr ? '<p role="alert">' + e(S.downloadErr) + '</p>' : '') + '</div></div>';
     h += '<div class="task' + (S.file ? ' ok' : '') + '"><span class="dot" aria-hidden="true">' + (S.file ? '✓' : '2') + '</span><div class="b"><h2>Firma e carica il contratto firmato</h2><p>Firma il contratto con la firma digitale del legale rappresentante, fuori da questa pagina, poi caricalo come allegato in formato PDF o P7M. Massimo 10 MB.</p>' +
       '<input type="file" id="file" accept=".pdf,.p7m,application/pdf,application/pkcs7-mime" class="sr" aria-describedby="file-h"' + (S.downloaded ? '' : ' disabled') + '>' +
       (!S.downloaded ? '<p id="file-h" class="muted" style="font-size:13px">Scarica prima il contratto per poter caricare il file firmato.</p>' :
@@ -708,7 +672,7 @@
     if (dl) dl.onclick = function () {
       var url, a;
       try {
-        var blob = window.DTPContractPDF({ data: S.data, contract: S.contract, config: S.qty, funnels: S.funnels, sconto: S.sconto });
+        var blob = window.DTPContractPDF({ data: S.data, contract: S.contract, config: S.qty, sconto: S.sconto });
         url = URL.createObjectURL(blob);
         a = document.createElement('a'); a.href = url; a.download = 'contratto-' + S.contract.id + '.pdf';
         document.body.appendChild(a); a.click();
@@ -749,29 +713,29 @@
   function lockInputs() { Array.prototype.forEach.call(document.querySelectorAll('#f1 input, #code-in, #coupon-in'), function (i) { i.disabled = true; }); }
 
   /* ---------- passo 5: riepilogo e pagamento ---------- */
-  /* Prima fattura: funnel con le loro capability, capability singole, sconti funnel e codice sconto. */
+  /* Prima fattura: fee di attivazione e primo canone mensile, con lo sconto pacchetto e l'eventuale codice sconto. */
   function invoice() {
-    var p = quote(), x = D.applySconto(p, S.sconto), lines = p.lines.length;
-    var imp = x.totale.netto, iva = Math.round(imp * IVA) / 100;
-    return { num: INVOICE, ref: S.ref, lines: lines, variabile: p.variabileListino, fee: x.fee.listino, canone: x.canone.listino,
-      funnels: p.groups.map(function (g) { return { name: g.name, caps: g.lines.map(function (l) { return l.name; }) }; }),
-      singole: p.singles.map(function (l) { return l.name; }),
-      scontiFunnel: p.scontiFunnel.map(function (s) { return { name: s.name, sconto: s.sconto }; }),
-      pct: S.sconto, sconto: x.totale.sconto, imponibile: imp, iva: iva, totale: Math.round((imp + iva) * 100) / 100,
+    var p = quote(), x = D.scontoCodice(p, S.sconto);
+    var imp = x.primo.netto, iva = Math.round(imp * IVA) / 100;
+    return { num: INVOICE, ref: S.ref, caps: p.lines.map(function (l) { return l.name + ' (' + D.num(l.qty) + ')'; }),
+      pacchetti: p.pacchetti.map(function (k) { return k.name; }),
+      feeListino: p.feeListino, scontoFee: p.scontoFee, canoneListino: p.canoneListino, scontoCanone: p.scontoCanone,
+      pct: S.sconto, sconto: x.primo.sconto, imponibile: imp, iva: iva, totale: Math.round((imp + iva) * 100) / 100,
       titolare: S.data ? S.data.nome + ' ' + S.data.cognome : '', email: S.data ? S.data.email : '' };
   }
   function recapHtml(f) {
+    var caps = f.caps || [], pk = f.pacchetti || [];
     return '<div class="recap" data-testid="recap-fattura"><h2>Prima fattura · ' + e(f.num) + '</h2><ul class="kv">' +
-      (f.funnels || []).map(function (g) { return '<li data-testid="fattura-funnel"><span>Funnel ' + e(g.name) + ': ' + e(g.caps.join(', ')) + '</span></li>'; }).join('') +
-      ((f.singole || []).length ? '<li data-testid="fattura-singole"><span>Capability singole: ' + e(f.singole.join(', ')) + '</span></li>' : '') +
-      '<li><span>Componente variabile (' + f.lines + ' capability)</span><strong>' + D.eur(f.variabile) + '</strong></li>' +
-      (f.scontiFunnel || []).map(function (s) { return '<li class="disc"><span>' + e(D.SCONTO_FUNNEL) + ' · ' + e(s.name) + '</span><strong>−' + D.eur(s.sconto) + '</strong></li>'; }).join('') +
-      (f.pct > 0 ? '<li class="disc"><span>Sconto ' + D.num(f.pct) + '%</span><strong>−' + D.eur(f.sconto) + '</strong></li>' : '') +
-      '<li><span>Fee di attivazione</span><strong>' + D.eur(f.fee) + '</strong></li>' +
-      '<li><span>Canone mensile del tenant</span><strong>' + D.eur(f.canone) + '</strong></li>' +
+      '<li data-testid="fattura-capability"><span>Capability e quantità stimate: ' + e(caps.join(', ')) + '</span></li>' +
+      pk.map(function (n) { return '<li data-testid="fattura-pacchetto"><span>Pacchetto ' + e(n) + '</span></li>'; }).join('') +
+      '<li><span>Fee di attivazione</span><strong>' + D.eur(f.feeListino || 0) + '</strong></li>' +
+      (f.scontoFee > 0 ? '<li class="disc"><span>' + e(D.SCONTO_PACCHETTO) + ' su fee</span><strong>−' + D.eur(f.scontoFee) + '</strong></li>' : '') +
+      '<li><span>Primo canone mensile del tenant</span><strong>' + D.eur(f.canoneListino || 0) + '</strong></li>' +
+      (f.scontoCanone > 0 ? '<li class="disc"><span>' + e(D.SCONTO_PACCHETTO) + ' su canone</span><strong>−' + D.eur(f.scontoCanone) + '</strong></li>' : '') +
+      (f.pct > 0 ? '<li class="disc"><span>Codice sconto ' + D.num(f.pct) + '%</span><strong>−' + D.eur(f.sconto) + '</strong></li>' : '') +
       '<li><span>Imponibile</span><strong>' + D.eur(f.imponibile) + '</strong></li><li><span>IVA ' + IVA + '%</span><strong>' + D.eur(f.iva) + '</strong></li></ul>' +
       '<div class="tot"><span class="muted" style="font-size:14px">Totale da pagare</span><strong>' + D.eur(f.totale) + '</strong></div>' +
-      '<p class="muted" style="margin:0;font-size:12px">Importi di esempio' + ((f.scontiFunnel || []).length ? '; sconto funnel: ' + VE : '') + '. Composizione della prima fattura: [DA DEFINIRE]. Valori di fee e canone: [DA DEFINIRE]. Riferimento richiesta ' + e(f.ref) + '.</p></div>';
+      '<p class="muted" style="margin:0;font-size:12px">Importi di esempio: fee, canone e sconto pacchetto sono valori d’esempio. L’utilizzo è fatturato a consumo nelle fatture successive. Riferimento richiesta ' + e(f.ref) + '.</p></div>';
   }
   function causale(f) { return 'DTP ' + f.ref + ' ' + f.num; }
   function tl(list) {
@@ -871,13 +835,13 @@
   function setScontoMsg() {
     $('sconto').setAttribute('aria-invalid', S.scontoErr ? 'true' : 'false');
     $('sconto-e').textContent = S.scontoErr;
-    $('sconto-h').textContent = 'Soglia massima ' + D.num(D.sogliaSconto) + '%: valore dimostrativo, ' + D.SOGLIA_SCONTO_STATO + '. Lo sconto si applica a componente variabile (dopo l’eventuale sconto funnel), fee di attivazione e canone mensile del tenant; oltre la soglia il sistema blocca.';
+    $('sconto-h').textContent = 'Soglia massima ' + D.num(D.sogliaSconto) + '%: valore dimostrativo, ' + D.SOGLIA_SCONTO_STATO + '. Lo sconto si applica a fee di attivazione e canone mensile del tenant, dopo l’eventuale sconto pacchetto; oltre la soglia il sistema blocca.';
     $('sconto').setAttribute('aria-describedby', 'sconto-h' + (S.scontoErr ? ' sconto-e' : ''));
   }
   if (ASSIST) {
     var band = $('assist-band');
     band.innerHTML = '<strong>Modalità assistita · commerciale ' + e(COMMERCIALE) + '</strong>' +
-      '<span>' + (CLIENTE ? 'Per <b>' + e(CLIENTE) + '</b>' + (/\.$/.test(CLIENTE) ? ' ' : '. ') : '') + 'In modalità assistita prepari la configurazione e lo sconto; accesso, dati, contratto e pagamento li completa il legale rappresentante. Scegli funnel, capability e quantità, applichi uno sconto entro la soglia e generi due codici da consegnargli: il codice di configurazione, con solo funnel, capability e quantità, e il codice sconto, valido solo per quella configurazione. Non inserisci dati, non carichi il contratto firmato e non invii la richiesta.</span>' +
+      '<span>' + (CLIENTE ? 'Per <b>' + e(CLIENTE) + '</b>' + (/\.$/.test(CLIENTE) ? ' ' : '. ') : '') + 'In modalità assistita prepari la configurazione e lo sconto; accesso, dati, contratto e pagamento li completa il legale rappresentante. Scegli capability e quantità stimate, applichi uno sconto entro la soglia e generi due codici da consegnargli: il codice di configurazione, con solo capability e quantità stimate, e il codice sconto, valido solo per quella configurazione. Non inserisci dati, non carichi il contratto firmato e non invii la richiesta.</span>' +
       '<span><a href="postel-O2-portafoglio.html">Torna a Portafoglio e contratti</a></span>';
     band.hidden = false;
     $('discount-box').hidden = false;
@@ -926,19 +890,21 @@
     renderDone();
     saveDraft();
   }
-  /* Da «Acquista» nella scheda V-04: ?servizio=<id> apre la configurazione con quella capability nel carrello alla quantità
-     minima (le capability richieste entrano come sempre, con il messaggio esplicativo); ?funnel=<id> con il funnel nel carrello,
-     capability incluse e opzionali alla quantità minima. Un identificativo sconosciuto o Prossimamente è ignorato.
-     Convive con la modalità assistita (?cliente=); un codice di configurazione inserito poi sostituisce il carrello.
+  /* Da «Acquista» nella scheda V-04: ?servizio=<id> apre la configurazione con quella capability selezionata alla quantità
+     minima (le capability richieste entrano come sempre, con il messaggio esplicativo); ?pacchetto=<id> (o ?funnel=<id>)
+     con tutte le capability del pacchetto alla quantità minima. Un identificativo sconosciuto o Prossimamente è ignorato.
+     Convive con la modalità assistita (?cliente=); un codice di configurazione inserito poi sostituisce la configurazione.
      Una bozza già presente in questa scheda (rientro da accesso o pagamento) ha la precedenza. */
   var resumed = loadDraft();
   if (!resumed) {
-    var PRESEL = '';
-    try { PRESEL = (new URLSearchParams(window.location.search).get('servizio') || '').trim(); } catch (x) {}
-    if (PRESEL && D.services.indexOf(D.byId(PRESEL)) >= 0) addWithDeps(PRESEL);
-    var PREF = '';
-    try { PREF = (new URLSearchParams(window.location.search).get('funnel') || '').trim(); } catch (x) {}
-    if (PREF) addFunnel(PREF);
+    var qs0 = null;
+    try { qs0 = new URLSearchParams(window.location.search); } catch (x) {}
+    if (qs0) {
+      var PRESEL = (qs0.get('servizio') || '').trim();
+      if (PRESEL) selectCap(PRESEL);
+      var PK = D.pacchettoById((qs0.get('pacchetto') || qs0.get('funnel') || '').trim());
+      if (PK && !PK.soon) PK.caps.forEach(selectCap);
+    }
   }
   if (S.submitted) lockInputs();
   render();

@@ -127,7 +127,8 @@ test('nessuna famiglia di servizi visibile; «capability» per le voci dell’of
 test('banner di V-01: nuovo testo senza l’assistenza e immagine con «Firma FEA»', () => {
   const r = render('vetrina-V01-catalogo.html', null);
   const sub = r.w.document.querySelector('.sub').textContent;
-  assert.equal(sub, 'Identificazione digitale, composizione dei documenti, firma elettronica, comunicazioni certificate, fatturazione elettronica e conservazione in un\'unica piattaforma. L\'offerta è componibile: scegli funnel, capability e quantità e la piattaforma calcola il prezzo.');
+  assert.equal(sub, 'Identificazione digitale, composizione dei documenti, firma elettronica, sigillo e marca temporale, comunicazioni certificate e conservazione in un\'unica piattaforma. L\'offerta è componibile: scegli pacchetti preconfigurati, capability e quantità stimate, la piattaforma calcola fee di attivazione e canone mensile e l\'utilizzo si paga a consumo.');
+  assert.doesNotMatch(sub, /funnel/i);
   assert.doesNotMatch(sub, /assistenza/i);
   assert.match(r.w.document.querySelector('h1').textContent, /Documenti, firma e comunicazioni digitali per la tua azienda/);
   assert.match(src('img/dtp-hero.svg'), /Firma FEA/);

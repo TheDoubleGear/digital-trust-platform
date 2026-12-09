@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/demo-auth.test.mjs tests/contract-pdf.test.mjs tests/modifiche.test.mjs tests/rinnovo.test.mjs tests/subentro.test.mjs tests/scheda-servizio.test.mjs tests/deleghe.test.mjs tests/pagamenti.test.mjs tests/visita-soglie.test.mjs tests/catalogo.test.mjs tests/rinnovo-recesso.test.mjs tests/proposta-commerciale.test.mjs tests/revoca-sostituzione.test.mjs tests/allineamenti.test.mjs tests/funnel.test.mjs",
+    "test": "node --test tests/demo-auth.test.mjs tests/contract-pdf.test.mjs tests/modifiche.test.mjs tests/rinnovo.test.mjs tests/subentro.test.mjs tests/scheda-servizio.test.mjs tests/deleghe.test.mjs tests/pagamenti.test.mjs tests/visita-soglie.test.mjs tests/catalogo.test.mjs tests/rinnovo-recesso.test.mjs tests/proposta-commerciale.test.mjs tests/revoca-sostituzione.test.mjs tests/allineamenti.test.mjs tests/pacchetti-consumo.test.mjs",
     "test:auth": "node --test tests/demo-auth.test.mjs",
     "test:contract": "node --test tests/contract-pdf.test.mjs",
     "test:modifiche": "node --test tests/modifiche.test.mjs tests/rinnovo.test.mjs",
