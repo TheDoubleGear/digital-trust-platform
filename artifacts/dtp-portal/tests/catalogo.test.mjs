@@ -76,7 +76,7 @@ test('portale cliente e console: nuovi nomi delle capability, nessun vecchio nom
   /* «Fatturazione elettronica» resta solo come nome del funnel, non come capability. */
   for (const f of files.filter(x => x !== 'dtp-catalogo.js')) assert.doesNotMatch(src(f), /Fatturazione elettronica/, f);
   const o4 = openPage('postel-O4-marginalita.html', 'cdg').text();
-  for (const name of ['Invio SdI', 'Conservazione', 'Firma elettronica avanzata (FEA)']) assert.ok(o4.includes(name), 'O4: ' + name);
+  for (const name of ['Identificazione digitale', 'Sigillo e marca temporale', 'Conservazione', 'Firma elettronica avanzata (FEA)']) assert.ok(o4.includes(name), 'O4: ' + name);
 });
 
 test('modifiche già salvate con «fat» e con i vecchi nomi si leggono come «sdi» e con i nomi delle capability', () => {

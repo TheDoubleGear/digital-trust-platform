@@ -110,7 +110,7 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
     soglie di M1-07 riferite alla quantità stimata, importo a consumo del cliente di esempio, stati rispetto alla stima, visita guidata della homepage, catalogo a consumo di capability e pacchetti preconfigurati (fee e canone per quantità stimata, scaglioni del consumo, sconto pacchetto su fee e canone, riconoscimento del pacchetto, pulsanti dei pacchetti, finestra «i» e riepilogo «Il tuo ordine» di V-02, card di V-01, tabelle di V-04, PDF del contratto), rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
     revoca e sostituzione dei delegati con data di efficacia, allineamenti trasversali (formato valuta di `DTP.eur` e `DTP.eurK` su file, pagine e PDF, costi interni di O4 ogni 1.000 unità,
-    spazio non separabile prima di «€», nessun overage, quantità inclusa, componente variabile o esaurimento nel portale e nella console, nessuna famiglia visibile, «capability» per le voci dell'offerta, banner di V-01, nomi delle capability nel portale e nella console,
+    spazio non separabile prima di «€», nessun overage, quantità inclusa, componente variabile o esaurimento nel portale e nella console, nessuna famiglia visibile, «capability» per le voci dell'offerta, banner di V-01, nomi delle capability nel portale e nella console, sei capability nelle viste per capability della console senza «Invio SdI»,
     account MyPoste Business, codici senza «BOZZA», nessun testo sulla controfirma).
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
@@ -193,6 +193,10 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   Percentuali, quantità e date non cambiano. Il campo famiglia non compare nell'interfaccia (restano solo le famiglie
   API di D0) e le voci dell'offerta si chiamano «capability»; «servizio» resta per il processo del cliente o l'accesso
   alla piattaforma (per esempio «servizio disabilitato per mancato rinnovo»).
+  Le viste per capability della console (O1 clienti e ARR, matrice di saturazione, O3 livelli di servizio, O4 marginalità e
+  costi unitari) usano le sei capability del catalogo (issue #78). «Invio SdI» non è una capability: resta solo come API nel
+  D0 e tra gli esiti di processo di M3; in O3 l'incidente sugli esiti SDI indica «Sistema di Interscambio (esterno)», in O4 il
+  fornitore Canale SDI indica «Passaggio interno · invio SdI».
 - Un'azienda può avere più tenant, cioè più configurazioni tecnico-commerciali distinte; il primo tenant è abilitato
   dopo il pagamento della prima fattura. Creazione dei tenant aggiuntivi e scelta del tenant nel portale sono `[DA DEFINIRE]`.
 - V-01 è la pagina iniziale del sito, in sola consultazione e senza carrello: testata con le aree di offerta, banner
