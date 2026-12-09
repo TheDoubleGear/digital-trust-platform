@@ -70,11 +70,18 @@
   }
   function fixed(y, mo, d, h, m) { return new Date(y, mo - 1, d, h, m, 0, 0).getTime(); }
 
+  /* Variazione del canone mensile di una capability tra due quantità stimate (catalogo condiviso, se caricato). */
+  function canoneDiff(id, from, to) {
+    var D = root.DTP;
+    if (!D || !D.contrib) return null;
+    return Math.round((D.contrib(id, to).canone - D.contrib(id, from).canone) * 100) / 100;
+  }
   function seed() {
     return [
-      { id: 'RM-014', what: 'Upgrade Document Composition: +6.000 unità', detail: 'da 10.000 a 16.000 unità', amount: 1200,
+      /* Aggiornamenti delle quantità stimate: amount = variazione del canone mensile (DTP.contrib), la fee non è dovuta. */
+      { id: 'RM-014', what: 'Aggiornamento della stima di Document Composition: da 10.000 a 16.000', detail: 'quantità stimata da 10.000 a 16.000 documenti · canone ricalcolato, fee non dovuta', amount: canoneDiff('doc', 10000, 16000),
         by: 'amm', created: at(0, 9, 14), state: 'approval', approval: null, signed: null, verified: null },
-      { id: 'RM-013', what: 'Upgrade Business Communication: +10.000 unità', detail: 'da 50.000 a 60.000 unità', amount: 500,
+      { id: 'RM-013', what: 'Aggiornamento della stima di Business Communication: da 50.000 a 60.000', detail: 'quantità stimata da 50.000 a 60.000 comunicazioni · canone ricalcolato, fee non dovuta', amount: canoneDiff('not', 50000, 60000),
         by: 'amm', created: at(1, 10, 20), state: 'sign',
         approval: { outcome: 'approved', by: 'lr', at: at(1, 17, 5), reason: '' }, signed: null, verified: null },
       /* La variazione del referente amministrativo per la fatturazione è riservata al legale rappresentante:
@@ -188,8 +195,8 @@
       if (by === 'lr') r.powers = { at: now };
     });
   }
-  /* Atto di modifica predisposto dal commerciale per un cliente attivo. o: { role: 'com', what, detail, amount (differenza
-     di prezzo netta), data: { lines, listino, sconto, scontoEur } }. Lo sconto deve restare entro la soglia del sistema.
+  /* Atto di modifica predisposto dal commerciale per un cliente attivo. o: { role: 'com', what, detail, amount (variazione
+     del canone mensile netto), data: { lines, listino, sconto, scontoEur } }. Lo sconto deve restare entro la soglia del sistema.
      La piattaforma valida l'atto in automatico (esito simulato «Atto validato») e lo invia al cliente. */
   function propose(o) {
     if (!o || o.role !== 'com' || !o.what) return null;

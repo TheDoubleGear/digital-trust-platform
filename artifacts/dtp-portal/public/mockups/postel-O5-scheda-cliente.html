@@ -71,9 +71,9 @@ a{color:#0047BB}a:hover{color:#003A99}
 <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em">Assicurazioni Aurora S.p.A.</h1>
 <span style="font-size: 13px; color: #4D5762">Assicurazioni · Nord-Ovest · account manager Marco Rinaldi · cliente dal mar 2025</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
-<span style="padding: 3px 10px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 12px; font-weight: 600">5 capability configurate</span>
+<span style="padding: 3px 10px; border-radius: 999px; background: #0047BB; color: #FFFFFF; font-size: 12px; font-weight: 600">4 capability configurate</span>
 <span style="padding: 3px 10px; border-radius: 999px; background: #E3F3EA; color: #1A6B4A; font-size: 12px; font-weight: 600">Contratto attivo fino al 28 feb 2027</span>
-<span style="padding: 3px 10px; border-radius: 999px; background: #FBE3E1; color: #A3201A; font-size: 12px; font-weight: 600">Segmento: Overage</span>
+<span style="padding: 3px 10px; border-radius: 999px; background: #FBE3E1; color: #A3201A; font-size: 12px; font-weight: 600">Segmento: Oltre la stima</span>
 </div>
 </div>
 </div>
@@ -110,15 +110,15 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div role="table" aria-label="Consumi per capability del cliente" style="min-width: 820px; font-size: 13px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1.3fr 1.6fr 1fr 1.1fr 0.7fr; color: #4D5762; font-size: 12px; border-bottom: 1px solid #D9E1EC">
 <span role="columnheader" style="padding: 8px 10px">Capability</span>
-<span role="columnheader" style="padding: 8px 10px; text-align: right">Consumato / incluso</span>
+<span role="columnheader" style="padding: 8px 10px; text-align: right">Consumato / stimato</span>
 <span role="columnheader" style="padding: 8px 10px">% consumo</span>
 <span role="columnheader" style="padding: 8px 10px">Stato</span>
-<span role="columnheader" style="padding: 8px 10px">Esaurimento</span>
+<span role="columnheader" style="padding: 8px 10px">Superamento previsto</span>
 <span role="columnheader" style="padding: 8px 10px; text-align: right">Ritmo</span>
 </div>
 <sc-for list="{{svc}}" as="s" hint-placeholder-count="9">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1.3fr 1.6fr 1fr 1.1fr 0.7fr; align-items: center; border-bottom: 1px solid #EAEFF5">
-<span role="rowheader" style="padding: 8px 10px; font-weight: 500">{{s.name}}</span>
+<span role="rowheader" style="padding: 8px 10px; font-weight: 500; display: flex; flex-direction: column; gap: 2px">{{s.name}}<sc-if value="{{s.amount}}" hint-placeholder-val="{{ true }}"><span data-testid="consumo-maturato" style="font-size: 12px; font-weight: 400; color: #4D5762">Importo a consumo maturato {{s.amount}}</span></sc-if></span>
 <span role="cell" style="padding: 8px 10px; text-align: right">{{s.used}} / {{s.incl}}</span>
 <span role="cell" style="padding: 8px 10px; display: flex; align-items: center; gap: 8px"><strong style="font-weight: 600; width: 50px">{{s.pct}}</strong><span style="flex: 1; height: 6px; border-radius: 3px; background: #E4EAF2"><span style="display: block; width: {{s.w}}; height: 6px; border-radius: 3px; background: {{s.bar}}"></span></span></span>
 <span role="cell" style="padding: 8px 10px"><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{s.bg}}; color: {{s.fg}}">{{s.state}}</span></span>
@@ -161,13 +161,13 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" id="atto-modifica" aria-labelledby="titolo-atto" style="background: #FFFFFF; border: 2px solid #0047BB; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div>
 <h2 id="titolo-atto" tabindex="-1" style="margin: 0; font-size: 18px; font-weight: 600; outline: 0">Prepara atto di modifica</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762; max-width: 820px">Assicurazioni Aurora S.p.A. · a partire dall’offerta attiva del contratto DTP-2026-0418. Il prezzo è calcolato dalla piattaforma; prezzi e quantità sono valori d’esempio. La piattaforma valida l’atto in automatico e il cliente lo firma dal portale: il commerciale non firma e non attiva la modifica.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762; max-width: 820px">Assicurazioni Aurora S.p.A. · a partire dall’offerta attiva del contratto DTP-2026-0418. Si aggiornano le quantità stimate: la piattaforma ricalcola il canone mensile, la fee di attivazione non è dovuta e il consumo effettivo resta pagato per scaglioni; prezzi e quantità sono valori d’esempio. La piattaforma valida l’atto in automatico e il cliente lo firma dal portale: il commerciale non firma e non attiva la modifica.</p>
 </div>
 <sc-if value="{{prep.form}}" hint-placeholder-val="{{ true }}">
 <div style="overflow-x: auto">
-<div role="table" aria-label="Capability e quantità dell’atto di modifica" style="min-width: 720px; font-size: 14px">
+<div role="table" aria-label="Capability e quantità stimate dell’atto di modifica" style="min-width: 720px; font-size: 14px">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1.6fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #D9E1EC; color: #4D5762; font-size: 12px">
-<span role="columnheader">Capability</span><span role="columnheader" style="text-align: right">Quantità attiva</span><span role="columnheader" style="text-align: center">Nuova quantità</span><span role="columnheader" style="text-align: right">Differenza a listino</span>
+<span role="columnheader">Capability</span><span role="columnheader" style="text-align: right">Quantità stimata attiva</span><span role="columnheader" style="text-align: center">Nuova quantità stimata</span><span role="columnheader" style="text-align: right">Variazione del canone mensile</span>
 </div>
 <sc-for list="{{prep.rows}}" as="x" hint-placeholder-count="6">
 <div role="row" style="display: grid; grid-template-columns: 2.4fr 1fr 1.6fr 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid #EAEFF5; align-items: center">
@@ -181,7 +181,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px">
-<label for="atto-sconto" style="font-size: 13px; font-weight: 600; color: #3A424C">Sconto sulla differenza di prezzo (facoltativo, %)</label>
+<label for="atto-sconto" style="font-size: 13px; font-weight: 600; color: #3A424C">Sconto sulla variazione del canone (facoltativo, %)</label>
 <input id="atto-sconto" type="text" inputmode="decimal" autocomplete="off" defaultValue="{{prep.sconto}}" onInput="{{prep.input}}" onChange="{{prep.apply}}" aria-invalid="{{prep.scontoInvalid}}" aria-describedby="atto-sconto-nota atto-sconto-err" style="min-height: 44px; max-width: 200px; padding: 0 12px; border-radius: 6px; border: 1px solid {{prep.scontoBorder}}; font: inherit; font-size: 15px">
 <span id="atto-sconto-nota" style="font-size: 12px; color: #4D5762">Entro la soglia controllata dal sistema, come nella modalità assistita di V-02: massimo {{prep.soglia}}% ({{prep.sogliaStato}}).</span>
 <span id="atto-sconto-err" role="alert" style="font-size: 12px; color: #B42318; font-weight: 600">{{prep.scontoErr}}</span>
@@ -367,9 +367,9 @@ class Component extends DCLogic {
     var head = [
       { k: 'Health score', v: '82', sub: 'consumi alti, processi stabili', color: '#1A6B4A' },
       { k: 'Scadenza', v: '124 gg', sub: 'scadenza 28 feb 2027 · rinnovo non tacito', color: '#1A1C1E' },
-      { k: 'Capability più urgente', v: 'ritmo 1,60', sub: 'Firma elettronica avanzata (FEA), esaurito', color: '#A3201A' }
+      { k: 'Capability più urgente', v: 'ritmo 1,60', sub: 'Firma elettronica avanzata (FEA), oltre la stima', color: '#A3201A' }
     ];
-    if (money) head.unshift({ k: 'Valore annuo', v: DTP.eur(DTP.esempio.contratto().totale), sub: 'overage YTD ' + DTP.eur(DTP.esempio.overageOra()), color: '#1A1C1E' });
+    if (money) head.unshift({ k: 'Canone mensile', v: DTP.eur(DTP.esempio.offerta().canone), sub: 'spesa a consumo maturata ' + DTP.eur(DTP.esempio.consumoMaturato()), color: '#1A1C1E' });
     var vtab = st.vtab || 'm1';
     var vRaw = [['m1', 'M1 Panoramica'], ['m2', 'M2 Dettaglio'], ['m3', 'M3 Qualità']];
     if (money) vRaw.push(['m4', 'M4 Fatture']);
@@ -379,25 +379,29 @@ class Component extends DCLogic {
       return { label: t[1], sel: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', weight: on ? 600 : 500, pick: function () { self.setState({ vtab: t[0] }); } };
     });
     var VT = {
-      m2: ['Dettaglio capability', 'Consumo cumulato, proiezione a fine periodo, consumo giornaliero ed esiti di una capability del cliente.' + (money ? '' : ' Senza importi né simulatore di upgrade.'), 'cliente-M2-dettaglio.html'],
+      m2: ['Dettaglio capability', 'Consumo cumulato, proiezione a fine periodo, consumo giornaliero ed esiti di una capability del cliente.' + (money ? '' : ' Senza importi né simulatore di spesa.'), 'cliente-M2-dettaglio.html'],
       m3: ['Qualità processi', 'Funnel di onboarding, motivi di KO, firma dei contratti, esiti SDI e disponibilità, come li vede il cliente.', 'cliente-M3-qualita.html'],
-      m4: ['Fatture', 'Fatture di fee di attivazione, canone mensile del tenant, componente variabile e overage emesse al cliente, con il dettaglio dell’overage per capability.', 'cliente-M4-fatture.html']
+      m4: ['Fatture', 'Fatture di fee di attivazione, canone mensile e consumi emesse al cliente, con il dettaglio dei consumi per capability e scaglione.', 'cliente-M4-fatture.html']
     };
     var view = vtab === 'm1' ? { m1: true, other: false, title: '', text: '', href: '' } : { m1: false, other: true, title: VT[vtab][0], text: VT[vtab][1], href: VT[vtab][2] };
+    /* Stessi dati di M1 (DTP.esempio): stato rispetto alla quantità stimata, superamento previsto, importo a consumo maturato. */
+    var caps = DTP.esempio.capability().sort(function (a, b) { return b.pct - a.pct; });
+    var inSoglia = caps.filter(function (c) { return c.stato !== 'out'; }).length;
+    var outCaps = caps.filter(function (c) { return c.stato === 'out'; });
+    var antic = caps.filter(function (c) { return c.anticipato; });
     var m1kpi = [
-      { label: 'Capability in soglia', value: '3 di 5', color: '#1A1C1E' },
-      { label: 'Primo esaurimento', value: '13 nov 2026', color: '#B03A0B' },
-      { label: money ? 'Overage maturato' : 'Capability in overage', value: money ? DTP.eur(DTP.esempio.overageOra()) : '1 (1.120 unità)', color: '#1A1C1E' },
-      { label: money ? 'Overage previsto' : 'Oltre soglia a fine periodo', value: money ? DTP.eur(DTP.esempio.overageTotale()) : '3 capability', color: '#1A1C1E' }
+      { label: 'Capability in soglia', value: inSoglia + ' di ' + caps.length, color: '#1A1C1E' },
+      { label: 'Primo superamento previsto', value: '13 nov 2026', color: '#B03A0B' },
+      { label: money ? 'Spesa a consumo maturata' : 'Capability oltre la stima', value: money ? DTP.eur(DTP.esempio.consumoMaturato()) : outCaps.length + ' (' + outCaps.map(function (c) { return DTP.num(c.usato - c.stima); }).join(', ') + ' unità oltre la stima)', color: '#1A1C1E' },
+      { label: money ? 'Spesa a consumo prevista a fine periodo' : 'Superamento della stima previsto prima del rinnovo', value: money ? DTP.eur(DTP.esempio.consumoPrevisto()) : antic.length + ' capability', color: '#1A1C1E' }
     ];
-    var ST = { out: ['Esaurito', '#FBE3E1', '#A3201A', '#C7322A'], crit: ['Critico', '#FDE7DC', '#B03A0B', '#E8692A'], warn: ['Attenzione', '#FDF1D6', '#855800', '#E0A100'], ok: ['Regolare', '#E3F3EA', '#1A6B4A', '#2E8B62'] };
-    var svc = [
-      ['Firma elettronica avanzata (FEA)', '21.120', '20.000', 105.6, 'out', '17 ott 2026', '1,60'],
-      ['Document Composition', '9.220', '10.000', 92.2, 'crit', '13 nov 2026', '1,40'],
-      ['Business Communication', '39.700', '50.000', 79.4, 'warn', '17 dic 2026', '1,20'],
-      ['Conservazione', '11.400', '25.000', 45.6, 'ok', 'oltre rinnovo', '0,69'],
-      ['Invio SdI', '2.380', '6.000', 39.7, 'ok', 'oltre rinnovo', '0,60']
-    ].map(function (r) { var s = ST[r[4]]; return { name: r[0], used: r[1], incl: r[2], pct: r[3].toFixed(1).replace('.', ',') + '%', w: Math.min(r[3], 100) + '%', state: s[0], bg: s[1], fg: s[2], bar: s[3], ex: r[5], pace: r[6] }; });
+    var ST = { out: ['#FBE3E1', '#A3201A', '#C7322A'], crit: ['#FDE7DC', '#B03A0B', '#E8692A'], warn: ['#FDF1D6', '#855800', '#E0A100'], ok: ['#E3F3EA', '#1A6B4A', '#2E8B62'] };
+    var svc = caps.map(function (c) {
+      var s = ST[c.stato];
+      return { name: c.name, used: DTP.num(c.usato), incl: DTP.num(c.stima), pct: c.pct.toFixed(1).replace('.', ',') + '%', w: Math.min(c.pct, 100) + '%', state: c.statoLabel, bg: s[0], fg: s[1], bar: s[2],
+        ex: c.oltre ? 'superata il ' + c.superamento : (c.superamento ? c.superamento : 'oltre il rinnovo'), pace: c.ritmo.toFixed(2).replace('.', ','),
+        amount: money ? DTP.eur(c.maturato) + ' · ' + c.scaglioneLabel : '' };
+    });
     /* O5-05: modifiche dell'offerta dal portale cliente (dtp-modifiche.js) con lo stato dell'approvazione del LR. */
     var MOD = window.DTPModifiche;
     var mods = MOD.list().map(function (r) {
@@ -408,29 +412,29 @@ class Component extends DCLogic {
     var inCorso = MOD.pending()[0] || null;
     var OS = { act: ['In attivazione', '#E5EFFF', '#0047BB'], on: ['Attivo', '#E3F3EA', '#1A6B4A'], done: ['Concluso', '#EAEFF5', '#3A424C'] };
     var orders = [
-      ['24 ott 2026', 'Upgrade +5.000 Firma elettronica avanzata (FEA)', 'ORD-2026-1187 · modifica dell’offerta avviata da G. Marchetti (delegato amministrativo)', 'act', DTP.eur(DTP.esempio.upgradeInCorsoPrezzo())],
-      ['1 mar 2026', 'Contratto · 5 capability configurate · 2026/27', 'DTP-2026-0418 · rinnovo firmato da P. Ferretti', 'on', DTP.eur(DTP.esempio.contratto().totale)],
-      ['15 nov 2025', 'Upgrade +4.000 Firma elettronica avanzata (FEA)', 'ORD-2025-0866 · modifica dell’offerta firmata da P. Ferretti', 'done', '1.200,00 €'],
-      ['1 mar 2025', 'Contratto · 5 capability configurate · 2025/26', 'DTP-2025-0127 · primo contratto con fee di attivazione, firmato da P. Ferretti', 'done', DTP.eur(DTP.esempio.primoContratto().totale)]
+      ['24 ott 2026', 'Aggiornamento della stima di Firma elettronica avanzata (FEA): da 20.000 a 25.000', 'ORD-2026-1187 · modifica dell’offerta avviata da G. Marchetti (delegato amministrativo) · canone ricalcolato, fee non dovuta', 'act', '+' + DTP.eur(DTP.esempio.stimaInCorsoCanone().diff) + ' / mese'],
+      ['1 mar 2026', 'Contratto · 4 capability configurate · 2026/27', 'DTP-2026-0418 · rinnovo firmato da P. Ferretti · quantità stimate, canone mensile e consumi a scaglioni', 'on', DTP.eur(DTP.esempio.offerta().canone) + ' / mese'],
+      ['15 nov 2025', 'Aggiornamento della stima di Firma elettronica avanzata (FEA): da 16.000 a 20.000', 'ORD-2025-0866 · modifica dell’offerta firmata da P. Ferretti', 'done', '+' + DTP.eur(DTP.contrib('firma', 20000).canone - DTP.contrib('firma', 16000).canone) + ' / mese'],
+      ['1 mar 2025', 'Contratto · 4 capability configurate · 2025/26', 'DTP-2025-0127 · primo contratto con fee di attivazione, firmato da P. Ferretti', 'done', DTP.eur(DTP.esempio.offerta().fee) + ' di fee']
     ].map(function (r) { var s = OS[r[3]]; return { date: r[0], what: r[1], meta: r[2], state: s[0], bg: s[1], fg: s[2], amount: money ? r[4] : '' }; });
     var ORD_TS = [new Date(2026, 9, 24).getTime(), new Date(2026, 2, 1).getTime(), new Date(2025, 10, 15).getTime(), new Date(2025, 2, 1).getTime()];
     orders.forEach(function (o, i) { o.ts = ORD_TS[i]; });
     orders = mods.concat(orders).sort(function (a, b) { return b.ts - a.ts; });
     var TS = { P3: ['#FDF1D6', '#855800'], P4: ['#EAEFF5', '#3A424C'] };
     var tickets = [
-      ['P4', 'Chiarimento sull’overage di Firma elettronica avanzata (FEA)', 'PIX-48190', '21 ott 2026', 'aperto'],
+      ['P4', 'Chiarimento sui consumi oltre la stima di Firma elettronica avanzata (FEA)', 'PIX-48190', '21 ott 2026', 'aperto'],
       ['P3', 'Errori di generazione su un modello di contratto', 'PIX-47711', '2 set 2026', 'risolto in 6 h'],
       ['P4', 'Aggiunta di un destinatario delle notifiche', 'PIX-46920', '12 giu 2026', 'risolto in 2 h']
     ].map(function (r) { var c = TS[r[0]]; return { p: r[0], bg: c[0], fg: c[1], what: r[1], id: r[2], when: r[3], state: r[4] }; });
     var alerts = [
       { what: 'Business Communication oltre il 70%', when: '24 ott' },
       { what: 'Document Composition oltre il 90%', when: '23 ott' },
-      { what: 'Firma elettronica avanzata (FEA) esaurito', when: '17 ott' },
+      { what: 'Firma elettronica avanzata (FEA) oltre la quantità stimata', when: '17 ott' },
       { what: 'Document Composition oltre il 70%', when: '2 ott' }
     ];
     /* O5-05: stato dei pagamenti, In regola, In scadenza o Scaduto (dtp-pagamenti.js, stato dimostrativo dei pagamenti). */
     var PG = window.DTPPagamenti, ps = PG.effectiveState(), INV = PG.INVOICE, pst = PG.STATES.filter(function (x) { return x.key === ps; })[0];
-    var amt = money ? ' da ' + DTP.eur(DTP.esempio.overageOra()) : '';
+    var amt = money ? ' da ' + DTP.eur(DTP.esempio.fatturaMese().totale) : '';
     var PAY = {
       regola: ['In regola', 'nessuna fattura scaduta' + (PG.isPaid(INV.num) ? ' · ' + INV.num + ' pagata con «Paga ora»' : ''), '#1A6B4A'],
       scadenza: ['In scadenza', INV.num + amt + ' in scadenza il ' + INV.dueShort + ' · nessun sollecito', '#1A6B4A'],
@@ -443,14 +447,18 @@ class Component extends DCLogic {
     var E = DTP.esempio, add = st.add || {}, prepOut = st.prepOut || null;
     self.sconto = self.sconto == null ? '' : self.sconto;
     var sc = DTP.checkSconto(st.sconto == null ? '' : st.sconto);
-    var lines = DTP.services.filter(function (sv) { return add[sv.id] > 0; }).map(function (sv) {
-      var from = E.config[sv.id] || 0; return { sv: sv, q: add[sv.id], from: from, to: from + add[sv.id], price: Math.round(add[sv.id] * sv.unit * 100) / 100 };
+    /* Righe dell'atto: capability dell'offerta attiva con la nuova quantità stimata; la variazione è quella del canone mensile
+       ricalcolato dalla piattaforma (fee di attivazione non dovuta, consumi a scaglioni invariati). */
+    var CAPS = DTP.services.filter(function (sv) { return E.config[sv.id] > 0; });
+    var canDiff = function (id, from, to) { return Math.round((DTP.contrib(id, to).canone - DTP.contrib(id, from).canone) * 100) / 100; };
+    var lines = CAPS.filter(function (sv) { return add[sv.id] > 0; }).map(function (sv) {
+      var from = E.config[sv.id]; return { sv: sv, q: add[sv.id], from: from, to: from + add[sv.id], price: canDiff(sv.id, from, from + add[sv.id]) };
     });
-    var listino = Math.round(lines.reduce(function (a, l) { return a + l.price; }, 0) * 100) / 100;
+    var newCfg = Object.assign({}, E.config); lines.forEach(function (l) { newCfg[l.sv.id] = l.to; });
+    var beforeCanone = E.offerta().canone;
+    var listino = lines.length ? Math.round((DTP.quote(newCfg).canone - beforeCanone) * 100) / 100 : 0;
     var scontoEur = sc.ok ? Math.round(listino * sc.value) / 100 : 0;
     var netto = Math.round((listino - scontoEur) * 100) / 100;
-    var newCfg = Object.assign({}, E.config); lines.forEach(function (l) { newCfg[l.sv.id] = l.to; });
-    var before = E.contratto(), after = DTP.price(newCfg, { fee: false });
     var setAdd = function (id, q) { var a = Object.assign({}, add); if (q > 0) a[id] = q; else delete a[id]; self.setState({ add: a, prepErr: '' }); };
     var focusLater = function (id) { setTimeout(function () { var el = document.getElementById(id); if (el) el.focus(); }, 0); };
     var prep = {
@@ -458,17 +466,17 @@ class Component extends DCLogic {
       soglia: DTP.num(DTP.sogliaSconto), sogliaStato: DTP.SOGLIA_SCONTO_STATO,
       sconto: self.sconto, scontoErr: sc.ok ? '' : sc.error, scontoInvalid: sc.ok ? 'false' : 'true', scontoBorder: sc.ok ? '#B8C2CF' : '#B42318',
       err: st.prepErr || '',
-      rows: DTP.services.map(function (sv) {
-        var from = E.config[sv.id] || 0, q = add[sv.id] || 0;
+      rows: CAPS.map(function (sv) {
+        var from = E.config[sv.id], q = add[sv.id] || 0;
         return { name: sv.name, step: DTP.num(sv.step), from: DTP.num(from), qty: DTP.num(from + q), atMin: q <= 0, lessFg: q > 0 ? '#0047BB' : '#9AA6B8',
-          diff: q ? '+' + DTP.num(q) + ' · ' + DTP.eur(Math.round(q * sv.unit * 100) / 100) : '—',
+          diff: q ? '+' + DTP.num(q) + ' · +' + DTP.eur(canDiff(sv.id, from, from + q)) + ' / mese' : '—',
           less: function () { if (q > 0) setAdd(sv.id, q - sv.step); }, more: function () { setAdd(sv.id, q + sv.step); } };
       }),
       summary: [
-        ['Differenza a listino', DTP.eur(listino), 'componente variabile, IVA esclusa'],
+        ['Variazione del canone a listino', DTP.eur(listino) + ' / mese', 'canone ricalcolato sulle quantità stimate, IVA esclusa'],
         ['Sconto del commerciale', sc.ok && sc.value ? DTP.num(sc.value) + '% (− ' + DTP.eur(scontoEur) + ')' : 'nessuno', 'entro la soglia del sistema'],
-        ['Differenza di prezzo', DTP.eur(netto), 'importo proposto al cliente'],
-        ['Componente variabile', DTP.eur(before.variabile) + ' → ' + DTP.eur(after.variabile - scontoEur), 'canone mensile del tenant invariato · ' + DTP.SEGNAPOSTO],
+        ['Variazione del canone proposta', DTP.eur(netto) + ' / mese', 'importo proposto al cliente'],
+        ['Canone mensile', DTP.eur(beforeCanone) + ' → ' + DTP.eur(Math.round((beforeCanone + netto) * 100) / 100), 'fee di attivazione non dovuta · consumo effettivo pagato per scaglioni'],
         ['Scadenza della proposta', '[DA DEFINIRE]', 'numero massimo di proposte: [DA DEFINIRE]']
       ].map(function (f) { return { k: f[0], v: f[1], sub: f[2] }; }),
       start: function () { self.sconto = ''; self.setState({ prep: true, add: {}, sconto: '', prepErr: '', prepOut: null }); focusLater('titolo-atto'); },
@@ -477,12 +485,12 @@ class Component extends DCLogic {
       apply: function (ev) { self.sconto = ev.target.value; self.setState({ sconto: ev.target.value }); },
       send: function () {
         var cur = DTP.checkSconto(self.sconto);
-        if (!lines.length) { self.setState({ sconto: self.sconto, prepErr: 'Aumenta almeno una quantità per preparare l’atto di modifica.' }); return; }
+        if (!lines.length) { self.setState({ sconto: self.sconto, prepErr: 'Aumenta almeno una quantità stimata per preparare l’atto di modifica.' }); return; }
         if (!cur.ok) { self.setState({ sconto: self.sconto, prepErr: '' }); focusLater('atto-sconto'); return; }
         var sEur = Math.round(listino * cur.value) / 100, net = Math.round((listino - sEur) * 100) / 100;
-        var what = lines.length === 1 ? 'Upgrade ' + lines[0].sv.name + ': +' + DTP.num(lines[0].q) + ' unità'
-          : 'Modifica dell’offerta: ' + lines.map(function (l) { return l.sv.name + ' +' + DTP.num(l.q); }).join(', ');
-        var detail = lines.map(function (l) { return l.sv.name + ' da ' + DTP.num(l.from) + ' a ' + DTP.num(l.to) + ' unità'; }).join(' · ');
+        var what = lines.length === 1 ? 'Aggiornamento della stima di ' + lines[0].sv.name + ': da ' + DTP.num(lines[0].from) + ' a ' + DTP.num(lines[0].to)
+          : 'Aggiornamento delle stime: ' + lines.map(function (l) { return l.sv.name + ' da ' + DTP.num(l.from) + ' a ' + DTP.num(l.to); }).join(', ');
+        var detail = lines.map(function (l) { return l.sv.name + ': quantità stimata da ' + DTP.num(l.from) + ' a ' + DTP.num(l.to); }).join(' · ') + ' · canone ricalcolato, fee non dovuta';
         var r = MOD.propose({ role: 'com', what: what, detail: detail, amount: net,
           data: { lines: lines.map(function (l) { return { id: l.sv.id, from: l.from, to: l.to }; }), listino: listino, sconto: cur.value, scontoEur: sEur } });
         if (!r) return;

@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 
 const mockups = new URL('../public/mockups/', import.meta.url);
 const src = f => readFileSync(new URL(f, mockups), 'utf8');
-const FIVE = ['Document Composition', 'Firma elettronica avanzata (FEA)', 'Invio SdI', 'Business Communication', 'Conservazione'];
+const FOUR = ['Document Composition', 'Firma elettronica avanzata (FEA)', 'Business Communication', 'Conservazione'];
 const OLD_NAMES = /Document Composition \(contratti e atti\)|Firma FEQ \/ FEA|Notifiche e Business Communication|Conservazione a norma|Notifiche e BC/;
 
 function openPage(file, role, query = '') {
@@ -28,30 +28,30 @@ test('nessun riferimento ai nove servizi precedenti nelle pagine, nei moduli e n
   for (const f of files) assert.doesNotMatch(src(f), OLD, f);
 });
 
-test('gli stati di consumo restano dimostrabili: uno esaurito, uno critico, uno in attenzione, gli altri regolari', () => {
+test('gli stati rispetto alla stima restano dimostrabili: uno oltre la stima, uno critico, uno in attenzione, uno regolare', () => {
   const p = openPage('cliente-M1-panoramica.html', 'lr');
   const E = p.w.DTP.esempio;
-  const states = Object.values(E.consumi).map(c => c[2]).sort();
-  /* Invio SdI non è più una capability (issue #74): esce dalla configurazione del cliente di esempio. Le altre pagine del
-     portale e della console passano al pagamento a consumo con la issue #75. */
+  const states = E.capability().map(c => c.stato).sort();
+  /* Invio SdI non è più una capability (issue #74); con la issue #75 il portale e la console passano al pagamento a consumo. */
   assert.deepEqual(JSON.parse(JSON.stringify(states)), ['crit', 'ok', 'out', 'warn']);
   assert.deepEqual(Object.keys(E.config).sort(), ['cons', 'doc', 'firma', 'not'], 'configurazione senza Invio SdI e senza pacchetti');
   const t = p.text();
-  for (const name of FIVE) assert.ok(t.includes(name), name);
-  assert.match(t, /Firma elettronica avanzata \(FEA\).*Esaurito/);
+  for (const name of FOUR) assert.ok(t.includes(name), name);
+  assert.match(t, /Firma elettronica avanzata \(FEA\).*Oltre la stima/);
   assert.match(t, /Document Composition.*Critico/);
   assert.match(t, /Business Communication.*Attenzione/);
-  assert.match(t, /Capability in soglia ?3 di 5 ?1 esaurito · 1 critico · 1 in attenzione/);
+  assert.match(t, /Capability in soglia ?3 di 4 ?1 oltre la stima · 1 critico · 1 in attenzione/);
   const o5 = openPage('postel-O5-scheda-cliente.html', 'com').text();
-  for (const name of FIVE) assert.ok(o5.includes(name), 'O5: ' + name);
+  for (const name of FOUR) assert.ok(o5.includes(name), 'O5: ' + name);
+  assert.ok(!o5.includes('Invio SdI'), 'O5: Invio SdI non è nell’offerta del cliente di esempio');
 });
 
 test('catalogo di H e interessi di V-05: capability acquistabili e pacchetti preconfigurati, senza famiglie né assistenza', () => {
   const h = openPage('cliente-H-catalogo.html', 'lr');
   const D = h.w.DTP;
-  const hNames = [...h.app.querySelectorAll('#catalogo h3')].map(x => x.textContent.trim());
+  const hNames = [...h.app.querySelectorAll('#catalogo h3[data-capability]')].map(x => x.textContent.trim());
   assert.deepEqual(hNames, JSON.parse(JSON.stringify(D.services.map(s => s.name))), 'catalogo di H: le capability acquistabili');
-  for (const name of FIVE.filter(n => n !== 'Invio SdI')) assert.ok(hNames.includes(name), name);
+  for (const name of FOUR) assert.ok(hNames.includes(name), name);
   assert.ok(!hNames.includes('Invio SdI'), 'Invio SdI non è più una capability');
   assert.doesNotMatch(h.text(), /Famiglia di servizi|Contratti e documenti/);
   const v5 = openPage('vetrina-V05-consulente.html');

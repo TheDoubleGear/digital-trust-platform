@@ -46,23 +46,24 @@
     field('Codice fiscale', d.cf);
     field('E-mail', d.email);
     field('Cellulare', d.tel);
-    /* Capability con quantità stimata e scaglioni del prezzo a consumo, pacchetto riconosciuto con lo sconto pacchetto,
+    /* Capability con quantità stimata e scaglioni del prezzo a consumo, pacchetti attivi con lo sconto pacchetto,
        fee di attivazione e canone mensile del tenant (pieno, sconti, netto) ed eventuale codice sconto del commerciale. */
-    var pr = D.quote(input.config);
+    var pr = D.quote(input.config, input.pacchetti || []);
     var VE = D.ESEMPIO;
     function range(t) { return t.to == null ? 'oltre ' + D.num(t.from - 1) : t.from === 1 ? 'fino a ' + D.num(t.to) : 'da ' + D.num(t.from) + ' a ' + D.num(t.to); }
     heading('3. Capability configurate, quantità stimate e prezzi a consumo (Allegato A)');
     pr.lines.forEach(function (line, i) {
       var s = D.byId(line.id);
       if (y + 34 > bottom) newPage();
-      text((i + 1) + '. ' + line.name + (line.pacchetto ? ' (pacchetto ' + D.pacchettoById(line.pacchetto).name + ')' : ''), true);
+      text((i + 1) + '. ' + line.name + (line.pacchetti.length ? ' (pacchetto ' + line.pacchetti.map(function (id) { return D.pacchettoById(id).name; }).join(', ') + ')' : ''), true);
       text('Quantità stimata annua: ' + D.num(line.qty) + ' · unità: ' + s.measure);
       text('Prezzo a consumo per scaglioni (' + VE + '): ' + s.tiers.map(function (t) { return range(t) + ': ' + D.eur(t.price) + ' per unità'; }).join(' · '));
       text('Contributo a fee di attivazione ' + D.eur(line.fee) + ' · a canone mensile ' + D.eur(line.canone));
     });
     pr.pacchetti.forEach(function (x) {
-      text('Pacchetto preconfigurato riconosciuto: ' + x.name + ' (' + x.caps.map(function (c) { return D.byId(c).name; }).join(', ') + ') · ' + D.SCONTO_PACCHETTO + ' su fee e canone (' + VE + ')', true);
+      text('Pacchetto preconfigurato attivo: ' + x.name + ' (' + x.caps.map(function (c) { return D.byId(c).name; }).join(', ') + ')', true);
     });
+    if (pr.pacchetti.length) text(D.SCONTO_PACCHETTO + ' (' + VE + ') su fee e canone di ogni capability che appartiene ad almeno un pacchetto attivo, applicato una sola volta per capability.');
     heading('4. Corrispettivi, IVA esclusa');
     var sc = input.sconto > 0 ? D.scontoCodice(pr, input.sconto) : null, pct = sc ? D.num(sc.pct) + '%' : '';
     field('Fee di attivazione (una tantum)', D.eur(pr.feeListino));

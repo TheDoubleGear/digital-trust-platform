@@ -280,7 +280,7 @@ class Component extends DCLogic {
     var topic = st.topic && TOP.indexOf(st.topic) >= 0 ? st.topic : TOP[0];
     var topics = TOP.map(function (t) { var on = t === topic; return { label: t, pressed: on ? 'true' : 'false', bg: on ? '#0047BB' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1A1C1E', border: on ? '#0047BB' : '#B8C2CF', pick: function () { set({ topic: t }); } }; });
     var DR = {
-      'Contratto e fatture': ['Overage di ottobre: chiarimento sull\'importo', 'Vorremmo il dettaglio delle unità conteggiate oltre la quantità inclusa per Firma elettronica avanzata (FEA).'],
+      'Contratto e fatture': ['Consumi di ottobre: chiarimento sull\'importo', 'Vorremmo il dettaglio per scaglione delle firme di Firma elettronica avanzata (FEA) consumate oltre la quantità stimata.'],
       'Deleghe e accessi': ['Il delegato non ha ricevuto l\'invito', 'L\'invito inviato il 10 nov non risulta arrivato al destinatario.'],
       'Capability e consumi': ['Documento non generato', 'La richiesta di Document Composition indicata risulta scartata senza motivo visibile.'],
       'Integrazione tecnica': ['Webhook non consegnati verso il nostro endpoint', 'Da ieri alcuni eventi di esito non arrivano: allego l\'identificativo della transazione.']
@@ -288,15 +288,15 @@ class Component extends DCLogic {
     var sent = st.sent || [];
     var send = function () { if (sent.indexOf(topic) < 0) set({ sent: sent.concat([topic]) }); };
     var dot = function (s) { return s === 'Operativo' ? ['#2E8B62', '#1A6B4A'] : ['#E0A100', '#855800']; };
-    var status = ['Document Composition', 'Firma elettronica avanzata (FEA)', 'Invio SdI', 'Business Communication', 'Conservazione', 'Assistenza'].map(function (n) { var s = 'Operativo', d = dot(s); return { name: n, state: s, dot: d[0], fg: d[1] }; });
+    var status = ['Document Composition', 'Firma elettronica avanzata (FEA)', 'Business Communication', 'Conservazione', 'Assistenza'].map(function (n) { var s = 'Operativo', d = dot(s); return { name: n, state: s, dot: d[0], fg: d[1] }; });
     var TS = { open: ['Aperta', '#E5EFFF', '#0047BB'], work: ['In lavorazione', '#FDF1D6', '#855800'], wait: ['In attesa di tua risposta', '#FDE7DC', '#B03A0B'], closed: ['Chiusa', '#E3F3EA', '#1A6B4A'] };
     var base = [
       ['TCK-20418', 'Documento non generato', 'Davide Sala', 'Transazione TRX-7F3A-…-0039', 'Specialisti Postel (L2)', 'work', 'oggi 11:20 · passata agli specialisti', ['lr', 'op']],
-      ['TCK-20391', 'Webhook non consegnati verso il nostro endpoint', 'Andrea Colombo', 'Capability Invio SdI', 'Supporto Postel', 'wait', 'ieri 17:45 · richiesti i log dell\'endpoint', ['lr', 'tec']],
-      ['TCK-20355', 'Componente variabile del 3° trimestre: chiarimento', 'Giulia Marchetti', 'Fattura FT-2026-09044', 'Supporto Postel', 'closed', '2 ott · risolta con nota di dettaglio', ['lr', 'amm']],
+      ['TCK-20391', 'Webhook non consegnati verso il nostro endpoint', 'Andrea Colombo', 'Capability Business Communication', 'Supporto Postel', 'wait', 'ieri 17:45 · richiesti i log dell\'endpoint', ['lr', 'tec']],
+      ['TCK-20355', 'Consumi di settembre: chiarimento sugli scaglioni', 'Giulia Marchetti', 'Fattura FT-2026-10007', 'Supporto Postel', 'closed', '2 ott · risolta con nota di dettaglio', ['lr', 'amm']],
       ['TCK-20302', 'Il delegato non ha ricevuto l\'invito', 'Paolo Ferretti', 'Delega operativa', 'Supporto Postel', 'closed', '12 set · invito inviato di nuovo', ['lr']]
     ];
-    var tickets = sent.map(function (t, i) { return ['TCK-' + (20430 + i), DR[t][0], WHO[P].name, t === 'Integrazione tecnica' ? 'Capability Invio SdI' : 'Transazione TRX-7F3A-…-0042', 'Supporto Postel', 'open', 'adesso · presa in carico entro 4 ore lavorative', [P, 'lr']]; }).reverse().concat(base)
+    var tickets = sent.map(function (t, i) { return ['TCK-' + (20430 + i), DR[t][0], WHO[P].name, t === 'Integrazione tecnica' ? 'Capability Business Communication' : 'Transazione TRX-7F3A-…-0042', 'Supporto Postel', 'open', 'adesso · presa in carico entro 4 ore lavorative', [P, 'lr']]; }).reverse().concat(base)
       .filter(function (t) { return t[7].indexOf(P) >= 0; })
       .map(function (t) { var s = TS[t[5]]; return { id: t[0], subject: t[1], by: t[2], link: t[3], owner: t[4], state: s[0], bg: s[1], fg: s[2], when: t[6] }; });
     return {

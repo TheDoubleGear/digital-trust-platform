@@ -63,7 +63,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">Portafoglio clienti e contratti</h1>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">148 clienti attivi · segmenti calcolati ogni notte su ritmo di consumo e data stimata di esaurimento</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">148 clienti attivi · segmenti calcolati ogni notte su ritmo di consumo e data prevista di superamento della stima</p>
 </div>
 <button class="dtp-btn dtp-btn-p" type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: #0047BB; font: inherit; font-size: 14px; font-weight: 600; color: #FFFFFF; cursor: pointer">{{exportLabel}}</button>
 </div>
@@ -100,7 +100,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </div>
 </div>
-<svg viewBox="0 0 640 430" width="100%" role="img" aria-label="Matrice consumo per tempo trascorso: 15 clienti in overage, 31 in zona upsell, 74 in linea, 28 sotto-utilizzo" style="display: block; font-family: inherit; max-height: 520px">
+<svg viewBox="0 0 640 430" width="100%" role="img" aria-label="Matrice consumo per tempo trascorso: 15 clienti oltre la stima, 31 in zona upsell, 74 in linea, 28 sotto-utilizzo" style="display: block; font-family: inherit; max-height: 520px">
 <rect x="56" y="{{m.y130}}" width="560" height="{{m.overH}}" fill="#FBE3E1" opacity="0.6"></rect>
 <path d="{{m.upZone}}" fill="#FDE7DC" opacity="0.6"></path>
 <path d="{{m.lowZone}}" fill="#E5EFFF" opacity="0.7"></path>
@@ -120,7 +120,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <text x="476" y="398" text-anchor="middle" font-size="11" fill="#4D5762">75%</text>
 <text x="616" y="398" text-anchor="middle" font-size="11" fill="#4D5762">100%</text>
 <text x="336" y="422" text-anchor="middle" font-size="12" fill="#1A1C1E" font-weight="500">% di periodo contrattuale trascorsa</text>
-<text x="64" y="{{m.lblOverY}}" font-size="12" font-weight="700" fill="#A3201A">Overage · oltre la quantità inclusa</text>
+<text x="64" y="{{m.lblOverY}}" font-size="12" font-weight="700" fill="#A3201A">Oltre la stima · consumo oltre la quantità stimata</text>
 <text x="64" y="{{m.lblUpY}}" font-size="12" font-weight="700" fill="#B03A0B">Upsell · ritmo oltre 1,2</text>
 <text x="606" y="368" text-anchor="end" font-size="12" font-weight="700" fill="#0047BB">Sotto-utilizzo · ritmo sotto 0,6</text>
 <path d="{{m.pIn}}" fill="#8792A6" fill-opacity="0.75"></path>
@@ -137,7 +137,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-movimenti" style="flex: 1 1 340px; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
 <div>
 <h2 id="titolo-movimenti" style="margin: 0; font-size: 18px; font-weight: 600">Movimenti dell'ARR da inizio anno</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Da 3,66 M€ al 1 gen a 3,96 M€ oggi (+304,00 k€)</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Da 3,66 M€ al 1 gen a 3,96 M€ oggi (+304,00 k€)</p>
 </div>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
 <sc-for list="{{moves}}" as="mv" hint-placeholder-count="4">
@@ -162,7 +162,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
 <div>
 <h2 id="titolo-lista" style="margin: 0; font-size: 18px; font-weight: 600">Lista di lavoro: clienti da contattare</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">10 di 148 · ordinati per priorità (overage e esaurimento imminente, poi rinnovi a rischio)</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">10 di 148 · ordinati per priorità (oltre la stima e superamento previsto prima del rinnovo, poi rinnovi a rischio)</p>
 </div>
 <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4D5762">Cerca cliente<input type="search" placeholder="Ragione sociale o P.IVA" style="min-height: 40px; width: 240px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 13px; color: #1A1C1E"></label>
 </div>
@@ -175,7 +175,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span role="columnheader" style="padding: 10px 10px">Scadenza</span>
 <span role="columnheader" style="padding: 10px 10px">Capability più consumata</span>
 <span role="columnheader" style="padding: 10px 10px; text-align: right">Ritmo</span>
-<span role="columnheader" style="padding: 10px 10px">Primo esaurimento</span>
+<span role="columnheader" style="padding: 10px 10px">Superamento previsto</span>
 <span role="columnheader" style="padding: 10px 10px">Health</span>
 <span role="columnheader" style="padding: 10px 10px">Segmento</span>
 <sc-if value="{{act}}" hint-placeholder-val="{{ true }}"><span role="columnheader" style="padding: 10px 10px">Azione suggerita</span></sc-if>
@@ -202,7 +202,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-assistita" data-testid="section-o2-09" style="background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div>
 <h2 id="titolo-assistita" style="margin: 0; font-size: 18px; font-weight: 600">Configurazione assistita</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Prepari per il cliente o il prospect la configurazione del percorso digitale di attivazione (V-02): funnel, capability e quantità del catalogo e sconto sul prezzo complessivo entro la soglia consentita. Generi il codice di configurazione da consegnare al legale rappresentante, che contiene solo funnel, capability e quantità, e con uno sconto anche il codice sconto. Il legale rappresentante inserisce i dati, firma il contratto e invia la richiesta.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Prepari per il cliente o il prospect la configurazione del percorso digitale di attivazione (V-02): capability e quantità stimate del catalogo, con i pacchetti preconfigurati, e sconto sul prezzo complessivo entro la soglia consentita. Generi il codice di configurazione da consegnare al legale rappresentante, che contiene solo capability e quantità stimate, e con uno sconto anche il codice sconto. Il legale rappresentante inserisce i dati, firma il contratto e invia la richiesta.</p>
 </div>
 <form action="vetrina-V02-contratto.html" method="get" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3A424C; flex: 1 1 320px">Cliente o prospect<input name="cliente" list="o2-09-prospect" autocomplete="off" maxlength="120" placeholder="Ragione sociale" data-testid="input-o2-09-cliente" style="min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #B8C2CF; font: inherit; font-size: 14px; font-weight: 400; color: #1A1C1E"></label>
@@ -430,12 +430,12 @@ class Component extends DCLogic {
       { label: 'Stato contratto', value: 'Attivo' }
     ];
     var segments = [
-      { name: 'Overage', n: 15, arr: '700,00 k€', color: '#C7322A', text: '#A3201A', rule: 'almeno una capability oltre la quantità inclusa' },
-      { name: 'Upsell', n: 31, arr: '1,16 M€', color: '#E8692A', text: '#B03A0B', rule: 'ritmo oltre 1,2 o esaurimento prima del rinnovo' },
-      { name: 'In linea', n: 74, arr: '1,64 M€', color: '#8792A6', text: '#3A424C', rule: 'ritmo tra 0,6 e 1,2' },
-      { name: 'Sotto-utilizzo', n: 28, arr: '464,00 k€ a rischio', color: '#0047BB', text: '#0047BB', rule: 'ritmo sotto 0,6: rischio di mancato rinnovo' }
+      { name: 'Oltre la stima', n: 15, arr: '700,00 k€', color: '#C7322A', text: '#A3201A', rule: 'almeno una capability oltre la quantità stimata: il consumo si paga a scaglioni, senza altri effetti economici' },
+      { name: 'Upsell', n: 31, arr: '1,16 M€', color: '#E8692A', text: '#B03A0B', rule: 'ritmo oltre 1,2 o superamento della stima previsto prima del rinnovo' },
+      { name: 'In linea', n: 74, arr: '1,64 M€', color: '#8792A6', text: '#3A424C', rule: 'ritmo tra 0,6 e 1,2' },
+      { name: 'Sotto-utilizzo', n: 28, arr: '464,00 k€ a rischio', color: '#0047BB', text: '#0047BB', rule: 'ritmo sotto 0,6: rischio di mancato rinnovo' }
     ];
-    var pts = [[85.9,109.5,"Overage"],[69.9,117.0,"Overage"],[59.6,113.3,"Overage"],[82.8,126.5,"Overage"],[50.2,118.9,"Overage"],[65.6,127.8,"Overage"],[81.2,108.7,"Overage"],[42.3,119.1,"Overage"],[42.8,124.5,"Overage"],[56.9,124.9,"Overage"],[80.9,124.3,"Overage"],[39.9,124.9,"Overage"],[93.2,105.1,"Overage"],[60.4,108.1,"Overage"],[53.9,78.4,"Upsell"],[68.2,84.6,"Upsell"],[42.9,58.9,"Upsell"],[17.2,25.2,"Upsell"],[13.5,16.9,"Upsell"],[26.6,34.1,"Upsell"],[38.3,47.4,"Upsell"],[8.0,10.2,"Upsell"],[17.0,23.1,"Upsell"],[10.3,15.9,"Upsell"],[62.7,80.0,"Upsell"],[30.5,41.2,"Upsell"],[40.4,51.2,"Upsell"],[49.5,69.5,"Upsell"],[15.6,19.7,"Upsell"],[38.5,50.8,"Upsell"],[10.1,15.9,"Upsell"],[55.0,70.2,"Upsell"],[56.3,69.3,"Upsell"],[55.0,87.6,"Upsell"],[31.2,42.5,"Upsell"],[22.9,34.6,"Upsell"],[55.4,84.0,"Upsell"],[37.3,48.7,"Upsell"],[28.2,39.9,"Upsell"],[39.6,48.8,"Upsell"],[10.5,13.9,"Upsell"],[31.1,46.1,"Upsell"],[27.6,36.1,"Upsell"],[25.5,33.1,"Upsell"],[63.5,99.3,"Upsell"],[82.8,73.6,"In linea"],[66.1,70.6,"In linea"],[15.5,15.4,"In linea"],[89.0,94.1,"In linea"],[74.8,66.4,"In linea"],[23.9,25.4,"In linea"],[37.6,40.2,"In linea"],[94.5,79.5,"In linea"],[43.7,50.3,"In linea"],[72.5,51.9,"In linea"],[19.3,13.6,"In linea"],[88.5,94.9,"In linea"],[21.0,22.8,"In linea"],[95.2,94.1,"In linea"],[39.2,36.3,"In linea"],[19.7,12.3,"In linea"],[94.4,92.9,"In linea"],[54.9,62.7,"In linea"],[46.6,51.7,"In linea"],[81.5,60.2,"In linea"],[30.4,23.8,"In linea"],[29.4,27.9,"In linea"],[31.1,26.6,"In linea"],[19.7,22.2,"In linea"],[39.5,34.6,"In linea"],[59.9,67.5,"In linea"],[45.4,51.5,"In linea"],[52.6,48.3,"In linea"],[54.6,34.4,"In linea"],[47.2,34.1,"In linea"],[8.3,8.9,"In linea"],[23.3,20.7,"In linea"],[72.5,67.6,"In linea"],[37.0,33.7,"In linea"],[57.4,60.8,"In linea"],[17.4,16.3,"In linea"],[30.1,23.3,"In linea"],[76.7,69.4,"In linea"],[58.0,60.6,"In linea"],[89.2,77.5,"In linea"],[62.5,56.5,"In linea"],[53.6,54.0,"In linea"],[48.3,44.3,"In linea"],[50.5,58.0,"In linea"],[70.2,78.0,"In linea"],[91.9,70.3,"In linea"],[57.8,66.4,"In linea"],[82.8,57.7,"In linea"],[18.8,16.3,"In linea"],[14.5,10.9,"In linea"],[14.5,14.4,"In linea"],[77.8,87.3,"In linea"],[21.7,22.2,"In linea"],[66.8,46.7,"In linea"],[27.5,31.8,"In linea"],[43.4,38.8,"In linea"],[22.4,19.3,"In linea"],[53.9,43.6,"In linea"],[25.4,20.3,"In linea"],[72.3,45.6,"In linea"],[57.3,49.7,"In linea"],[9.6,7.7,"In linea"],[63.5,57.6,"In linea"],[13.7,16.1,"In linea"],[78.2,91.0,"In linea"],[17.3,13.3,"In linea"],[11.5,12.2,"In linea"],[32.1,22.2,"In linea"],[45.6,51.5,"In linea"],[80.9,61.9,"In linea"],[21.3,24.2,"In linea"],[58.8,59.5,"In linea"],[16.0,10.4,"In linea"],[69.3,59.4,"In linea"],[14.4,8.0,"Sotto-utilizzo"],[64.5,31.9,"Sotto-utilizzo"],[15.5,8.0,"Sotto-utilizzo"],[13.9,7.3,"Sotto-utilizzo"],[48.4,14.3,"Sotto-utilizzo"],[57.2,31.4,"Sotto-utilizzo"],[31.8,6.5,"Sotto-utilizzo"],[54.9,13.9,"Sotto-utilizzo"],[17.7,3.9,"Sotto-utilizzo"],[12.5,3.0,"Sotto-utilizzo"],[35.8,10.1,"Sotto-utilizzo"],[75.6,20.8,"Sotto-utilizzo"],[52.5,11.9,"Sotto-utilizzo"],[38.9,6.1,"Sotto-utilizzo"],[30.3,4.7,"Sotto-utilizzo"],[73.2,28.3,"Sotto-utilizzo"],[24.9,8.8,"Sotto-utilizzo"],[91.2,17.8,"Sotto-utilizzo"],[80.9,27.2,"Sotto-utilizzo"],[52.1,26.5,"Sotto-utilizzo"],[43.0,15.8,"Sotto-utilizzo"],[69.2,39.6,"Sotto-utilizzo"],[38.5,19.6,"Sotto-utilizzo"],[70.9,30.0,"Sotto-utilizzo"],[44.0,13.2,"Sotto-utilizzo"],[12.8,2.6,"Sotto-utilizzo"],[14.3,6.7,"Sotto-utilizzo"],[30.7,6.8,"Sotto-utilizzo"]];
+    var pts = [[85.9,109.5,"Oltre la stima"],[69.9,117.0,"Oltre la stima"],[59.6,113.3,"Oltre la stima"],[82.8,126.5,"Oltre la stima"],[50.2,118.9,"Oltre la stima"],[65.6,127.8,"Oltre la stima"],[81.2,108.7,"Oltre la stima"],[42.3,119.1,"Oltre la stima"],[42.8,124.5,"Oltre la stima"],[56.9,124.9,"Oltre la stima"],[80.9,124.3,"Oltre la stima"],[39.9,124.9,"Oltre la stima"],[93.2,105.1,"Oltre la stima"],[60.4,108.1,"Oltre la stima"],[53.9,78.4,"Upsell"],[68.2,84.6,"Upsell"],[42.9,58.9,"Upsell"],[17.2,25.2,"Upsell"],[13.5,16.9,"Upsell"],[26.6,34.1,"Upsell"],[38.3,47.4,"Upsell"],[8.0,10.2,"Upsell"],[17.0,23.1,"Upsell"],[10.3,15.9,"Upsell"],[62.7,80.0,"Upsell"],[30.5,41.2,"Upsell"],[40.4,51.2,"Upsell"],[49.5,69.5,"Upsell"],[15.6,19.7,"Upsell"],[38.5,50.8,"Upsell"],[10.1,15.9,"Upsell"],[55.0,70.2,"Upsell"],[56.3,69.3,"Upsell"],[55.0,87.6,"Upsell"],[31.2,42.5,"Upsell"],[22.9,34.6,"Upsell"],[55.4,84.0,"Upsell"],[37.3,48.7,"Upsell"],[28.2,39.9,"Upsell"],[39.6,48.8,"Upsell"],[10.5,13.9,"Upsell"],[31.1,46.1,"Upsell"],[27.6,36.1,"Upsell"],[25.5,33.1,"Upsell"],[63.5,99.3,"Upsell"],[82.8,73.6,"In linea"],[66.1,70.6,"In linea"],[15.5,15.4,"In linea"],[89.0,94.1,"In linea"],[74.8,66.4,"In linea"],[23.9,25.4,"In linea"],[37.6,40.2,"In linea"],[94.5,79.5,"In linea"],[43.7,50.3,"In linea"],[72.5,51.9,"In linea"],[19.3,13.6,"In linea"],[88.5,94.9,"In linea"],[21.0,22.8,"In linea"],[95.2,94.1,"In linea"],[39.2,36.3,"In linea"],[19.7,12.3,"In linea"],[94.4,92.9,"In linea"],[54.9,62.7,"In linea"],[46.6,51.7,"In linea"],[81.5,60.2,"In linea"],[30.4,23.8,"In linea"],[29.4,27.9,"In linea"],[31.1,26.6,"In linea"],[19.7,22.2,"In linea"],[39.5,34.6,"In linea"],[59.9,67.5,"In linea"],[45.4,51.5,"In linea"],[52.6,48.3,"In linea"],[54.6,34.4,"In linea"],[47.2,34.1,"In linea"],[8.3,8.9,"In linea"],[23.3,20.7,"In linea"],[72.5,67.6,"In linea"],[37.0,33.7,"In linea"],[57.4,60.8,"In linea"],[17.4,16.3,"In linea"],[30.1,23.3,"In linea"],[76.7,69.4,"In linea"],[58.0,60.6,"In linea"],[89.2,77.5,"In linea"],[62.5,56.5,"In linea"],[53.6,54.0,"In linea"],[48.3,44.3,"In linea"],[50.5,58.0,"In linea"],[70.2,78.0,"In linea"],[91.9,70.3,"In linea"],[57.8,66.4,"In linea"],[82.8,57.7,"In linea"],[18.8,16.3,"In linea"],[14.5,10.9,"In linea"],[14.5,14.4,"In linea"],[77.8,87.3,"In linea"],[21.7,22.2,"In linea"],[66.8,46.7,"In linea"],[27.5,31.8,"In linea"],[43.4,38.8,"In linea"],[22.4,19.3,"In linea"],[53.9,43.6,"In linea"],[25.4,20.3,"In linea"],[72.3,45.6,"In linea"],[57.3,49.7,"In linea"],[9.6,7.7,"In linea"],[63.5,57.6,"In linea"],[13.7,16.1,"In linea"],[78.2,91.0,"In linea"],[17.3,13.3,"In linea"],[11.5,12.2,"In linea"],[32.1,22.2,"In linea"],[45.6,51.5,"In linea"],[80.9,61.9,"In linea"],[21.3,24.2,"In linea"],[58.8,59.5,"In linea"],[16.0,10.4,"In linea"],[69.3,59.4,"In linea"],[14.4,8.0,"Sotto-utilizzo"],[64.5,31.9,"Sotto-utilizzo"],[15.5,8.0,"Sotto-utilizzo"],[13.9,7.3,"Sotto-utilizzo"],[48.4,14.3,"Sotto-utilizzo"],[57.2,31.4,"Sotto-utilizzo"],[31.8,6.5,"Sotto-utilizzo"],[54.9,13.9,"Sotto-utilizzo"],[17.7,3.9,"Sotto-utilizzo"],[12.5,3.0,"Sotto-utilizzo"],[35.8,10.1,"Sotto-utilizzo"],[75.6,20.8,"Sotto-utilizzo"],[52.5,11.9,"Sotto-utilizzo"],[38.9,6.1,"Sotto-utilizzo"],[30.3,4.7,"Sotto-utilizzo"],[73.2,28.3,"Sotto-utilizzo"],[24.9,8.8,"Sotto-utilizzo"],[91.2,17.8,"Sotto-utilizzo"],[80.9,27.2,"Sotto-utilizzo"],[52.1,26.5,"Sotto-utilizzo"],[43.0,15.8,"Sotto-utilizzo"],[69.2,39.6,"Sotto-utilizzo"],[38.5,19.6,"Sotto-utilizzo"],[70.9,30.0,"Sotto-utilizzo"],[44.0,13.2,"Sotto-utilizzo"],[12.8,2.6,"Sotto-utilizzo"],[14.3,6.7,"Sotto-utilizzo"],[30.7,6.8,"Sotto-utilizzo"]];
     var X = function (p) { return 56 + p / 100 * 560; };
     var Y = function (p) { return 380 - p / 130 * 360; };
     var f = function (n) { return n.toFixed(1); };
@@ -452,33 +452,33 @@ class Component extends DCLogic {
       upZone: 'M' + f(X(0)) + ' ' + f(Y(0)) + ' L' + f(X(100 / 1.2)) + ' ' + f(Y(100)) + ' L' + f(X(0)) + ' ' + f(Y(100)) + ' Z',
       lowZone: 'M' + f(X(0)) + ' ' + f(Y(0)) + ' L' + f(X(100)) + ' ' + f(Y(60)) + ' L' + f(X(100)) + ' ' + f(Y(0)) + ' Z',
       lblOverY: f(Y(130) + 16), lblUpY: f(Y(100) + 18),
-      pIn: circ('In linea'), pLow: circ('Sotto-utilizzo'), pUp: circ('Upsell'), pOver: circ('Overage'),
+      pIn: circ('In linea'), pLow: circ('Sotto-utilizzo'), pUp: circ('Upsell'), pOver: circ('Oltre la stima'),
       aurX: f(X(65.9)), aurY: f(Y(105.6)), aurLx: f(X(65.9) - 12), aurLy: f(Y(105.6) - 14)
     };
     var moves = [
-      { name: 'Nuovi clienti', n: '17', v: '+298,00 k€', val: 298 },
-      { name: 'Aumenti dell’offerta', n: '11', v: '+156,00 k€', val: 156 },
-      { name: 'Riduzioni dell’offerta', n: '4', v: '−38,00 k€', val: -38 },
-      { name: 'Clienti cessati', n: '8', v: '−112,00 k€', val: -112 }
+      { name: 'Nuovi clienti', n: '17', v: '+298,00 k€', val: 298 },
+      { name: 'Aumenti dell’offerta', n: '11', v: '+156,00 k€', val: 156 },
+      { name: 'Riduzioni dell’offerta', n: '4', v: '−38,00 k€', val: -38 },
+      { name: 'Clienti cessati', n: '8', v: '−112,00 k€', val: -112 }
     ].map(function (x) {
       var w = Math.abs(x.val) / 298 * 100;
       return { name: x.name, n: x.n, v: x.v, textColor: x.val > 0 ? '#0047BB' : '#B03A0B', posW: x.val > 0 ? w.toFixed(1) + '%' : '0%', negW: x.val < 0 ? w.toFixed(1) + '%' : '0%' };
     });
     var SEG = {
-      'Overage': ['#FBE3E1', '#A3201A'], 'Upsell': ['#FDE7DC', '#B03A0B'],
+      'Oltre la stima': ['#FBE3E1', '#A3201A'], 'Upsell': ['#FDE7DC', '#B03A0B'],
       'In linea': ['#EAEFF5', '#3A424C'], 'Sotto-utilizzo': ['#E5EFFF', '#0047BB']
     };
     var cRaw = [
-      ['Assicurazioni Aurora S.p.A.', DTP.eur(DTP.esempio.contratto().totale), 'M. Rinaldi', '28/02/2027', 124, 'Firma elettronica avanzata (FEA)', '105,6%', '1,60', 'Esaurito (17/10)', 82, 'Overage', 'Proporre upgrade di Firma elettronica avanzata (FEA) e Document Composition'],
-      ['Logistica Adriatica S.r.l.', '5.400,00 €', 'S. Greco', '31/03/2027', 155, 'Invio SdI', '112%', '1,95', 'Esaurito (02/10)', 74, 'Overage', 'Proporre upgrade Invio SdI'],
-      ['Banca Levante S.p.A.', '72.300,00 €', 'L. Conti', '31/12/2026', 65, 'Document Composition', '94%', '1,31', '02/12/2026', 78, 'Upsell', 'Anticipare il rinnovo con upgrade'],
-      ['Immobiliare Tevere S.r.l.', '6.200,00 €', 'M. Rinaldi', '20/12/2026', 54, 'Firma elettronica avanzata (FEA)', '88%', '1,09', '05/12/2026', 69, 'Upsell', 'Proporre upgrade'],
-      ['Gruppo Scaligero Assicurazioni', '186.000,00 €', 'S. Greco', '31/01/2027', 96, 'Business Communication', '83%', '1,12', '20/01/2027', 80, 'Upsell', 'Rinnovo con quantità riviste'],
-      ['Energia Verde Soc. Coop.', '4.600,00 €', 'M. Rinaldi', '10/11/2026', 14, 'Invio SdI', '21%', '0,24', '—', 22, 'Sotto-utilizzo', 'Il cliente ha comunicato che non rinnoverà: call di recupero'],
-      ['Credito Alpino S.p.A.', '21.500,00 €', 'L. Conti', '30/11/2026', 34, 'Conservazione', '52%', '0,55', '—', 36, 'Sotto-utilizzo', 'Business review prima del rinnovo'],
-      ['Utility Nordest Energia S.p.A.', '58.700,00 €', 'M. Rinaldi', '15/01/2027', 80, 'Business Communication', '38%', '0,47', '—', 41, 'Sotto-utilizzo', 'Valutare riduzione guidata delle quantità'],
-      ['Telco Mediterranea S.p.A.', '214.000,00 €', 'S. Greco', '30/06/2027', 246, 'Firma elettronica avanzata (FEA)', '71%', '1,02', '—', 88, 'In linea', 'Nessuna'],
-      ['Farmacie Riunite Sud S.r.l.', '18.300,00 €', 'L. Conti', '31/05/2027', 216, 'Document Composition', '64%', '0,98', '—', 85, 'In linea', 'Nessuna']
+      ['Assicurazioni Aurora S.p.A.', DTP.eur(DTP.esempio.offerta().canone * 12), 'M. Rinaldi', '28/02/2027', 124, 'Firma elettronica avanzata (FEA)', '105,6%', '1,60', 'Superata il 17/10', 82, 'Oltre la stima', 'Proporre l’aggiornamento della stima (facoltativo) di Firma elettronica avanzata (FEA) e Document Composition'],
+      ['Logistica Adriatica S.r.l.', '5.400,00 €', 'S. Greco', '31/03/2027', 155, 'Business Communication', '112%', '1,95', 'Superata il 02/10', 74, 'Oltre la stima', 'Aggiornamento della stima già attivato'],
+      ['Banca Levante S.p.A.', '72.300,00 €', 'L. Conti', '31/12/2026', 65, 'Document Composition', '94%', '1,31', '02/12/2026', 78, 'Upsell', 'Anticipare il rinnovo con quantità stimate riviste'],
+      ['Immobiliare Tevere S.r.l.', '6.200,00 €', 'M. Rinaldi', '20/12/2026', 54, 'Firma elettronica avanzata (FEA)', '88%', '1,09', '05/12/2026', 69, 'Upsell', 'Proporre l’aggiornamento della stima (facoltativo)'],
+      ['Gruppo Scaligero Assicurazioni', '186.000,00 €', 'S. Greco', '31/01/2027', 96, 'Business Communication', '83%', '1,12', '20/01/2027', 80, 'Upsell', 'Rinnovo con quantità stimate riviste'],
+      ['Energia Verde Soc. Coop.', '4.600,00 €', 'M. Rinaldi', '10/11/2026', 14, 'Conservazione', '21%', '0,24', '—', 22, 'Sotto-utilizzo', 'Il cliente ha comunicato che non rinnoverà: call di recupero'],
+      ['Credito Alpino S.p.A.', '21.500,00 €', 'L. Conti', '30/11/2026', 34, 'Conservazione', '52%', '0,55', '—', 36, 'Sotto-utilizzo', 'Business review prima del rinnovo'],
+      ['Utility Nordest Energia S.p.A.', '58.700,00 €', 'M. Rinaldi', '15/01/2027', 80, 'Business Communication', '38%', '0,47', '—', 41, 'Sotto-utilizzo', 'Valutare riduzione guidata delle quantità'],
+      ['Telco Mediterranea S.p.A.', '214.000,00 €', 'S. Greco', '30/06/2027', 246, 'Firma elettronica avanzata (FEA)', '71%', '1,02', '—', 88, 'In linea', 'Nessuna'],
+      ['Farmacie Riunite Sud S.r.l.', '18.300,00 €', 'L. Conti', '31/05/2027', 216, 'Document Composition', '64%', '0,98', '—', 85, 'In linea', 'Nessuna']
     ];
     var clients = cRaw.map(function (r) {
       var hc = r[9] >= 70 ? '#2E8B62' : (r[9] >= 40 ? '#E0A100' : '#C7322A');
@@ -491,9 +491,9 @@ class Component extends DCLogic {
       };
     });
     var renewals = [
-      ['Entro 30 giorni', 7, '118,00 k€', 3, 3, 0, 1],
-      ['Da 31 a 60 giorni', 8, '176,00 k€', 2, 5, 1, 0],
-      ['Da 61 a 90 giorni', 8, '218,00 k€', 1, 3, 4, 0]
+      ['Entro 30 giorni', 7, '118,00 k€', 3, 3, 0, 1],
+      ['Da 31 a 60 giorni', 8, '176,00 k€', 2, 5, 1, 0],
+      ['Da 61 a 90 giorni', 8, '218,00 k€', 1, 3, 4, 0]
     ].map(function (r) {
       var w = function (k) { return (k / r[1] * 100).toFixed(1) + '%'; };
       return {
@@ -526,7 +526,7 @@ class Component extends DCLogic {
       ['p3', 'Tipografia Emiliana S.r.l.', 'Nuovo contratto · 4 capability configurate', 'firmato dal LR il 17 nov 2026 · firma e dati verificati: esito positivo · e-mail con la prima fattura e il collegamento di pagamento inviata il 17 nov 2026', 'Vetrina', 'invoice'],
       ['p2', 'Ottica Riviera S.r.l.', 'Nuovo contratto · offerta componibile, 5 capability', 'configurazione assistita di S. Greco', 'Commerciale', 'client', 8],
       ['p4', 'Energia Verde Soc. Coop.', 'Recesso al 10/11/2026', 'disattivazione dei servizi alla data', 'Portale cliente', 'conguaglio'],
-      ['p5', 'Logistica Adriatica S.r.l.', 'Upgrade Business Communication: +10.000 unità', 'firma verificata in automatico, attivato il 26 ott 2026', 'Portale cliente', 'active']
+      ['p5', 'Logistica Adriatica S.r.l.', 'Aggiornamento della stima di Business Communication: +10.000 comunicazioni', 'firma verificata in automatico, attivato il 26 ott 2026', 'Portale cliente', 'active']
     ].map(function (r) {
       var k = r[5], s = PS[k];
       /* Richieste nate da una configurazione assistita (O2-09): origine "Commerciale" e sconto applicato, nascosto a chi non vede dati economici. */
@@ -550,7 +550,7 @@ class Component extends DCLogic {
         var d = r.data || {};
         return { client: 'Assicurazioni Aurora S.p.A.', what: r.id + ' · Atto di modifica dell’offerta · ' + r.what,
           detail: r.detail + ' · predisposto da ' + MOD.PEOPLE.com.name + ' · esito della validazione della piattaforma: ' + (r.validation ? r.validation.outcome : 'Atto validato') +
-            (money && d.sconto ? ' · sconto ' + DTP.num(d.sconto) + '% sulla differenza di prezzo' : '') + ' · ' + MOD.approvalText(r) +
+            (money && d.sconto ? ' · sconto ' + DTP.num(d.sconto) + '% sulla variazione del canone' : '') + ' · ' + MOD.approvalText(r) +
             (r.verified ? ' · firma verificata in automatico il ' + MOD.full(r.verified.at) + ': esito positivo' : ''),
           origin: 'Commerciale', state: s.postel, bg: s.bg, fg: s.fg, hasAct: false, noAct: true,
           note: r.state === 'rejected' ? 'esito comunicato al commerciale' + (r.approval && r.approval.reason ? ' · motivo: ' + r.approval.reason : '') : (r.state === 'done' ? 'esito comunicato al commerciale · modifica attiva' : 'in attesa del cliente') };
@@ -596,7 +596,7 @@ class Component extends DCLogic {
       ['Telco Mediterranea S.p.A.', 'FT-2026-10198', 3050, 33],
       ['Farmacie Riunite Sud S.r.l.', 'FT-2026-09871', 980, 52]
     ];
-    if (ps === 'scaduto') rows.unshift(['Assicurazioni Aurora S.p.A.', PG.INVOICE.num, DTP.esempio.overageOra(), PG.STATES[2].days]);
+    if (ps === 'scaduto') rows.unshift(['Assicurazioni Aurora S.p.A.', PG.INVOICE.num, DTP.esempio.fatturaMese().totale, PG.STATES[2].days]);
     var insolutiTot = rows.reduce(function (a, r) { return a + r[2]; }, 0);
     var insoluti = rows.map(function (u) {
       var sent = PG.REMINDERS.filter(function (r) { return u[3] >= r.days; }).length, susp = u[3] >= PG.SUSPEND_DAYS;
@@ -608,7 +608,7 @@ class Component extends DCLogic {
     return { pratiche: pratiche, prospects: prospects, insoluti: insoluti, insolutiTitle: 'Insoluti: ' + rows.length + ' clienti' + (money ? ', ' + DTP.eur(insolutiTot) : ''), money: money, act: act,
       gridCols: act ? '2.1fr 1fr 1fr 0.95fr 1.9fr 0.65fr 1.1fr 0.95fr 1.1fr 1.6fr' : '2.3fr 1fr 1fr 1fr 2fr 0.7fr 1.2fr 1fr 1.2fr',
       exportLabel: money ? 'Esporta lista di lavoro' : 'Esporta lista (senza importi)',
-      renewTitle: money ? 'Scadenzario rinnovi: 23 contratti e 512,00 k€ di ARR nei prossimi 90 giorni' : 'Scadenzario rinnovi: 23 contratti nei prossimi 90 giorni',
+      renewTitle: money ? 'Scadenzario rinnovi: 23 contratti e 512,00 k€ di ARR nei prossimi 90 giorni' : 'Scadenzario rinnovi: 23 contratti nei prossimi 90 giorni',
       who: WHO[P], nav: nav, ext: ext, filters: filters, segments: segments, m: m, moves: moves, clients: clients, renewals: renewals, expiries: expiries };
   }
 }

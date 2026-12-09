@@ -25,9 +25,8 @@
     ['not', 'Business Communication', 'Comunicazioni certificate e multicanale (SERCQ e multidelivery), con evidenze di recapito.', 'Comunicare con i clienti con comunicazioni certificate e tracciate su più canali.', 'comunicazione inviata', 5000, 250, 120, [[50000, 0.06], [500000, 0.05], [null, 0.04]]],
     ['wallet', 'Capability Wallet', 'RP-as-a-Service, Issuer-as-a-Service, EUDI Business Wallet: da definire.', 'Accettare e rilasciare credenziali verificabili tramite Wallet.', TBD, null, null, null, null, { soon: true }]
   ];
-  /* Prezzo unitario del modello precedente: lo usano solo portale cliente e console (componente variabile, overage,
-     upgrade) finché la issue #75 non li porta al pagamento a consumo. Vetrina, schede e acquisto usano gli scaglioni. */
-  var LEGACY_UNIT = { ident: 0.50, doc: 0.20, firma: 0.30, sigmar: 0.05, cons: 0.02, not: 0.05 };
+  /* Unità in forma breve, per i prezzi dello scaglione («0,25 € per firma»). */
+  var PER = { ident: 'identificazione', doc: 'documento', firma: 'firma', sigmar: 'documento', cons: 'documento', not: 'comunicazione' };
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   var capabilities = S.map(function (s) {
     var o = s[9] || {}, tiers = null;
@@ -36,7 +35,7 @@
       tiers = s[8].map(function (t) { var x = { from: from, to: t[0], price: t[1] }; if (t[0] != null) from = t[0] + 1; return x; });
     }
     return { id: s[0], name: s[1], desc: s[2], purpose: s[3], deps: [], terms: o.soon ? TBD : TERMS, measure: s[4], step: s[5],
-      fee: s[6], canone: s[7], tiers: tiers, unit: own(LEGACY_UNIT, s[0]) ? LEGACY_UNIT[s[0]] : null, doc: DOC,
+      fee: s[6], canone: s[7], tiers: tiers, per: PER[s[0]] || s[4], doc: DOC,
       img: 'img/servizi/' + s[0] + '.svg', soon: !!o.soon, single: !o.soon };
   });
   var index = {};
@@ -60,8 +59,8 @@
   });
   var pindex = {};
   pacchetti.forEach(function (p) { pindex[p.id] = p; });
-  /* Sconto pacchetto: percentuale di fee e canone delle capability di ogni pacchetto riconosciuto. 10% = valore d'esempio.
-     Non si applica al consumo. */
+  /* Sconto pacchetto: percentuale di fee e canone di ogni capability che appartiene ad almeno un pacchetto attivo,
+     applicata una sola volta per capability. 10% = valore d'esempio. Non si applica al consumo. */
   var scontoPacchetto = 10;
   var SCONTO_PACCHETTO = 'Sconto pacchetto ' + scontoPacchetto + '%';
 
@@ -118,7 +117,7 @@
     return { fee: round(s.fee * k), canone: round(s.canone * k) };
   }
   /* Importo a consumo di n unità: ogni unità è pagata al prezzo dello scaglione in cui ricade.
-     Esempio: 21.120 firme = 10.000 × 0,30 € + 11.120 × 0,25 € = 5.780,00 €. */
+     Esempio: 21.120 firme = 10.000 × 0,30 € + 11.120 × 0,25 € = 5.780,00 €. */
   function consumo(id, n) {
     var s = byId(id);
     if (!buyable(s) || !(n > 0)) return 0;
@@ -130,42 +129,66 @@
     });
     return round(tot);
   }
-  /* Riconoscimento dei pacchetti: fra quelli acquistabili interamente selezionati si sceglie quello con più capability
-     (a parità, quello con lo sconto maggiore); se ne tolgono le capability e si ripete. Ogni capability concorre a un solo pacchetto. */
-  function recognize(qty) {
-    var free = {}, out = [];
-    Object.keys(qty || {}).forEach(function (k) { if (qty[k] > 0 && buyable(byId(k))) free[k] = true; });
-    for (;;) {
-      var best = null;
-      pacchetti.forEach(function (p) {
-        if (p.soon || !p.caps.every(function (c) { return free[c]; })) return;
-        var sc = p.caps.reduce(function (a, c) { var x = contrib(c, qty[c]); return a + x.fee + x.canone; }, 0);
-        if (!best || p.caps.length > best.p.caps.length || (p.caps.length === best.p.caps.length && sc > best.sc)) best = { p: p, sc: sc };
-      });
-      if (!best) return out;
-      best.p.caps.forEach(function (c) { delete free[c]; });
-      out.push(best.p);
-    }
+  /* Ripartizione di n unità negli scaglioni: [{ n, from, to, price, unita, importo }] (solo gli scaglioni raggiunti). */
+  function perScaglione(id, n) {
+    var s = byId(id), out = [], done = 0;
+    if (!buyable(s) || !(n > 0)) return out;
+    s.tiers.forEach(function (t, i) {
+      if (done >= n) return;
+      var top = t.to == null ? n : Math.min(n, t.to), u = top - done;
+      if (u > 0) { out.push({ n: i + 1, from: t.from, to: t.to, price: t.price, unita: u, importo: round(u * t.price) }); done = top; }
+    });
+    return out;
+  }
+  /* Scaglione in cui ricade l'unità n-esima: { n (numero dello scaglione, da 1), from, to, price }. */
+  function scaglione(id, n) {
+    var s = byId(id);
+    if (!buyable(s)) return null;
+    var i = 0;
+    while (i < s.tiers.length - 1 && s.tiers[i].to != null && n > s.tiers[i].to) i++;
+    var t = s.tiers[i];
+    return { n: i + 1, from: t.from, to: t.to, price: t.price };
+  }
+  /* «Scaglione 2 · 0,25 € per firma» */
+  function scaglioneLabel(id, n) { var t = scaglione(id, n); return t ? 'Scaglione ' + t.n + ' · ' + eur(t.price) + ' per ' + byId(id).per : ''; }
+  /* Pacchetti attivi di una configurazione. sel: pacchetti selezionati dall'utente.
+     - Un pacchetto selezionato è attivo finché tutte le sue capability restano selezionate.
+     - Un pacchetto composto dalle capability scelte, anche senza clic, è attivo salvo che sia interamente contenuto in un altro
+       pacchetto attivo (con Firma e contrattualizzazione attivo, Onboarding digitale e Fatturazione elettronica non lo sono,
+       se non li seleziona l'utente). I pacchetti si esaminano dal più grande. */
+  function recognize(qty, sel) {
+    var has = {};
+    Object.keys(qty || {}).forEach(function (k) { if (qty[k] > 0 && buyable(byId(k))) has[k] = true; });
+    var full = pacchetti.filter(function (p) { return !p.soon && p.caps.every(function (c) { return has[c]; }); });
+    var picked = (sel || []).filter(function (id, i, a) { return a.indexOf(id) === i; });
+    var active = full.filter(function (p) { return picked.indexOf(p.id) >= 0; });
+    function inside(p, q) { return q !== p && p.caps.every(function (c) { return q.caps.indexOf(c) >= 0; }); }
+    full.slice().sort(function (a, b) { return b.caps.length - a.caps.length; }).forEach(function (p) {
+      if (active.indexOf(p) >= 0) return;
+      if (!active.some(function (q) { return inside(p, q); })) active.push(p);
+    });
+    return pacchetti.filter(function (p) { return active.indexOf(p) >= 0; });
   }
   function pct(n, p) { return round(n * p / 100); }
-  /* Prezzo d'acquisto di una configurazione {idCapability: quantità stimata}: righe con i contributi, pacchetti riconosciuti
-     con lo sconto pacchetto, fee di attivazione e canone mensile (pieno, sconto, netto) e primo pagamento (fee + primo canone). */
-  function quote(qty) {
-    var q = normalizeQty(qty), rec = recognize(q), inP = {};
-    rec.forEach(function (p) { p.caps.forEach(function (c) { inP[c] = p.id; }); });
+  /* Prezzo d'acquisto di una configurazione {idCapability: quantità stimata}, con i pacchetti selezionati sel: righe con i
+     contributi e i pacchetti attivi della capability, pacchetti attivi, fee di attivazione e canone mensile (listino, sconto
+     pacchetto una sola volta per capability, netto) e primo pagamento (fee + primo canone). */
+  function quote(qty, sel) {
+    var q = normalizeQty(qty), rec = recognize(q, sel), inP = {};
+    rec.forEach(function (p) { p.caps.forEach(function (c) { (inP[c] = inP[c] || []).push(p.id); }); });
     var lines = services.filter(function (s) { return q[s.id] > 0; }).map(function (s) {
-      var c = contrib(s.id, q[s.id]);
-      return { id: s.id, name: s.name, qty: q[s.id], measure: s.measure, fee: c.fee, canone: c.canone, pacchetto: inP[s.id] || null };
+      var c = contrib(s.id, q[s.id]), ps = inP[s.id] || [];
+      return { id: s.id, name: s.name, qty: q[s.id], measure: s.measure, fee: c.fee, canone: c.canone, pacchetti: ps, pacchetto: ps[0] || null };
     });
+    function sum(l, k) { return round(l.reduce(function (a, x) { return a + x[k]; }, 0)); }
     var packs = rec.map(function (p) {
-      var l = lines.filter(function (x) { return x.pacchetto === p.id; });
-      var fee = round(l.reduce(function (a, x) { return a + x.fee; }, 0)), canone = round(l.reduce(function (a, x) { return a + x.canone; }, 0));
-      return { id: p.id, name: p.name, caps: p.caps.slice(), fee: fee, canone: canone, scontoFee: pct(fee, scontoPacchetto), scontoCanone: pct(canone, scontoPacchetto) };
+      var l = lines.filter(function (x) { return x.pacchetti.indexOf(p.id) >= 0; });
+      return { id: p.id, name: p.name, caps: p.caps.slice(), fee: sum(l, 'fee'), canone: sum(l, 'canone'),
+        selected: (sel || []).indexOf(p.id) >= 0 };
     });
-    var feeListino = round(lines.reduce(function (a, x) { return a + x.fee; }, 0));
-    var canoneListino = round(lines.reduce(function (a, x) { return a + x.canone; }, 0));
-    var scontoFee = round(packs.reduce(function (a, x) { return a + x.scontoFee; }, 0));
-    var scontoCanone = round(packs.reduce(function (a, x) { return a + x.scontoCanone; }, 0));
+    var covered = lines.filter(function (x) { return x.pacchetti.length; });
+    var feeListino = sum(lines, 'fee'), canoneListino = sum(lines, 'canone');
+    var scontoFee = pct(sum(covered, 'fee'), scontoPacchetto), scontoCanone = pct(sum(covered, 'canone'), scontoPacchetto);
     var fee = round(feeListino - scontoFee), canone = round(canoneListino - scontoCanone);
     return { qty: q, lines: lines, pacchetti: packs, feeListino: feeListino, scontoFee: scontoFee, fee: fee,
       canoneListino: canoneListino, scontoCanone: scontoCanone, canone: canone, primo: round(fee + canone) };
@@ -183,7 +206,7 @@
     var p = pacchettoById(id);
     if (!p || p.soon) return null;
     var q = {}; p.caps.forEach(function (c) { q[c] = byId(c).step; });
-    var x = quote(q);
+    var x = quote(q, [p.id]);
     return { lines: x.lines, feeListino: x.feeListino, scontoFee: x.scontoFee, fee: x.fee, canoneListino: x.canoneListino, scontoCanone: x.scontoCanone, canone: x.canone };
   }
   /* Pacchetti acquistabili che includono la capability (per la Capability Wallet anche quelli Prossimamente). */
@@ -208,76 +231,100 @@
     }).filter(function (x) { return x.missing.length; });
   }
 
-  /* ---------- Portale cliente e console (fino alla issue #75) ----------
-     Il portale e la console usano ancora il modello precedente: componente variabile = quantità × prezzo unitario
-     (LEGACY_UNIT), con fee di attivazione e canone come valori segnaposto. */
-  var feeAttivazione = 1000;
-  var canonePeriodico = 1000;
-  var periodicita = 'mensile';
-  var SEGNAPOSTO = 'valore segnaposto [DA DEFINIRE]';
-  function lineOf(s, q) { return { id: s.id, name: s.name, qty: q, unit: s.unit, amount: round(q * s.unit) }; }
-  function lines(config) {
-    return services.filter(function (s) { return config && own(config, s.id) && config[s.id] > 0; }).map(function (s) { return lineOf(s, config[s.id]); });
+  /* Stato di soglia di una capability rispetto alla quantità stimata, con le soglie di M1-07 (attenzione e critica in %):
+     ok (Regolare), warn (Attenzione), crit (Critico), out (Oltre la stima, dal 100%). Nessuno stato genera addebiti. */
+  var SOGLIE = { warn: 70, crit: 90 };
+  var STATI = { ok: 'Regolare', warn: 'Attenzione', crit: 'Critico', out: 'Oltre la stima' };
+  var ANTICIPATO = 'Superamento anticipato';
+  function statoSoglia(usato, stima, soglie) {
+    var t = soglie || SOGLIE, p = stima > 0 ? usato / stima * 100 : 0;
+    return p >= 100 ? 'out' : p >= t.crit ? 'crit' : p >= t.warn ? 'warn' : 'ok';
   }
-  function price(config, opts) {
-    var l = lines(config), any = l.length > 0, withFee = !opts || opts.fee !== false;
-    var variabile = round(l.reduce(function (a, x) { return a + x.amount; }, 0));
-    var fee = any && withFee ? feeAttivazione : 0;
-    var canone = any ? canonePeriodico : 0;
-    return { lines: l, variabile: variabile, fee: fee, canone: canone, totale: round(variabile + fee + canone) };
-  }
-  /* Cliente di esempio della demo (Assicurazioni Aurora S.p.A.): unica fonte degli importi mostrati nelle pagine.
-     consumi[id] = [usato ad oggi, consumo previsto a fine periodo, stato]. */
+
+  /* Cliente di esempio della demo (Assicurazioni Aurora S.p.A.): unica fonte di quantità e importi mostrati nelle pagine.
+     Configurazione di sole capability, senza pacchetti riconosciuti, con le quantità stimate del periodo contrattuale.
+     consumi[id] = [usato ad oggi, consumo previsto a fine periodo, data prevista di superamento della stima o null, ritmo].
+     Stati: Firma elettronica avanzata (FEA) oltre la stima, Document Composition critica, Business Communication in
+     attenzione, Conservazione regolare. Il consumo si paga per scaglioni; il superamento della stima non ha effetti economici. */
   var esempio = {
     cliente: 'Assicurazioni Aurora S.p.A.',
-    /* Stati dimostrabili: Firma elettronica avanzata (FEA) esaurita (overage attivo), Document Composition critica,
-       Business Communication in attenzione, le altre regolari. Configurazione di sole capability, senza pacchetti. */
     config: { doc: 10000, firma: 20000, not: 50000, cons: 25000 },
     consumi: {
-      firma: [21120, 34400, 'out'], doc: [9220, 15010, 'crit'], not: [39700, 64614, 'warn'],
-      cons: [11400, 18570, 'ok']
+      firma: [21120, 34400, '17 ott 2026', 1.60], doc: [9220, 15010, '13 nov 2026', 1.40], not: [39700, 64614, '17 dic 2026', 1.20],
+      cons: [11400, 18570, null, 0.69]
     },
-    upgradeInCorso: { id: 'firma', qty: 5000, ordine: 'ORD-2026-1187' }
+    rinnovo: '28 feb 2027',
+    /* Unità consumate negli ultimi mesi fatturati (fanno parte dell'usato ad oggi); l'ultimo è la fattura aperta. */
+    mesi: [
+      { label: 'settembre 2026', breve: 'settembre', num: 'FT-2026-10007', data: '2 ott 2026', scadenza: '31 ott 2026', unita: { firma: 2770, doc: 1326, not: 5210, cons: 1374 } },
+      { label: 'ottobre 2026', breve: 'ottobre', num: 'FT-2026-11012', data: '2 nov 2026', scadenza: '30 nov 2026', unita: { firma: 2640, doc: 1268, not: 4960, cons: 1312 } }
+    ],
+    /* Aggiornamento della stima in corso (modifica dell'offerta): FEA da 20.000 a 25.000 firme, con canone ricalcolato. */
+    stimaInCorso: { id: 'firma', da: 20000, a: 25000, ordine: 'ORD-2026-1187' }
   };
-  // Valore annuo del contratto in corso (rinnovo: senza fee di attivazione) e primo contratto (con fee).
-  esempio.contratto = function () { return price(esempio.config, { fee: false }); };
-  esempio.primoContratto = function () { return price(esempio.config); };
-  // Rata trimestrale della componente variabile.
-  esempio.trimestre = function () { return round(esempio.contratto().variabile / 4); };
-  // Overage per capability configurata: unità oltre la quantità configurata, ad oggi e a fine periodo, al prezzo unitario di listino.
-  esempio.overage = function () {
-    return services.filter(function (s) { return esempio.consumi[s.id]; }).map(function (s) {
-      var c = esempio.consumi[s.id], q = esempio.config[s.id] || 0;
-      var ora = Math.max(0, c[0] - q), fine = Math.max(0, c[1] - q);
-      return { id: s.id, name: s.name, unit: s.unit, ora: ora, oraEur: round(ora * s.unit), fine: fine, fineEur: round(fine * s.unit) };
+  // Fee e canone dell'offerta in corso, calcolati con le funzioni del catalogo.
+  esempio.offerta = function () { return quote(esempio.config); };
+  // Dettaglio dei consumi di una capability configurata.
+  esempio.consumo = function (id, soglie) {
+    var s = byId(id), c = esempio.consumi[id], q = esempio.config[id] || 0;
+    if (!s || !c) return null;
+    var st = statoSoglia(c[0], q, soglie);
+    return { id: id, name: s.name, measure: s.measure, per: s.per, stima: q, usato: c[0], previsto: c[1], pct: round(c[0] / q * 100),
+      pctPrevisto: round(c[1] / q * 100), stato: st, statoLabel: STATI[st], superamento: c[2], ritmo: c[3],
+      anticipato: st !== 'out' && c[1] > q, oltre: Math.max(0, c[0] - q), residuo: Math.max(0, q - c[0]),
+      maturato: consumo(id, c[0]), previstoEur: consumo(id, c[1]), scaglione: scaglione(id, c[0]), scaglionePrevisto: scaglione(id, c[1]),
+      scaglioneLabel: scaglioneLabel(id, c[0]) };
+  };
+  // Capability configurate, nell'ordine del catalogo.
+  esempio.capability = function (soglie) {
+    return services.filter(function (s) { return esempio.consumi[s.id]; }).map(function (s) { return esempio.consumo(s.id, soglie); });
+  };
+  // Importo a consumo maturato ad oggi e previsto a fine periodo, per l'insieme delle capability.
+  esempio.consumoMaturato = function () { return round(esempio.capability().reduce(function (a, x) { return a + x.maturato; }, 0)); };
+  esempio.consumoPrevisto = function () { return round(esempio.capability().reduce(function (a, x) { return a + x.previstoEur; }, 0)); };
+  /* Fattura del mese: canone mensile del tenant e consumi del mese, ai prezzi degli scaglioni (gli scaglioni si contano
+     sull'usato cumulato del periodo contrattuale). Periodicità della fatturazione dei consumi: [DA DEFINIRE], nel prototipo mensile. */
+  esempio.fatturaMese = function (i) {
+    var M = esempio.mesi, k = i == null ? M.length - 1 : i, m = M[k];
+    var righe = services.filter(function (s) { return m.unita[s.id]; }).map(function (s) {
+      var dopo = M.slice(k + 1).reduce(function (a, x) { return a + (x.unita[s.id] || 0); }, 0);
+      var fine = esempio.consumi[s.id][0] - dopo, inizio = fine - m.unita[s.id];
+      return { id: s.id, name: s.name, per: s.per, unita: m.unita[s.id], importo: round(consumo(s.id, fine) - consumo(s.id, inizio)), scaglioneLabel: scaglioneLabel(s.id, fine) };
     });
+    var consumi = round(righe.reduce(function (a, r) { return a + r.importo; }, 0)), canone = esempio.offerta().canone;
+    return { num: m.num, data: m.data, scadenza: m.scadenza, mese: m.label, breve: m.breve, righe: righe, consumi: consumi, canone: canone, totale: round(consumi + canone) };
   };
-  esempio.overageTotale = function () { return round(esempio.overage().reduce(function (a, o) { return a + o.fineEur; }, 0)); };
-  esempio.overageOra = function () { return round(esempio.overage().reduce(function (a, o) { return a + o.oraEur; }, 0)); };
-  esempio.prezzoUpgrade = function (id, qty) { return round(qty * byId(id).unit); };
-  esempio.upgradeInCorsoPrezzo = function () { return esempio.prezzoUpgrade(esempio.upgradeInCorso.id, esempio.upgradeInCorso.qty); };
+  // Canone mensile prima e dopo l'aggiornamento della stima in corso.
+  esempio.stimaInCorsoCanone = function () {
+    var u = esempio.stimaInCorso, q = Object.assign({}, esempio.config); q[u.id] = u.a;
+    var prima = esempio.offerta().canone, dopo = quote(q).canone;
+    return { prima: prima, dopo: dopo, diff: round(dopo - prima) };
+  };
 
   function round(n) { return Math.round(n * 100) / 100; }
   function grp(n, opt) { return n.toLocaleString('it-IT', Object.assign({ useGrouping: 'always' }, opt || {})); }
-  /* Formato valuta unico del sito: separatore delle migliaia, due decimali e simbolo dopo l'importo («1.234,56 €»);
-     i negativi hanno il segno meno tipografico («−93,00 €»). */
+  /* Formato valuta unico del sito: separatore delle migliaia, due decimali e simbolo dopo l'importo («1.234,56 €»);
+     i negativi hanno il segno meno tipografico («−93,00 €»). */
   function dec2(n) { return grp(Math.abs(n), { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function eur(n) { return (n < 0 ? '−' : '') + dec2(n) + ' €'; }
+  /* Tra importo e simbolo c'è uno spazio non separabile, così «€» non va mai a capo da solo. */
+  var NB = '\u00A0';
+  function eur(n) { return (n < 0 ? '−' : '') + dec2(n) + NB + '€'; }
   var eur2 = eur; /* alias storico */
-  /* Importi abbreviati degli indicatori e dei grafici della console: n in euro, due decimali, «38,00 k€» e «3,42 M€»
+  /* Importi abbreviati degli indicatori e dei grafici della console: n in euro, due decimali, «38,00 k€» e «3,42 M€»
      (da un milione di euro in su si passa a M€). */
-  function eurK(n) { var a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 999995 ? s + dec2(a / 1e6) + ' M€' : s + dec2(a / 1e3) + ' k€'; }
+  function eurK(n) { var a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 999995 ? s + dec2(a / 1e6) + NB + 'M€' : s + dec2(a / 1e3) + NB + 'k€'; }
   function num(n) { return grp(n); }
   /* Prezzo unitario come numero con due decimali (es. «0,20»), senza simbolo: per gli importi usare eur. */
   function unit2(n) { return dec2(n); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   window.DTP = {
     services: services, capabilities: capabilities, byId: byId, buyable: buyable, normalizeQty: normalizeQty, normalizeConfig: normalizeConfig,
-    sameQty: sameQty, fitQty: fitQty, contrib: contrib, consumo: consumo, recognize: recognize, quote: quote, scontoCodice: scontoCodice,
+    sameQty: sameQty, fitQty: fitQty, contrib: contrib, consumo: consumo, perScaglione: perScaglione, scaglione: scaglione, scaglioneLabel: scaglioneLabel,
+    recognize: recognize, quote: quote, scontoCodice: scontoCodice,
+    SOGLIE: SOGLIE, STATI: STATI, ANTICIPATO: ANTICIPATO, statoSoglia: statoSoglia,
     pacchetti: pacchetti, pacchettoById: pacchettoById, pacchettoPrice: pacchettoPrice, pacchettiOf: pacchettiOf,
     scontoPacchetto: scontoPacchetto, SCONTO_PACCHETTO: SCONTO_PACCHETTO, ESEMPIO: ESEMPIO,
-    feeAttivazione: feeAttivazione, canonePeriodico: canonePeriodico, periodicita: periodicita, SEGNAPOSTO: SEGNAPOSTO,
-    lines: lines, price: price, missingDeps: missingDeps, esempio: esempio,
+    missingDeps: missingDeps, esempio: esempio,
     sogliaSconto: sogliaSconto, SOGLIA_SCONTO_STATO: SOGLIA_SCONTO_STATO, checkSconto: checkSconto,
     eur: eur, eur2: eur2, eurK: eurK, num: num, unit2: unit2, esc: esc
   };

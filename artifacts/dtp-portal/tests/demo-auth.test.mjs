@@ -296,24 +296,30 @@ test('archiviazione bloccata: il login fallisce in modo esplicito e non resta al
   }
 });
 
-test('dati del cliente di esempio coerenti tra le pagine (valore, upgrade in corso, overage previsto)', () => {
+test('dati del cliente di esempio coerenti tra le pagine (canone, aggiornamento della stima in corso, spesa a consumo)', () => {
   const pages = {
     H: openPage(H, { role: 'lr' }),
+    M1: openPage('cliente-M1-panoramica.html', { role: 'lr' }),
     M4: openPage('cliente-M4-fatture.html', { role: 'lr' }),
     M5: openPage('cliente-M5-contratto.html', { role: 'lr' }),
     O5: openPage(O5, { role: 'cdg' }),
   };
-  const D = pages.H.w.DTP, E = D.esempio, c = E.contratto();
-  assert.equal(c.totale, c.variabile + c.canone);
-  assert.equal(c.fee, 0, 'il contratto in corso è un rinnovo: niente fee di attivazione');
-  const value = D.eur(c.totale), upgrade = D.eur(E.upgradeInCorsoPrezzo()), overage = D.eur(E.overageTotale());
-  for (const name of ['H', 'M5', 'O5']) assert.ok(pages[name].text.includes(value), name + ' valore annuo');
-  assert.ok(pages.M4.text.includes(D.eur(E.trimestre())), 'M4 rata trimestrale della componente variabile');
-  assert.ok(pages.M4.text.includes(D.eur(c.canone)), 'M4 canone periodico');
-  for (const name of ['H', 'M4', 'O5']) assert.ok(pages[name].text.includes(upgrade), name + ' upgrade in corso');
-  for (const name of ['H', 'M4', 'O5']) assert.ok(pages[name].text.includes(overage), name + ' overage previsto');
+  /* Issue #75: offerta di sole capability con quantità stimate; canone mensile, consumi a scaglioni, nessun overage. */
+  const D = pages.H.w.DTP, E = D.esempio, o = E.offerta();
+  assert.equal(o.pacchetti.length, 0, 'nessun pacchetto riconosciuto nella configurazione del cliente di esempio');
+  const sp = t => t.replace(/\s+/g, ' ');
+  for (const p of Object.values(pages)) p.text = sp(p.text);
+  const canone = sp(D.eur(o.canone)), maturato = sp(D.eur(E.consumoMaturato())), previsto = sp(D.eur(E.consumoPrevisto()));
+  const stima = E.stimaInCorsoCanone(), fattura = E.fatturaMese();
+  for (const name of ['H', 'M5', 'O5']) assert.ok(pages[name].text.includes(canone), name + ' canone mensile');
+  for (const name of ['M1', 'O5']) assert.ok(pages[name].text.includes(maturato), name + ' spesa a consumo maturata');
+  for (const name of ['H', 'M1', 'M4', 'O5']) assert.ok(pages[name].text.includes(previsto), name + ' spesa a consumo prevista');
+  for (const name of ['H', 'O5']) assert.ok(pages[name].text.includes(sp(D.eur(stima.diff))), name + ' aggiornamento della stima in corso');
+  assert.ok(pages.M4.text.includes(sp(D.eur(fattura.totale))), 'M4 fattura del periodo: canone e consumi del mese');
+  assert.equal(Math.round((fattura.canone + fattura.consumi) * 100) / 100, fattura.totale);
   for (const [name, p] of Object.entries(pages)) {
     assert.ok(!/\b(Base|Medium|Pro|Enterprise)\b/.test(p.text), name + ' senza livelli di offerta');
+    assert.ok(!/overage|componente variabile/i.test(p.text), name + ' senza overage né componente variabile');
   }
 });
 

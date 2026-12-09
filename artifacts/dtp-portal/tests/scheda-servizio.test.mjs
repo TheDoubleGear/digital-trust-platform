@@ -115,19 +115,19 @@ test('V-01: card del pacchetto con canone e fee scontati e prezzo pieno barrato,
     assert.deepEqual([...firma.querySelectorAll('.caps li')].map(li => li.textContent), ['Identificazione digitale', 'Document Composition', 'Firma elettronica avanzata (FEA)', 'Sigillo e marca temporale', 'Conservazione']);
     assert.equal(firma.querySelectorAll('.caps li.opt').length, 0, 'nessuna capability opzionale');
     assert.deepEqual([...firma.querySelectorAll('dl.pr dt')].map(d => d.textContent), ['Canone mensile', 'Fee di attivazione']);
-    assert.deepEqual(dl(firma), ['550,00 €495,00 €', '1.100,00 €990,00 €']);
+    assert.deepEqual(dl(firma), ['550,00 €495,00 €', '1.100,00 €990,00 €']);
     assert.equal(firma.querySelector('.scard-note').textContent, 'Alle quantità stimate minime, con sconto pacchetto 10% (valore d’esempio). L’utilizzo si paga a consumo. IVA esclusa');
-    for (const [id, can, fee] of [['onboarding', '500,00 €450,00 €', '1.000,00 €900,00 €'], ['comunicazioni', '470,00 €423,00 €', '950,00 €855,00 €'], ['fatturazione', '250,00 €225,00 €', '500,00 €450,00 €']]) {
+    for (const [id, can, fee] of [['onboarding', '500,00 €450,00 €', '1.000,00 €900,00 €'], ['comunicazioni', '470,00 €423,00 €', '950,00 €855,00 €'], ['fatturazione', '250,00 €225,00 €', '500,00 €450,00 €']]) {
       assert.deepEqual(dl($(`[data-pacchetto="${id}"]`)), [can, fee], id);
     }
     const sm = $('[data-capability="sigmar"]');
     assert.equal(sm.querySelector('.eyebrow').textContent, 'Capability');
-    assert.equal(sm.querySelector('.cons').textContent, 'A consumo da 0,05 € per documento sigillato e marcato');
-    assert.deepEqual(dl(sm), ['50,00 €', '100,00 €']);
+    assert.equal(sm.querySelector('.cons').textContent, 'A consumo da 0,05 € per documento sigillato e marcato');
+    assert.deepEqual(dl(sm), ['50,00 €', '100,00 €']);
     assert.equal(sm.querySelector('.incl').textContent, 'Inclusa nei pacchetti: Firma e contrattualizzazione');
     assert.equal(sm.querySelector('.scard-note').textContent, 'Prezzo a consumo del primo scaglione; canone e fee alla quantità stimata minima (1.000). IVA esclusa');
     assert.equal($('[data-capability="ident"] .incl').textContent, 'Inclusa nei pacchetti: Onboarding digitale, Firma e contrattualizzazione, Comunicazioni certificate, Fatturazione elettronica');
-    assert.equal($('[data-capability="not"] .cons').textContent, 'A consumo da 0,06 € per comunicazione inviata');
+    assert.equal($('[data-capability="not"] .cons').textContent, 'A consumo da 0,06 € per comunicazione inviata');
     assert.match($('[data-capability="not"] .scard-desc').textContent, /con evidenze di recapito/);
     for (const s of D.services) {
       const card = $(`[data-capability="${s.id}"]`);
@@ -160,13 +160,13 @@ test('V-04 con ?pacchetto= (e ?funnel= come alias): contributi a fee e canone, s
       assert.equal($('#titolo-servizio').textContent, 'Firma e contrattualizzazione', q);
       assert.equal($('#h-fam').textContent, 'Pacchetto preconfigurato');
       assert.equal($('.pv-hero-img img').getAttribute('src'), 'img/pacchetti/firma.svg');
-      assert.match($('#h-price').textContent, /495,00 € al mese · fee 990,00 €/);
-      const t = $('[data-testid="tabella-pacchetto"]').textContent.replace(/\s+/g, ' ');
-      assert.match(t, /Identificazione digitale ?500 ?300,00 € ?150,00 €/);
-      assert.match(t, /Sigillo e marca temporale ?1\.000 ?100,00 € ?50,00 €/);
-      assert.match(t, /Totale ?1\.100,00 € ?550,00 €/);
-      assert.match(t, /Sconto pacchetto 10% \(valore d’esempio\) ?−110,00 € ?−55,00 €/);
-      assert.match(t, /Con lo sconto pacchetto.* ?990,00 € ?495,00 €/);
+      assert.match($('#h-price').textContent, /495,00 € al mese · fee 990,00 €/);
+      const t = $('[data-testid="tabella-pacchetto"]').textContent.replace(/[ \t\n\r]+/g, ' ');
+      assert.match(t, /Identificazione digitale ?500 ?300,00 € ?150,00 €/);
+      assert.match(t, /Sigillo e marca temporale ?1\.000 ?100,00 € ?50,00 €/);
+      assert.match(t, /Totale ?1\.100,00 € ?550,00 €/);
+      assert.match(t, /Sconto pacchetto 10% \(valore d’esempio\) ?−110,00 € ?−55,00 €/);
+      assert.match(t, /Con lo sconto pacchetto.* ?990,00 € ?495,00 €/);
       assert.deepEqual([...p.d.querySelectorAll('[data-testid="tabella-pacchetto"] a')].map(a => a.getAttribute('href')), ['ident', 'doc', 'firma', 'sigmar', 'cons'].map(id => 'vetrina-V04-servizio.html?servizio=' + id));
       for (const k of ['h-buy', 't-buy', 'b-buy']) assert.equal($('#' + k).getAttribute('href'), 'vetrina-V02-contratto.html?pacchetto=firma', k);
       assert.equal($('#h-ask').getAttribute('href'), 'vetrina-V05-consulente.html?pacchetto=firma');
@@ -191,8 +191,8 @@ test('V-04 con ?pacchetto= (e ?funnel= come alias): contributi a fee e canone, s
   const s = open('vetrina-V04-servizio.html', '?servizio=sigmar');
   try {
     const rows = sel => [...s.d.querySelectorAll(sel + ' tbody tr')].map(r => [...r.children].map(c => c.textContent).join(' | '));
-    assert.deepEqual(rows('[data-testid="tabella-scaglioni"]'), ['1 | fino a 10.000 | 0,05 €', '2 | da 10.001 a 100.000 | 0,04 €', '3 | oltre 100.000 | 0,03 €']);
-    assert.deepEqual(rows('[data-testid="tabella-fee-canone"]'), ['1.000 | 100,00 € | 50,00 €', '4.000 | 200,00 € | 100,00 €', '9.000 | 300,00 € | 150,00 €']);
+    assert.deepEqual(rows('[data-testid="tabella-scaglioni"]'), ['1 | fino a 10.000 | 0,05 €', '2 | da 10.001 a 100.000 | 0,04 €', '3 | oltre 100.000 | 0,03 €']);
+    assert.deepEqual(rows('[data-testid="tabella-fee-canone"]'), ['1.000 | 100,00 € | 50,00 €', '4.000 | 200,00 € | 100,00 €', '9.000 | 300,00 € | 150,00 €']);
   } finally { s.close(); }
 });
 

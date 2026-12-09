@@ -30,7 +30,7 @@ function openPage(file, role, session = {}, hash = '') {
 test('nessuna occorrenza di «canone periodico»: ovunque «canone mensile del tenant»', () => {
   for (const f of readdirSync(mockups).filter(f => /\.(html|js)$/.test(f))) assert.doesNotMatch(src(f), /canone periodico/i, f);
   const p = openPage(M4, 'lr');
-  assert.match(p.text(), /Canone mensile del tenant · contratto 2026\/27/);
+  assert.match(p.text(), /fee di attivazione, canone mensile del tenant e consumi del mese/);
 });
 
 test('M4: la fattura si paga con «Paga ora» o con bonifico anche senza approvazione, che è una presa visione', () => {

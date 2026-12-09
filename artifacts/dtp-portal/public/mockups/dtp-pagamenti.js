@@ -14,7 +14,7 @@
   var PAY_KEY = 'dtp-demo-pagamento-fattura';
   var PAY_PAGE = 'vetrina-V07-pagamento-postel.html';
   var VE = ' (valore d’esempio)';
-  /* Fattura aperta del cliente di esempio: overage di ottobre, scadenza 30 novembre 2026. */
+  /* Fattura aperta del cliente di esempio: canone e consumi di ottobre (DTP.esempio.fatturaMese), scadenza 30 novembre 2026. */
   var INVOICE = { num: 'FT-2026-11012', due: '30 novembre 2026', dueShort: '30 nov 2026' };
   var STATES = [
     { key: 'regola', label: 'In regola' },

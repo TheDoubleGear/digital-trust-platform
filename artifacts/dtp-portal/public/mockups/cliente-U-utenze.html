@@ -82,6 +82,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="dtp-auth.css">
 <script src="dtp-auth.js"></script>
+<script src="dtp-catalogo.js"></script>
 <script src="dtp-modifiche.js"></script>
 <script src="dtp-subentro.js"></script>
 <script src="dtp-deleghe.js"></script>
@@ -514,7 +515,7 @@ class Component extends DCLogic {
       { label: 'Ultima variazione', value: lastEvt ? DLG.full(lastEvt.ts) : '—', sub: lastEvt ? lastEvt.summary || lastEvt.what.replace(/^ha /, '').replace(/ e (inviato l’invito|firmato l’atto di delega)$/, '').replace(/^nominato .+ (delegat[oi] \S+)$/, 'nomina di un $1') : '', color: '#1A1C1E' }
     ];
     var POWERS = {
-      amm: ['Comporre e avviare upgrade e modifiche dell’offerta', 'Firmare rinnovi e modifiche approvate', 'Gestire soglie e destinatari delle notifiche', 'Consultare e pagare le fatture', 'Nominare e modificare i poteri dei delegati operativi e tecnici'],
+      amm: ['Comporre e avviare modifiche dell’offerta e aggiornamenti delle stime', 'Firmare rinnovi e modifiche approvate', 'Gestione soglie e stime, destinatari delle notifiche', 'Consultare e pagare le fatture', 'Nominare e modificare i poteri dei delegati operativi e tecnici'],
       op: ['Configurare servizi e journey', 'Consultare consumi in quantità', 'Nominare e modificare i poteri dei delegati tecnici'],
       tec: ['Integrare API, SDK e componenti white label', 'Consultare consumi in quantità']
     };
@@ -659,8 +660,8 @@ class Component extends DCLogic {
       ['Sostituire e revocare i delegati', Y, N, N, N],
       ['Approvare o rifiutare le modifiche dell’offerta (evidenza conservata)', Y, N, N, N],
       ['Firmare rinnovi e modifiche approvate', Y, Y, N, N],
-      ['Comporre e avviare upgrade e modifiche dell’offerta', Y, Y, N, N],
-      ['Gestire soglie e destinatari delle notifiche', Y, Y, N, N],
+      ['Comporre e avviare modifiche dell’offerta e aggiornamenti delle stime', Y, Y, N, N],
+      ['Gestione soglie e stime, destinatari delle notifiche', Y, Y, N, N],
       ['Consultare consumi e previsioni', Y, Y, Y, Y],
       ['Consultare e pagare le fatture', Y, Y, N, N],
       ['Configurare servizi e journey', Y, N, Y, N],
@@ -673,7 +674,7 @@ class Component extends DCLogic {
     var log = MOD.events().map(function (e) {
       return { ts: e.ts, who: MOD.PEOPLE[e.by].name, what: e.text, when: MOD.when(e.ts) };
     }).concat(SUB.events().map(function (e) { e.when = MOD.when(e.ts); return e; }), [
-      { ts: at(2026, 10, 24, 11, 30), who: 'Giulia Marchetti', what: 'ha avviato l’upgrade di 5.000 Firma elettronica avanzata (FEA)' },
+      { ts: at(2026, 10, 24, 11, 30), who: 'Giulia Marchetti', what: 'ha avviato l’aggiornamento della stima di Firma elettronica avanzata (FEA) da 20.000 a 25.000' },
       { ts: at(2026, 10, 15, 9, 47), who: 'Giulia Marchetti', what: 'ha modificato la soglia di attenzione di Business Communication' },
       { ts: at(2026, 10, 9, 16, 5), who: 'Davide Sala', what: 'ha aggiornato il journey di onboarding del canale app' },
       { ts: at(2026, 10, 1, 8, 50), who: 'Giulia Marchetti', what: 'ha esportato il report mensile dei consumi' },

@@ -133,7 +133,7 @@ test('M1-07: soglie dal 10% al 99%, critica maggiore di attenzione, salvataggio 
   assert.equal(p.$('#soglia-3-warn').value, '70', 'una soglia unica non valida non si applica');
   set('soglia-u-warn', '60'); set('soglia-u-crit', '85');
   [...p.w.document.querySelectorAll('button')].find(b => b.textContent === 'Applica a tutte le capability').click();
-  assert.deepEqual([0, 3, 4].map(i => [p.$(`#soglia-${i}-warn`).value, p.$(`#soglia-${i}-crit`).value]), [['60', '85'], ['60', '85'], ['60', '85']]);
+  assert.deepEqual([0, 2, 3].map(i => [p.$(`#soglia-${i}-warn`).value, p.$(`#soglia-${i}-crit`).value]), [['60', '85'], ['60', '85'], ['60', '85']]);
   [...p.w.document.querySelectorAll('button')].find(b => b.textContent === 'Ripristina i valori predefiniti').click();
   assert.deepEqual([p.$('#soglia-0-warn').value, p.$('#soglia-0-crit').value], ['70', '90']);
   // Chi non modifica le soglie le consulta soltanto.

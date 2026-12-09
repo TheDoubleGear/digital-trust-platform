@@ -108,9 +108,9 @@ Le due sessioni non si parlano direttamente: il canale è questo repository.
   - `tests/`: test node su accesso demo, PDF del contratto, modifiche dell'offerta, rinnovo, subentro del legale rappresentante,
     delegati per tipo in U-02 e M1-07, scheda del servizio V-04, card di V-01, percorso di V-02 (codice sconto, accesso simulato,
     verifiche, scelta del pagamento), «Seleziona tutto» di V-02, canone mensile, pagamento delle fatture, solleciti e sospensione,
-    soglie di M1-07, visita guidata della homepage, catalogo a consumo di capability e pacchetti preconfigurati (fee e canone per quantità stimata, scaglioni del consumo, sconto pacchetto su fee e canone, riconoscimento del pacchetto, pulsanti dei pacchetti, finestra «i» e riepilogo «Il tuo ordine» di V-02, card di V-01, tabelle di V-04, PDF del contratto), rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
+    soglie di M1-07 riferite alla quantità stimata, importo a consumo del cliente di esempio, stati rispetto alla stima, visita guidata della homepage, catalogo a consumo di capability e pacchetti preconfigurati (fee e canone per quantità stimata, scaglioni del consumo, sconto pacchetto su fee e canone, riconoscimento del pacchetto, pulsanti dei pacchetti, finestra «i» e riepilogo «Il tuo ordine» di V-02, card di V-01, tabelle di V-04, PDF del contratto), rinnovo con due opzioni e recesso guidato di M5, atto di modifica predisposto dal commerciale,
     revoca e sostituzione dei delegati con data di efficacia, allineamenti trasversali (formato valuta di `DTP.eur` e `DTP.eurK` su file, pagine e PDF, costi interni di O4 ogni 1.000 unità,
-    nessuna famiglia visibile, «capability» per le voci dell'offerta, banner di V-01, nomi delle capability nel portale e nella console,
+    spazio non separabile prima di «€», nessun overage, quantità inclusa, componente variabile o esaurimento nel portale e nella console, nessuna famiglia visibile, «capability» per le voci dell'offerta, banner di V-01, nomi delle capability nel portale e nella console,
     account MyPoste Business, codici senza «BOZZA», nessun testo sulla controfirma).
 - `artifacts/api-server`, `lib/db` — scaffolding non usato dalla demo.
 - `artifacts/mockup-sandbox` — ambiente di progettazione di Replit.
@@ -161,19 +161,31 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
   Document Composition, `firma` Firma elettronica avanzata (FEA), `sigmar` Sigillo e marca temporale, `cons` Conservazione,
   `not` Business Communication) più `wallet` «Prossimamente»; i vecchi codici `sigillo` e `marca` si leggono come `sigmar`,
   le altre capability uscite dal catalogo si ignorano. Ogni capability ha fee e canone base alla quantità minima, che crescono
-  con la quantità stimata come base × √(quantità ÷ minima), arrotondati all'euro, e prezzi a consumo per scaglioni.
+  con la quantità stimata come base × √(quantità ÷ minima), arrotondati al centesimo, e prezzi a consumo per scaglioni.
   I pacchetti preconfigurati sono combinazioni di capability senza opzionali (`onboarding`, `firma`, `comunicazioni`,
-  `fatturazione` acquistabili; `gruppo` e `wallet` «Prossimamente»): scelte tutte le capability di un pacchetto, la piattaforma
-  lo riconosce (prima il pacchetto più grande, a parità lo sconto più alto; ogni capability concorre a un solo pacchetto) e
-  applica lo sconto pacchetto del 10% su fee e canone di quelle capability, prima del codice sconto del commerciale.
+  `fatturazione` acquistabili; `gruppo` e `wallet` «Prossimamente»). Si possono attivare più pacchetti insieme: è attivo un
+  pacchetto scelto dall'utente finché tutte le sue capability restano selezionate, oppure riconosciuto in automatico quando
+  tutte le sue capability sono selezionate, salvo che sia contenuto in un altro pacchetto attivo. Solo i pacchetti attivi hanno
+  `aria-pressed="true"` e la spunta ✓. Lo sconto pacchetto del 10% si applica una sola volta su fee e canone di ogni capability
+  che appartiene ad almeno un pacchetto attivo, prima del codice sconto del commerciale; togliere un pacchetto attivo toglie la
+  spunta solo alle capability che non sono in un altro pacchetto attivo.
   Il primo pagamento è fee netta più primo canone netto. Sconto pacchetto, formula di crescita e prezzi a consumo sono valori
   d'esempio (dipendenze tra capability `[DA DEFINIRE]`, per ora nessuna). Il campo famiglia non compare nell'interfaccia.
-  I prodotti «Prossimamente» non si acquistano. Il portale cliente e la console Postel usano ancora il modello precedente
-  (prezzi unitari d'esempio `unit` e funnel in M5 e O5 `[DA DEFINIRE]`) fino al loro allineamento (issue #75).
+  I prodotti «Prossimamente» non si acquistano. Portale cliente e console usano lo stesso modello (issue #75): niente overage,
+  quantità incluse, componente variabile o esaurimento. La quantità stimata non è un limite: si paga il consumo effettivo per
+  scaglioni (`DTP.perScaglione`, `DTP.scaglioneLabel`, per esempio «Scaglione 2 · 0,25 € per firma») più il canone, e superare
+  la stima non ha effetti economici. Le soglie sono informative e riferite alla stima: Regolare, Attenzione (70%), Critico (90%),
+  Oltre la stima (dal 100%) e «Superamento anticipato» se la data prevista cade prima del rinnovo (`DTP.statoSoglia`, soglie
+  modificabili in M1-07). «Aggiorna la stima» è facoltativo ed è una modifica dell'offerta che ricalcola il canone (fee non
+  dovuta). Il cliente di esempio (`DTP.esempio`) ha `doc` 10.000, `firma` 20.000, `not` 50.000 e `cons` 25.000, senza pacchetti:
+  FEA oltre la stima (21.120 firme, 5.780,00 € a consumo), Document Composition critica, Business Communication in attenzione,
+  Conservazione regolare; fatture mensili di canone e consumi (periodicità di fatturazione dei consumi `[DA DEFINIRE]`) e
+  aggiornamento della stima di FEA da 20.000 a 25.000 in attivazione. Delegato operativo e delegato tecnico non vedono importi.
   L'assistenza (PIX) è un servizio della piattaforma per tutti i clienti e non si vende: restano la pagina Assistenza (A) e
   PIX come sistema di ticketing della console.
 - Importi: ogni importo in euro si scrive nel formato valuta standard, con separatore delle migliaia, due decimali e
-  simbolo dopo l'importo (`1.234,56 €`, `930,00 €`, `0,50 €`; negativi `−93,00 €`), in tutte le pagine, nel PDF del
+  simbolo dopo l'importo (`1.234,56 €`, `930,00 €`, `0,50 €`; negativi `−93,00 €`), con lo spazio non separabile (U+00A0)
+  tra importo e simbolo, così «€», «k€» e «M€» non vanno mai a capo da soli, in tutte le pagine, nel PDF del
   contratto, nelle e-mail simulate e nelle notifiche. Il formattatore unico è `DTP.eur` (`DTP.eur2` ne è un alias);
   nessuna pagina costruisce importi a mano. Solo negli indicatori e nei grafici della console gli importi si abbreviano
   con `DTP.eurK`: due decimali e `k€` o `M€` (da 1.000 k€ in su si passa a `M€`, per esempio `38,00 k€`, `3,42 M€`).
@@ -201,13 +213,13 @@ issue con etichetta `analisi` aperte: in caso di dubbio prevale la issue.
 - V-02 segue l'ordine: configurazione con i pulsanti dei pacchetti preconfigurati (selezionano o tolgono le loro
   capability, stato in `aria-pressed`) e un unico elenco di capability con casella di selezione, finestra «i» con gli
   scaglioni del consumo, quantità stimata con i pulsanti − e + e contributo a fee e canone; riepilogo «Il tuo ordine» con
-  le capability scelte, i pacchetti riconosciuti, fee e canone di listino, sconto pacchetto, codice sconto, fee e canone
+  le capability scelte, i pacchetti attivi, fee e canone di listino, sconto pacchetto, codice sconto, fee e canone
   netti e primo pagamento (fee e primo canone, IVA esclusa); il comando «Seleziona tutto» (ogni capability acquistabile
   almeno alla quantità minima, le quantità più alte restano), "Genera codice di configurazione", campo per inserire
   un codice esistente e campo per il codice sconto del commerciale; accesso o registrazione con le credenziali del
   sistema di accesso di Postel (account MyPoste Business, esterno e simulato, senza SPID né CIE), con i dati riportati nel modulo; dati di azienda
   e legale rappresentante con controlli formali all'inserimento e verifica di codice fiscale e partita IVA, compresa la
-  loro corrispondenza, prima di generare il contratto; contratto con le sole capability configurate, quantità stimate, scaglioni del consumo, pacchetti riconosciuti, fee, canone e sconti, firmato con la firma
+  loro corrispondenza, prima di generare il contratto; contratto con le sole capability configurate, quantità stimate, scaglioni del consumo, pacchetti attivi, fee, canone e sconti, firmato con la firma
   digitale del legale rappresentante fuori dalla pagina e caricato come allegato; verifica automatica della firma e
   della visura camerale (per chi non è iscritto al Registro delle imprese, corrispondenza tra codice fiscale del titolare
   e partita IVA); riepilogo con la prima fattura e la scelta tra «Paga ora» (sistema di pagamento di Postel, esterno e

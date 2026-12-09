@@ -90,18 +90,19 @@ a{color:#0047BB}a:hover{color:#003A99}
 <section class="dtp-card" aria-labelledby="titolo-ricavi" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #D9E1EC; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
 <div>
-<h2 id="titolo-ricavi" style="margin: 0; font-size: 18px; font-weight: 600">Ricavi sopra il 2025 in ogni mese, trainati anche dall'overage</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ricavi mensili di competenza 2026 in k€ · il trattino indica lo stesso mese 2025</p>
+<h2 id="titolo-ricavi" style="margin: 0; font-size: 18px; font-weight: 600">Ricavi sopra il 2025 in ogni mese, trainati anche dai consumi</h2>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Ricavi mensili di competenza 2026 in k€ per componente (fee di attivazione, canone mensile, consumo) · il trattino indica lo stesso mese 2025</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; align-items: center">
-<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0047BB"></span>Canoni</span>
-<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #13877E"></span>Overage</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #6E8FCF"></span>Fee di attivazione</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0047BB"></span>Canone mensile</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #13877E"></span>Consumo</span>
 <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 3px; background: #0B2A5B"></span>Totale 2025</span>
 </div>
 </div>
-<div role="img" aria-label="Ricavi mensili 2026 da 319,00 k€ a gennaio a 370,00 k€ a ottobre, sempre sopra il 2025" style="display: flex; gap: 10px">
+<div role="img" aria-label="Ricavi mensili 2026 da 319,00 k€ a gennaio a 370,00 k€ a ottobre, sempre sopra il 2025" style="display: flex; gap: 10px">
 <div style="display: flex; flex-direction: column; justify-content: space-between; height: 250px; padding-top: 10px; font-size: 11px; color: #4D5762; text-align: right; width: 58px">
-<span>400,00 k€</span><span>300,00 k€</span><span>200,00 k€</span><span>100,00 k€</span><span>0,00 k€</span>
+<span>400,00 k€</span><span>300,00 k€</span><span>200,00 k€</span><span>100,00 k€</span><span>0,00 k€</span>
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
 <div style="position: relative; height: 250px; display: flex; align-items: flex-end; gap: 3%; padding: 10px 1% 0; border-bottom: 1px solid #B8C2CF">
@@ -114,6 +115,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <span style="position: absolute; left: -12px; right: -12px; bottom: {{r.labelB}}; text-align: center; font-size: 10px; white-space: nowrap; font-weight: 600">{{r.total}}</span>
 <div style="height: {{r.hOver}}; background: #13877E; border-radius: 3px 3px 0 0"></div>
 <div style="height: {{r.hBase}}; background: #0047BB; border-top: 1px solid #FFFFFF"></div>
+<div style="height: {{r.hFee}}; background: #6E8FCF; border-top: 1px solid #FFFFFF"></div>
 <div style="position: absolute; left: -4px; right: -4px; bottom: {{r.prevB}}; height: 3px; background: #0B2A5B"></div>
 </div>
 </sc-for>
@@ -149,7 +151,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
 <div>
 <h2 id="titolo-heatmap" style="margin: 0; font-size: 18px; font-weight: 600">Le assicurazioni consumano sopra ritmo Firma elettronica avanzata (FEA) e Document Composition</h2>
-<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Saturazione capability × settore: ritmo medio di consumo delle quantità configurate (1,00 = in linea con il periodo trascorso)</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4D5762">Saturazione capability × settore: ritmo medio di consumo rispetto alle quantità stimate (1,00 = in linea con il periodo trascorso)</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #4D5762">
 <span>sotto ritmo</span>
@@ -179,7 +181,7 @@ a{color:#0047BB}a:hover{color:#003A99}
 </sc-for>
 </div>
 </div>
-<p style="margin: 0; font-size: 13px; color: #4D5762">Clic su una cella: apre il portafoglio filtrato su quel settore e capability. Lettura: oltre 1,20 i clienti esauriscono prima del rinnovo (opportunità di upgrade dell'offerta); sotto 0,60 la quantità configurata è sovradimensionata.</p>
+<p style="margin: 0; font-size: 13px; color: #4D5762">Clic su una cella: apre il portafoglio filtrato su quel settore e capability. Lettura: oltre 1,20 i clienti superano la stima prima del rinnovo (proposta facoltativa di aggiornamento della stima, senza effetti economici sul consumo); sotto 0,60 la quantità stimata è sovradimensionata.</p>
 </section>
 
 </main>
@@ -305,12 +307,13 @@ class Component extends DCLogic {
     var up = '#1A6B4A';
     var kpis = [
       { label: 'Clienti attivi', value: '148', delta: '+9 netti da inizio anno', deltaColor: up, sub: '17 nuovi · 8 cessati' },
-      { label: 'ARR contratti', value: '3,96 M€', delta: '+12,4% vs ott 2025', deltaColor: up, sub: 'valore annuo dei contratti attivi' },
-      { label: 'Ricavi YTD', value: '3,42 M€', delta: '+14,8% vs YTD 2025', deltaColor: up, sub: 'canone mensile del tenant, componente variabile e overage' },
-      { label: 'di cui overage', value: '357,00 k€', delta: '+41% vs YTD 2025', deltaColor: up, sub: '10,4% dei ricavi YTD' },
+      { label: 'ARR contratti', value: '3,96 M€', delta: '+12,4% vs ott 2025', deltaColor: up, sub: 'valore annuo dei contratti attivi' },
+      { label: 'Ricavi YTD', value: '3,42 M€', delta: '+14,8% vs YTD 2025', deltaColor: up, sub: 'fee di attivazione, canone mensile del tenant e consumi' },
+      { label: 'Ricavi a consumo', value: DTP.eurK(357000), delta: '+41% vs YTD 2025', deltaColor: up, sub: '10,4% dei ricavi YTD, per scaglioni' },
       { label: 'Tasso di rinnovo', value: '87,3%', delta: 'ultimi 12 mesi', deltaColor: '#4D5762', sub: 'contratti rinnovati / scaduti' },
-      { label: 'In scadenza a 90 gg', value: '23', delta: '512,00 k€ di ARR', deltaColor: '#B03A0B', sub: 'di cui 7 entro 30 giorni' }
+      { label: 'In scadenza a 90 gg', value: '23', delta: '512,00 k€ di ARR', deltaColor: '#B03A0B', sub: 'di cui 7 entro 30 giorni' }
     ];
+    var fee = [6.2, 4.1, 8.3, 5.0, 6.8, 4.4, 7.1, 3.2, 5.9, 6.5];
     var base = [294.6, 297.3, 300.1, 302.9, 305.6, 308.4, 311.2, 313.9, 315.8, 318.1];
     var over = [24, 27, 29, 33, 36, 38, 41, 30, 47, 52];
     var prev = [279.4, 283.1, 287.8, 292.4, 297.0, 301.7, 306.3, 302.6, 314.7, 318.4];
@@ -320,7 +323,7 @@ class Component extends DCLogic {
       var t = base[i] + over[i];
       return {
         m: m, total: DTP.eurK(Math.round(t) * 1000),
-        hBase: (base[i] * k).toFixed(1) + 'px', hOver: (over[i] * k).toFixed(1) + 'px',
+        hBase: ((base[i] - fee[i]) * k).toFixed(1) + 'px', hFee: (fee[i] * k).toFixed(1) + 'px', hOver: (over[i] * k).toFixed(1) + 'px',
         prevB: (prev[i] * k - 1.5).toFixed(1) + 'px', labelB: (Math.max(t, prev[i]) * k + 6).toFixed(1) + 'px'
       };
     });

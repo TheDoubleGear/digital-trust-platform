@@ -37,6 +37,11 @@ function openPage(file, role, stored) {
   return { w, text, buttons, click, stored: () => w.localStorage.getItem(KEY) };
 }
 
+/* Issue #75: in H la modifica si compone aggiornando la quantità stimata con i pulsanti + della capability. */
+function stima(p, id, times) {
+  for (let i = 0; i < times; i++) p.w.document.querySelector('#app [data-inc="' + id + '"]').click();
+}
+
 test('la modifica avviata dal delegato amministrativo resta in approvazione finché il LR non decide', () => {
   const { M } = core();
   const r = M.create({ role: 'amm', what: 'Upgrade di prova', amount: 100 });
@@ -90,15 +95,16 @@ test('solo LR e delegato amministrativo avviano modifiche; lo stato sopravvive a
 
 test('percorso nelle pagine: DA invia da H, LR vede H-10 e approva in M5-03, evidenza in M5-04 e nel registro', () => {
   const amm = openPage('cliente-H-catalogo.html', 'amm');
-  amm.click('Aggiungi upgrade +15.000');
-  assert.match(amm.text(), /Riepilogo della modifica.*Componente variabile.*Nuovo valore del contratto.*Decorrenza/);
+  stima(amm, 'firma', 5);
+  assert.match(amm.text(), /Riepilogo della modifica.*Firma elettronica avanzata \(FEA\) ?quantità stimata da 20\.000 a 25\.000 ?Canone mensile del tenant ?1\.590,13 € → 1\.669,31 €.*Fee di attivazione ?non dovuta.*Decorrenza/);
+  assert.match(amm.w.document.querySelector('[data-testid="variazione-canone"]').textContent, /79,18/);
   amm.click('Invia per approvazione');
   assert.match(amm.text(), /Modifica RM-015 inviata a Paolo Ferretti per l’approvazione/);
   let stored = amm.stored();
   assert.match(openPage('cliente-H-catalogo.html', 'amm', stored).text(), /RM-015 .*In approvazione del LR/);
 
   const lrH = openPage('cliente-H-catalogo.html', 'lr', stored);
-  assert.match(lrH.text(), /Da decidere · 5 .*Modifica da approvare Upgrade Firma elettronica avanzata \(FEA\): \+15.000 unità/);
+  assert.match(lrH.text(), /Da decidere · 5 .*Modifica da approvare Aggiornamento della stima di Firma elettronica avanzata \(FEA\): da 20.000 a 25.000/);
 
   const lrM5 = openPage('cliente-M5-contratto.html', 'lr', stored);
   assert.equal(lrM5.buttons('Approva').length, 2);
@@ -159,7 +165,7 @@ test('rifiuto in M5-03 senza motivazione bloccato, con motivazione registrato', 
 
 test('con LR la modifica da H si conferma e firma direttamente', () => {
   const lr = openPage('cliente-H-catalogo.html', 'lr');
-  lr.click('Aggiungi upgrade +15.000');
+  stima(lr, 'firma', 5);
   lr.click('Conferma e firma');
   assert.match(lr.text(), /Modifica RM-015 confermata e firmata/);
   assert.match(lr.text(), /RM-015 .*Firmata e attiva/);

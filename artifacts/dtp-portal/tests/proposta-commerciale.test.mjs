@@ -27,7 +27,7 @@ function openPage(file, role, stored) {
   const box = id => { const el = app.querySelector('[data-testid="' + id + '"]'); return el ? words(el) : null; };
   return { w, app, text, buttons, click, row, box, stored: () => w.localStorage.getItem(KEY) };
 }
-/* Il commerciale prepara in O5 un upgrade di 5.000 Firma elettronica avanzata (FEA) con lo sconto indicato e lo invia al cliente. */
+/* Il commerciale prepara in O5 l'aggiornamento della stima di Firma elettronica avanzata (FEA) da 20.000 a 25.000 con lo sconto indicato e lo invia al cliente. */
 function prepare(sconto = '') {
   const o5 = openPage(O5, 'com');
   o5.click('Prepara atto di modifica');
@@ -55,10 +55,10 @@ test('O5: composizione dall’offerta attiva, prezzo ricalcolato, sconto entro l
   assert.match(o5.text(), /Prepara atto di modifica .*offerta attiva/);
   assert.ok(o5.app.querySelector('[aria-label="Togli 1.000 unità a Firma elettronica avanzata (FEA)"]').disabled, 'si parte dall’offerta attiva');
   o5.click('Invia al cliente', panel());
-  assert.match(o5.text(), /Aumenta almeno una quantità/);
+  assert.match(o5.text(), /Aumenta almeno una quantità stimata/);
   for (let i = 0; i < 5; i++) o5.app.querySelector('[aria-label="Aggiungi 1.000 unità a Firma elettronica avanzata (FEA)"]').click();
-  assert.match(o5.text(), /Firma elettronica avanzata \(FEA\) 20.000 − 25.000 \+ \+5.000 · 1.500,00 €/);
-  assert.match(o5.text(), /Differenza a listino 1.500,00 €/);
+  assert.match(o5.text(), /Firma elettronica avanzata \(FEA\) 20.000 − 25.000 \+ \+5.000 · \+79,18 € \/ mese/);
+  assert.match(o5.text(), /Variazione del canone a listino 79,18 € \/ mese .*Canone mensile 1.590,13 € → 1.669,31 € fee di attivazione non dovuta/);
   assert.match(o5.text(), /Scadenza della proposta \[DA DEFINIRE\]/);
   /* Sconto oltre la soglia: il sistema blocca. */
   const input = o5.app.querySelector('#atto-sconto');
@@ -69,13 +69,13 @@ test('O5: composizione dall’offerta attiva, prezzo ricalcolato, sconto entro l
   assert.equal(o5.w.DTPModifiche.propose({ role: 'com', what: 'x', data: { sconto: 15 } }), null);
   const i2 = o5.app.querySelector('#atto-sconto');
   i2.value = '10'; i2.dispatchEvent(new o5.w.Event('input')); i2.dispatchEvent(new o5.w.Event('change'));
-  assert.match(o5.text(), /Sconto del commerciale 10% \(− 150,00 €\) .*Differenza di prezzo 1.350,00 €/);
+  assert.match(o5.text(), /Sconto del commerciale 10% \(− 7,92 €\) .*Variazione del canone proposta 71,26 € \/ mese/);
   o5.click('Invia al cliente', panel());
   assert.match(o5.box('esito-atto'), /Atto di modifica RM-015 inviato al cliente .*Atto validato/);
   const r = o5.w.DTPModifiche.get('RM-015');
   assert.equal(r.state, 'proposed');
   assert.equal(r.origin, 'commerciale');
-  assert.equal(r.amount, 1350);
+  assert.equal(r.amount, 71.26);
   assert.equal(r.data.sconto, 10);
   /* Il commerciale non firma e non attiva la modifica. */
   const M = o5.w.DTPModifiche;
@@ -85,7 +85,7 @@ test('O5: composizione dall’offerta attiva, prezzo ricalcolato, sconto entro l
   assert.equal(M.create({ role: 'com', what: 'x' }), null);
   /* O2: origine «Commerciale», in attesa di firma del cliente, atto validato. */
   const o2 = openPage(O2, 'com', o5.stored()).text();
-  assert.match(o2, /RM-015 · Atto di modifica dell’offerta · Upgrade Firma elettronica avanzata \(FEA\): \+5.000 unità .*Atto validato .*sconto 10% .*Commerciale In attesa di firma del cliente/);
+  assert.match(o2, /RM-015 · Atto di modifica dell’offerta · Aggiornamento della stima di Firma elettronica avanzata \(FEA\): da 20.000 a 25.000 .*Atto validato .*sconto 10% .*Commerciale In attesa di firma del cliente/);
   /* Operations non vede importi né sconto. */
   const ops = openPage(O2, 'ops', o5.stored()).text();
   assert.match(ops, /RM-015 · Atto di modifica/);
@@ -95,14 +95,14 @@ test('O5: composizione dall’offerta attiva, prezzo ricalcolato, sconto entro l
 test('cliente: la proposta compare in H «Da decidere», in M5 e in N; il LR approva e firma direttamente', () => {
   const stored = prepare('10').stored();
   const h = openPage('cliente-H-catalogo.html', 'lr', stored).text();
-  assert.match(h, /Modifica dell’offerta proposta dal commerciale Upgrade Firma elettronica avanzata \(FEA\): \+5.000 unità RM-015 · Firma elettronica avanzata \(FEA\) da 20.000 a 25.000 unità · da Marco Rinaldi .*differenza di prezzo 1.350,00 € IVA esclusa · scadenza della proposta \[DA DEFINIRE\]/);
+  assert.match(h, /Modifica dell’offerta proposta dal commerciale Aggiornamento della stima di Firma elettronica avanzata \(FEA\): da 20.000 a 25.000 RM-015 · Firma elettronica avanzata \(FEA\): quantità stimata da 20.000 a 25.000 · canone ricalcolato, fee non dovuta · da Marco Rinaldi .*variazione del canone mensile 71,26 € IVA esclusa · scadenza della proposta \[DA DEFINIRE\]/);
   for (const role of ['lr', 'amm']) {
     assert.match(openPage('cliente-N-notifiche.html', role, stored).text(), /Nuova proposta di modifica dal commerciale/, role);
     assert.match(openPage(M5, role, stored).box('proposta-commerciale'), /Modifica dell’offerta proposta dal commerciale · RM-015/, role);
   }
   const lr = openPage(M5, 'lr', stored);
   const t = lr.text();
-  assert.match(t, /RM-015 Modifica dell’offerta proposta dal commerciale · Upgrade Firma elettronica avanzata \(FEA\): \+5.000 unità .*differenza di prezzo 1.350,00 € \(sconto 10% del commerciale\) · scadenza della proposta \[DA DEFINIRE\]/);
+  assert.match(t, /RM-015 Modifica dell’offerta proposta dal commerciale · Aggiornamento della stima di Firma elettronica avanzata \(FEA\): da 20.000 a 25.000 .*variazione del canone mensile 71,26 € \(sconto 10% del commerciale\) · scadenza della proposta \[DA DEFINIRE\]/);
   assert.match(t, /Marco Rinaldi \(commerciale Postel\) Proposta dal commerciale/);
   lr.click('Approva e firma', lr.row('RM-015'));
   const r = lr.w.DTPModifiche.get('RM-015');

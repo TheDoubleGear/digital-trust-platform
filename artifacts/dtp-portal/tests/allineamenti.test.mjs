@@ -25,7 +25,8 @@ function render(file, role) {
   /* spaced: nodi di testo separati da uno spazio, perché celle adiacenti non si fondano in un solo numero. */
   const parts = [], tw = w.document.createTreeWalker(body, 4);
   while (tw.nextNode()) parts.push(tw.currentNode.nodeValue);
-  return { w, text: body.textContent.replace(/\s+/g, ' '), spaced: parts.join(' ').replace(/\s+/g, ' ') };
+  /* raw: spazi comuni compressi, ma lo spazio non separabile resta, per verificare il formato valuta. */
+  return { w, text: body.textContent.replace(/\s+/g, ' '), spaced: parts.join(' ').replace(/\s+/g, ' '), raw: parts.join(' ').replace(/[ \t\n\r]+/g, ' ') };
 }
 function each(fn) {
   for (const f of pages) for (const role of ROLES[f.split('-')[0]]) {
@@ -36,35 +37,40 @@ function each(fn) {
 }
 
 /* Formato valuta della issue #71: separatore delle migliaia, due decimali e simbolo dopo l'importo; nella console
-   le abbreviazioni k€ e M€, sempre con due decimali. */
-const AMOUNT = /\d[\d.,]* ?€/g;
+   le abbreviazioni k€ e M€, sempre con due decimali. Issue #75: tra importo e simbolo solo lo spazio non separabile
+   (U+00A0), così «€» non va mai a capo da solo. */
+const NB = '\u00A0';
+const AMOUNT = /\d[\d.,]*[ \u00A0]?€/g;
 function checkAmounts(text, where) {
-  assert.doesNotMatch(text, /(?<!\d,\d{2} [kM]?)€ ?\d/, where + ': importo con il simbolo davanti');
-  for (const m of text.match(AMOUNT) || []) assert.match(m, /(^|[^\d.,])\d{1,3}(\.\d{3})*,\d{2} €$/, where + ': ' + m);
-  for (const m of text.match(/\d[\d.,]* ?[kM]€/g) || []) assert.match(m, /\d,\d{2} [kM]€$/, where + ': ' + m);
+  text = text.replace(/\\u00A0/g, NB);
+  assert.doesNotMatch(text, /(?<!\d,\d{2}[ \u00A0][kM]?)€ ?\d/, where + ': importo con il simbolo davanti');
+  for (const m of text.match(AMOUNT) || []) assert.match(m, /(^|[^\d.,])\d{1,3}(\.\d{3})*,\d{2}\u00A0€$/, where + ': ' + JSON.stringify(m));
+  for (const m of text.match(/\d[\d.,]*[ \u00A0]?[kM]€/g) || []) assert.match(m, /\d,\d{2}\u00A0[kM]€$/, where + ': ' + JSON.stringify(m));
 }
 
 test('DTP.eur e DTP.eurK: formato valuta con due decimali e simbolo dopo', () => {
   const w = new JSDOM('', { runScripts: 'outside-only' }).window;
   w.eval(src('dtp-catalogo.js'));
   const D = w.DTP;
-  assert.equal(D.eur(930), '930,00 €');
-  assert.equal(D.eur(0), '0,00 €');
-  assert.equal(D.eur(0.5), '0,50 €');
-  assert.equal(D.eur(0.3), '0,30 €');
-  assert.equal(D.eur(1234.56), '1.234,56 €');
-  assert.equal(D.eur(1000), '1.000,00 €');
-  assert.equal(D.eur(3392), '3.392,00 €');
-  assert.equal(D.eur(1234567.891), '1.234.567,89 €');
-  assert.equal(D.eur(-93), '−93,00 €');
-  assert.equal(D.eur(-0.5), '−0,50 €');
+  const eq = (a, b, m) => assert.equal(a, b.replace(/ (?=[kM]?€)/g, NB), m);
+  eq(D.eur(930), '930,00 €');
+  assert.doesNotMatch(D.eur(930) + D.eurK(38000), / /, 'nessuno spazio comune prima del simbolo');
+  eq(D.eur(0), '0,00 €');
+  eq(D.eur(0.5), '0,50 €');
+  eq(D.eur(0.3), '0,30 €');
+  eq(D.eur(1234.56), '1.234,56 €');
+  eq(D.eur(1000), '1.000,00 €');
+  eq(D.eur(3392), '3.392,00 €');
+  eq(D.eur(1234567.891), '1.234.567,89 €');
+  eq(D.eur(-93), '−93,00 €');
+  eq(D.eur(-0.5), '−0,50 €');
   assert.equal(D.eur2, D.eur, 'eur2 è un alias di eur');
-  assert.equal(D.eurK(38000), '38,00 k€');
-  assert.equal(D.eurK(357000), '357,00 k€');
-  assert.equal(D.eurK(1430000), '1,43 M€');
-  assert.equal(D.eurK(3420000), '3,42 M€');
-  assert.equal(D.eurK(999999), '1,00 M€', 'da 1.000 k€ in su si passa a M€');
-  assert.equal(D.eurK(-38000), '−38,00 k€');
+  eq(D.eurK(38000), '38,00 k€');
+  eq(D.eurK(357000), '357,00 k€');
+  eq(D.eurK(1430000), '1,43 M€');
+  eq(D.eurK(3420000), '3,42 M€');
+  eq(D.eurK(999999), '1,00 M€', 'da 1.000 k€ in su si passa a M€');
+  eq(D.eurK(-38000), '−38,00 k€');
 });
 
 test('file delle pagine: nessun importo con il simbolo davanti o senza due decimali', () => {
@@ -74,16 +80,18 @@ test('file delle pagine: nessun importo con il simbolo davanti o senza due decim
 });
 
 test('pagine renderizzate: importi in formato valuta; O4 con i costi interni ogni 1.000 unità', () => {
-  each((f, role, r) => checkAmounts(r.spaced, f + ' ' + role));
+  each((f, role, r) => checkAmounts(r.raw, f + ' ' + role));
   const o4 = render('postel-O4-marginalita.html', 'cdg').text;
-  assert.match(o4, /Prezzo medio ogni 1\.000 unità ?Costo ogni 1\.000 unità ?Margine ogni 1\.000 unità/);
-  assert.match(o4, /Conservazione ?14,33 M ?20,00 € ?16,50 € ?3,50 €/);
+  assert.match(o4, /Prezzo medio realizzato ogni 1\.000 unità ?Prezzo medio a consumo ogni 1\.000 unità ?Costo ogni 1\.000 unità ?Margine ogni 1\.000 unità/);
+  assert.match(o4, /Conservazione ?14,33 M ?20,00 € ?22,00 € ?16,50 € ?3,50 €/);
+  assert.match(o4, /Ricavi per componente .*Fee di attivazione ?57,50 k€ .*Canone mensile ?3,01 M€ .*Consumo ?357,00 k€/);
   assert.match(o4, /la Conservazione costa 16,50 € ogni 1\.000 documenti/);
   assert.match(o4, /Costo medio ogni 1\.000 transazioni ?145,00 €/);
   assert.doesNotMatch(o4, /\d,\d{3} ?€/, 'nessun costo unitario a tre decimali');
   const o1 = render('postel-O1-executive.html', 'com').text;
   assert.match(o1, /ARR contratti ?3,96 M€/);
-  assert.match(o1, /di cui overage ?357,00 k€/);
+  assert.match(o1, /Ricavi a consumo ?357,00 k€/);
+  assert.match(o1, /Fee di attivazione ?Canone mensile ?Consumo/);
   assert.match(o1, /Firma elettronica avanzata \(FEA\) ?132 clienti · 1,37 M€/);
 });
 
@@ -108,11 +116,11 @@ test('nessuna famiglia di servizi visibile; «capability» per le voci dell’of
     assert.doesNotMatch(render(f, role).spaced, FAM, f);
   }
   const m2 = render('cliente-M2-dettaglio.html', 'lr').spaced;
-  assert.match(m2, /Unità: documento generato · overage 0,20 € \/ unità/);
+  assert.match(m2, /Unità: documento generato · a consumo per scaglioni \(valori d’esempio\): 0,20 €, 0,15 €, 0,10 €/);
   const h = render('cliente-H-catalogo.html', 'lr').spaced;
-  assert.match(h, /3 di 5 capability in soglia/);
-  assert.match(h, /1 capability esaurita/);
-  assert.match(render('cliente-M5-contratto.html', 'lr').spaced, /Offerta configurata 5 capability/);
+  assert.match(h, /3 di 4 capability in soglia/);
+  assert.match(h, /1 capability oltre la stima/);
+  assert.match(render('cliente-M5-contratto.html', 'lr').spaced, /Offerta configurata 4 capability/);
   const m1 = render('cliente-M1-panoramica.html', 'lr').spaced;
   assert.match(m1, /Soglia unica per tutte le capability/);
   assert.match(m1, /Applica a tutte le capability/);
@@ -145,12 +153,85 @@ test('il cliente di esempio usa lo stesso codice di contratto e gli stessi numer
   const all = pages.concat(['dtp-pagamenti.js', 'dtp-modifiche.js']).map(src).join('\n');
   assert.doesNotMatch(all, /CTR-20\d\d-/, 'codici di contratto con il prefisso DTP-');
   const m4 = render('cliente-M4-fatture.html', 'lr').text;
-  const nums = ['FT-2026-11012', 'FT-2026-09044', 'FT-2026-06071', 'FT-2026-03182', 'FT-2026-03181'];
+  const nums = ['FT-2026-11012', 'FT-2026-10007', 'FT-2026-03181'];
   for (const n of nums) assert.ok(m4.includes(n), 'M4 ' + n);
   /* Ogni numero di fattura del cliente di esempio nelle altre pagine del portale è uno di quelli di M4. */
   for (const f of pages.filter(x => x.startsWith('cliente-'))) {
     for (const n of src(f).match(/FT-20\d\d-\d+/g) || []) assert.ok(nums.includes(n), f + ' ' + n);
   }
-  assert.match(src('cliente-M1-panoramica.html'), /\[PGI\.num, '2 nov 2026', 'Overage ottobre/, 'M1: l’overage di ottobre è la fattura aperta di M4');
+  /* La fattura aperta di M4 (canone e consumi di ottobre) è quella dello stato dei pagamenti. */
+  assert.equal(render('cliente-M4-fatture.html', 'lr').w.DTP.esempio.fatturaMese().num, 'FT-2026-11012');
+  assert.match(src('dtp-pagamenti.js'), /num: 'FT-2026-11012'/);
   for (const [f, role] of [['cliente-M5-contratto.html', 'lr'], ['postel-O5-scheda-cliente.html', 'com']]) assert.match(render(f, role).text, /DTP-2026-0418/, f);
+});
+
+/* Issue #75: pagamento a consumo nel portale cliente e nella console. Nessun overage, nessuna quantità inclusa,
+   nessuna componente variabile, nessun esaurimento: quantità stimata, consumo a scaglioni e soglie informative.
+   Il funnel di processo di M3 (onboarding) resta. */
+test('portale e console: niente overage, quantità inclusa, componente variabile né esaurimento', () => {
+  const FORBIDDEN = /overage|componente variabile|quantità inclus|esaurit/i;
+  each((f, role, r) => {
+    if (!/^(cliente|tecnico|postel)-/.test(f)) return;
+    assert.doesNotMatch(r.text, FORBIDDEN, f + ' ' + role);
+  });
+  for (const f of pages.filter(x => /^(cliente|tecnico|postel)-/.test(x)).concat(['dtp-modifiche.js', 'dtp-deleghe.js', 'dtp-tour.js', 'dtp-pagamenti.js'])) {
+    assert.doesNotMatch(src(f).replace(/\/\*[\s\S]*?\*\//g, ''), FORBIDDEN, f);
+  }
+  /* M3 conserva il funnel del processo di onboarding. */
+  assert.match(render('cliente-M3-qualita.html', 'lr').text, /[Ff]unnel/);
+});
+
+test('importo a consumo del cliente di esempio: FEA oltre la stima, 5.780,00 € con lo scaglione', () => {
+  const w = new JSDOM('', { runScripts: 'outside-only' }).window;
+  w.eval(src('dtp-catalogo.js'));
+  const E = w.DTP.esempio, c = E.consumo('firma');
+  assert.equal(c.usato, 21120);
+  assert.equal(c.stima, 20000);
+  assert.equal(c.stato, 'out');
+  assert.equal(c.statoLabel, 'Oltre la stima');
+  assert.equal(c.maturato, 5780);
+  assert.equal(c.scaglioneLabel, 'Scaglione 2 · 0,25\u00A0€ per firma');
+  const m1 = render('cliente-M1-panoramica.html', 'lr').text;
+  assert.match(m1, /Firma elettronica avanzata \(FEA\) .*Oltre la stima/);
+  assert.match(m1, /5\.780,00 € .*Scaglione 2 · 0,25 € per firma/);
+  /* Chi non vede i dati economici non vede importi. */
+  const op = render('cliente-M1-panoramica.html', 'op').text;
+  assert.doesNotMatch(op, /5\.780,00|Scaglione 2/);
+});
+
+test('stati rispetto alla quantità stimata: soglie del 70% e del 90%, oltre la stima al 100%', () => {
+  const w = new JSDOM('', { runScripts: 'outside-only' }).window;
+  w.eval(src('dtp-catalogo.js'));
+  const D = w.DTP;
+  assert.deepEqual([D.SOGLIE.warn, D.SOGLIE.crit], [70, 90]);
+  const st = (u, s, t) => D.statoSoglia(u, s, t);
+  assert.equal(st(6999, 10000), 'ok');
+  assert.equal(st(7000, 10000), 'warn');
+  assert.equal(st(9000, 10000), 'crit');
+  assert.equal(st(10000, 10000), 'out');
+  assert.equal(st(5000, 10000, { warn: 40, crit: 50 }), 'crit');
+  const E = D.esempio, by = id => E.consumo(id).stato;
+  assert.deepEqual(['firma', 'doc', 'not', 'cons'].map(by), ['out', 'crit', 'warn', 'ok']);
+  assert.equal(E.consumo('doc').anticipato, true, 'Document Composition supererà la stima prima del rinnovo');
+  assert.equal(E.consumo('cons').anticipato, false);
+  assert.equal(D.STATI.out, 'Oltre la stima');
+});
+
+test('M4: fatture per fee di attivazione, canone mensile e consumi, con il dettaglio per scaglione', () => {
+  const m4 = render('cliente-M4-fatture.html', 'lr');
+  assert.match(m4.text, /Fee di attivazione/);
+  assert.match(m4.text, /Canone mensile e consumi/);
+  const d = m4.w.document.querySelector('[data-testid="dettaglio-consumi"]');
+  assert.ok(d, 'dettaglio dei consumi');
+  assert.match(d.textContent.replace(/\s+/g, ' '), /Firma elettronica avanzata \(FEA\)/);
+  const f = m4.w.DTP.esempio.fatturaMese();
+  assert.equal(Math.round((f.canone + f.consumi) * 100) / 100, f.totale, 'fattura del periodo = canone + consumi del mese');
+});
+
+test('console: «Ricavi a consumo» in O1 e segmento «Oltre la stima» in O2', () => {
+  assert.match(render('postel-O1-executive.html', 'com').text, /Ricavi a consumo/);
+  const o2 = render('postel-O2-portafoglio.html', 'com').text;
+  assert.match(o2, /Oltre la stima/);
+  assert.match(o2, /Superamento previsto/);
+  assert.match(render('postel-O5-scheda-cliente.html', 'com').text, /Importo a consumo maturato 5\.780,00 € · Scaglione 2 · 0,25 € per firma/);
 });

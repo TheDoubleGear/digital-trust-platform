@@ -63,7 +63,7 @@ test('U-02: «Revoca» chiede la data di efficacia (default oggi, nessuna data p
   assert.equal(eff.value, DATE.iso(Date.now()), 'default oggi');
   assert.equal(eff.getAttribute('min'), DATE.iso(Date.now()), 'nessuna data passata nel selettore');
   const imp = u.flat(u.app.querySelector('[data-testid="impatti"]'));
-  assert.match(imp, /Funzioni del delegato: Acquisti, upgrade e modifiche dell’offerta; Soglie e destinatari delle notifiche; Consumi, fatture e pagamenti/);
+  assert.match(imp, /Funzioni del delegato: Acquisti, modifiche dell’offerta e aggiornamenti delle stime; Gestione soglie e stime, destinatari delle notifiche; Consumi, fatture e pagamenti/);
   assert.match(imp, /Avvisi in M1-07: tutte le soglie, ordini, fatture\. Passano al legale rappresentante\./);
   assert.match(imp, /Richieste in corso avviate dal delegato: RM-014 .*In approvazione del LR.*RM-013 .*: passano in carico al legale rappresentante\./);
   assert.match(t, /La piattaforma genera l’atto di revoca, firmato da te, con la data di efficacia indicata\./);
